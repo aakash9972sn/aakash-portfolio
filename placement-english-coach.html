@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexComm — Placement English & Interview Coach</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
+    .diff-del { background: #fee2e2; color: #b91c1c; text-decoration: line-through; padding: 1px 5px; border-radius: 5px; font-weight: 500; }
+    .diff-add { background: #dcfce7; color: #15803d; padding: 1px 5px; border-radius: 5px; font-weight: 600; }
+    .diff-eq { color: #334155; }
+    .glass-card { background: rgba(255, 255, 255, 0.96); border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08); }
+    .tab-scroll::-webkit-scrollbar { height: 4px; }
+    .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16); border-color: #4f46e5; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">ApexComm Coach</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">Placement English · 12 Tenses · Hinglish Analysis</p>
+        </div>
+      </div>
+
+      <!-- Primary Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button data-nav="practice" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 bg-white text-brand-700 shadow-sm">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Practice
+        </button>
+        <button data-nav="history" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="history" class="w-4 h-4"></i> History & Revision
+          <span id="revisionBadge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700">0</span>
+        </button>
+        <button data-nav="analytics" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Analytics
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openPortfolioBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition" title="Personalize with your portfolio projects">
+          <i data-lucide="folder-git-2" class="w-3.5 h-3.5 text-brand-600"></i>
+          <span class="hidden sm:inline">My Portfolio</span>
+        </button>
+        <button id="openResetBtn" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-500 transition" title="Reset progress">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile Nav -->
+    <div class="flex md:hidden border-t border-slate-100 px-3 py-1.5 gap-1 bg-slate-50">
+      <button data-nav="practice" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-700 shadow-sm">Practice</button>
+      <button data-nav="history" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600">History <span id="revisionBadgeMobile" class="hidden ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700">0</span></button>
+      <button data-nav="analytics" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600">Analytics</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+    <!-- Stats Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+      <div class="glass-card rounded-2xl p-3.5 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="target" class="w-4 h-4"></i></div>
+        <div>
+          <p class="text-[11px] font-medium text-slate-500">Avg Score</p>
+          <p id="statAvgScore" class="text-lg font-bold text-slate-900">—</p>
+        </div>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+        <div>
+          <p class="text-[11px] font-medium text-slate-500">Accuracy (≥7/10)</p>
+          <p id="statAccuracy" class="text-lg font-bold text-slate-900">0%</p>
+        </div>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="flame" class="w-4 h-4"></i></div>
+        <div>
+          <p class="text-[11px] font-medium text-slate-500">Good Streak</p>
+          <p id="statStreak" class="text-lg font-bold text-slate-900">0</p>
+        </div>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0"><i data-lucide="book-open-check" class="w-4 h-4"></i></div>
+        <div>
+          <p class="text-[11px] font-medium text-slate-500">Practiced</p>
+          <p id="statAttempted" class="text-lg font-bold text-slate-900">0</p>
+        </div>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 col-span-2 lg:col-span-1 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"><i data-lucide="gauge" class="w-4 h-4"></i></div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-medium text-slate-500">Adaptive Level</p>
+          <p id="statLevel" class="text-sm font-bold text-slate-900 truncate">Intermediate (L1)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: PRACTICE -->
+    <div id="view-practice" class="space-y-5">
+
+      <!-- Mode & Difficulty Controls -->
+      <section class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto tab-scroll pb-1 sm:pb-0" id="modeTabs">
+            <!-- Populated by JS -->
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <label class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Difficulty
+            </label>
+            <select id="difficultySelect" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:border-brand-500">
+              <option value="auto">Auto-Adaptive</option>
+              <option value="1">L1 · Intermediate College</option>
+              <option value="2">L2 · Placement Ready</option>
+              <option value="3">L3 · Advanced Corporate</option>
+            </select>
+            <button id="randomBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 transition" title="Pick a random question">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Random
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-category filter -->
+        <div id="subFilterRow" class="flex items-center gap-1.5 overflow-x-auto tab-scroll pt-1 border-t border-slate-100">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Revision Mode Banner (conditional) -->
+      <div id="revisionBanner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-900 font-medium">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span>Revision Mode active — re-attempting a past question where you scored below 7/10.</span>
+        </div>
+        <button id="exitRevisionBtn" class="text-xs font-bold text-amber-800 hover:text-amber-950 underline shrink-0">Exit</button>
+      </div>
+
+      <!-- Adaptive Level Notice -->
+      <div id="adaptiveToast" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 px-4 py-2.5 text-xs sm:text-sm text-indigo-900 font-medium flex items-center gap-2 fade-in">
+        <i data-lucide="trending-up" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+        <span id="adaptiveToastText"></span>
+      </div>
+
+      <!-- Question Card -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div class="xl:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="qModeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100"></span>
+              <span id="qSubBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700"></span>
+              <span id="qDiffBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100"></span>
+              <span id="qFollowUpBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Follow-Up Question</span>
+            </div>
+            <span id="qProgressText" class="text-xs font-medium text-slate-400"></span>
+          </div>
+
+          <div class="space-y-2">
+            <p id="qInstruction" class="text-xs font-semibold uppercase tracking-wider text-slate-400"></p>
+            <div id="qPromptBox" class="rounded-xl bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-slate-200 p-4 sm:p-5">
+              <p id="qPrompt" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></p>
+              <p id="qContext" class="hidden mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/70 pt-2"></p>
+            </div>
+          </div>
+
+          <!-- Progressive Hint Box -->
+          <div id="hintBox" class="hidden rounded-xl bg-amber-50/80 border border-amber-200 p-3.5 text-xs sm:text-sm text-amber-900 space-y-1.5 fade-in">
+            <div class="flex items-center gap-1.5 font-bold text-amber-800">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> <span id="hintTitle">Hint 1</span>
+            </div>
+            <p id="hintContent" class="leading-relaxed"></p>
+            <p id="hintExtra" class="hidden pt-1 border-t border-amber-200/70 font-medium text-amber-950"></p>
+          </div>
+
+          <!-- Answer Input -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="answerInput" class="text-xs font-semibold text-slate-600">Your Answer (English)</label>
+              <div class="flex items-center gap-2">
+                <button id="micBtn" class="hidden text-xs font-semibold text-slate-600 hover:text-brand-600 flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-100 transition" title="Voice input (Speech-to-Text)">
+                  <i data-lucide="mic" class="w-3.5 h-3.5"></i> <span id="micLabel">Speak</span>
+                </button>
+                <span id="wordCount" class="text-[11px] font-medium text-slate-400">0 words</span>
+              </div>
+            </div>
+            <textarea
+              id="answerInput"
+              rows="4"
+              placeholder="Type your natural, placement-ready English response here... (Press Ctrl+Enter to check)"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 resize-y transition"
+            ></textarea>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="checkBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+              <i data-lucide="check-check" class="w-4 h-4"></i> Check Answer
+            </button>
+            <button id="hintBtn" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> Hint
+            </button>
+            <button id="skipBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="skip-forward" class="w-4 h-4"></i> Skip
+            </button>
+            <button id="nextBtn" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-1.5 transition ml-auto">
+              Next <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Follow-Up Button (shown after checking interview questions that have follow-ups) -->
+          <div id="followUpBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 fade-in">
+            <p class="text-xs text-purple-800 font-medium flex items-center gap-1.5">
+              <i data-lucide="message-square-plus" class="w-4 h-4 text-purple-600"></i>
+              Interviewer has a challenging follow-up ready!
+            </p>
+            <button id="followUpBtn" class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition flex items-center gap-1">
+              Answer Follow-Up <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Panel (Right Column on Desktop) -->
+        <div class="xl:col-span-5 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="scan-search" class="w-4 h-4 text-brand-600"></i> Automatic Answer Analysis
+            </h2>
+            <span id="confidenceBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
+          </div>
+
+          <!-- Empty State -->
+          <div id="feedbackEmpty" class="py-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-brand-600 flex items-center justify-center mx-auto">
+              <i data-lucide="pen-line" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1 max-w-xs mx-auto">
+              <p class="text-sm font-semibold text-slate-700">Ready to evaluate your answer</p>
+              <p class="text-xs text-slate-500 leading-relaxed">Write your response and click <strong>Check Answer</strong> to see red/green error diffs, Hinglish explanations, grammar formulas, structure breakdown, and partial marks out of 10.</p>
+            </div>
+          </div>
+
+          <!-- Populated Feedback -->
+          <div id="feedbackContent" class="hidden space-y-4 fade-in">
+            <!-- Score Header -->
+            <div id="scoreCard" class="rounded-xl p-4 border flex items-center justify-between gap-4">
+              <div>
+                <p id="scoreVerdict" class="text-sm font-bold"></p>
+                <p id="scoreSubtitle" class="text-xs opacity-85 mt-0.5"></p>
+              </div>
+              <div class="text-right shrink-0">
+                <span id="scoreValue" class="text-3xl font-extrabold leading-none"></span>
+                <span class="text-xs font-semibold opacity-70">/10</span>
+              </div>
+            </div>
+
+            <!-- Partial Marks Breakdown -->
+            <div id="partialMarksGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
+
+            <!-- Original vs Corrected with Diff -->
+            <div class="space-y-2.5 rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Original vs Correction Diff</p>
+                <div id="diffOutput" class="text-sm leading-relaxed"></div>
+              </div>
+              <div class="pt-2 border-t border-slate-200 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">Recommended Answer</p>
+                  <p id="modelAnswerText" class="text-sm font-medium text-slate-900 leading-relaxed"></p>
+                </div>
+                <button id="speakModelBtn" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-brand-600 shrink-0" title="Listen to pronunciation">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Hinglish Mistakes Breakdown -->
+            <div class="space-y-2">
+              <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="languages" class="w-3.5 h-3.5 text-rose-500"></i> Individual Mistakes (Hinglish Explanation)
+              </p>
+              <div id="hinglishMistakes" class="space-y-2"></div>
+            </div>
+
+            <!-- Tense / Hindi Ending / Formula / Grammar Rule -->
+            <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3.5 space-y-2">
+              <p class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                <i data-lucide="braces" class="w-3.5 h-3.5 text-indigo-600"></i> Grammar Rule, Formula & Structure
+              </p>
+              <div id="grammarBreakdown" class="text-xs text-indigo-950 space-y-1.5 leading-relaxed"></div>
+            </div>
+
+            <!-- Sentence Structure & Meaning Breakdown -->
+            <div id="clauseBreakdownBox" class="rounded-xl bg-white border border-slate-200 p-3.5 space-y-1.5">
+              <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-sky-600"></i> Sentence Structure & Meaning Breakdown
+              </p>
+              <div id="clauseBreakdown" class="text-xs text-slate-700 space-y-1 leading-relaxed"></div>
+            </div>
+
+            <!-- Alternatives & Professional Expressions -->
+            <div class="rounded-xl bg-emerald-50/60 border border-emerald-200 p-3.5 space-y-2">
+              <p class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i> Valid Alternatives & Professional Expressions
+              </p>
+              <ul id="alternativesList" class="text-xs text-emerald-950 space-y-1.5 list-disc pl-4 leading-relaxed"></ul>
+            </div>
+
+            <!-- Improvement Suggestions -->
+            <div class="rounded-xl bg-white border border-slate-200 p-3.5 space-y-1.5">
+              <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-amber-600"></i> How to Score 10/10 Next Time
+              </p>
+              <ul id="suggestionsList" class="text-xs text-slate-600 space-y-1 list-disc pl-4 leading-relaxed"></ul>
+            </div>
+
+            <!-- Honesty Note -->
+            <p id="honestyNote" class="text-[11px] text-slate-500 leading-relaxed italic border-t border-slate-100 pt-2"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW: HISTORY & REVISION -->
+    <div id="view-history" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Mistake History & Revision Queue</h2>
+          <p class="text-xs text-slate-500">Review every past attempt and re-practice questions where you scored below 7/10.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="historyFilterMode" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <option value="all">All Modes</option>
+            <option value="h2e">Hindi → English (12 Tenses)</option>
+            <option value="daily">Daily Conversations</option>
+            <option value="interview">Placement Interviews</option>
+            <option value="workplace">GD / Presentations / Workplace</option>
+            <option value="grammar">Advanced Grammar</option>
+          </select>
+          <select id="historyFilterScore" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <option value="all">All Scores</option>
+            <option value="weak">Needs Revision (&lt; 7/10)</option>
+            <option value="strong">Mastered (≥ 7/10)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="historyList" class="space-y-3"></div>
+    </div>
+
+    <!-- VIEW: ANALYTICS -->
+    <div id="view-analytics" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Average Score by Practice Mode</h3>
+          <p class="text-xs text-slate-500 mb-4">Identify which area needs targeted focus before placements.</p>
+          <div class="relative h-72">
+            <canvas id="modeChart"></canvas>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Recent Score Trend</h3>
+          <p class="text-xs text-slate-500 mb-4">Your last 15 evaluated attempts out of 10.</p>
+          <div class="relative h-72">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">12-Tense Mastery Snapshot</h3>
+        <div id="tenseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Portfolio Customizer Modal -->
+  <div id="portfolioModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4 fade-in">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Personalize with Your Portfolio</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Your GitHub repo (<code class="text-[11px] bg-slate-100 px-1 rounded">aakash-portfolio</code>) couldn't be read automatically, so enter your real project details here to tailor Project-Based Interview questions.</p>
+        </div>
+        <button id="closePortfolioBtn" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Your Name</label>
+          <input id="pfName" type="text" placeholder="e.g., Aakash" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Project Name</label>
+          <input id="pfProject" type="text" placeholder="e.g., My Portfolio Website / Smart Campus App" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tech Stack Used</label>
+          <input id="pfStack" type="text" placeholder="e.g., React, Tailwind CSS, Node.js, MongoDB" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Target Role</label>
+          <input id="pfRole" type="text" placeholder="e.g., Full-Stack Developer / SDE Intern" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-brand-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelPortfolioBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Cancel</button>
+        <button id="savePortfolioBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white">Save & Personalize</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4 fade-in">
+      <h3 class="text-base font-bold text-slate-900">Reset All Progress?</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">This clears your practice history, accuracy stats, streak, and adaptive difficulty level. Your saved portfolio info will be kept.</p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // STORAGE & DEFAULTS
+    // =========================================================================
+    const STORAGE_KEY = 'apexcomm_coach_v1';
+    const MODES = [
+      { id: 'h2e', label: 'Hindi → English (12 Tenses)', short: 'H→E Tenses', icon: 'languages' },
+      { id: 'daily', label: 'Daily Conversations', short: 'Conversations', icon: 'message-circle' },
+      { id: 'interview', label: 'Placement Interviews', short: 'Interviews', icon: 'briefcase' },
+      { id: 'workplace', label: 'GD & Workplace English', short: 'GD & Work', icon: 'users' },
+      { id: 'grammar', label: 'Advanced Grammar', short: 'Grammar', icon: 'spell-check' }
+    ];
+
+    const DEFAULT_PORTFOLIO = {
+      name: 'Aakash',
+      project: 'your portfolio web app',
+      stack: 'React, JavaScript, and Node.js',
+      role: 'Software Engineer'
+    };
+
+    const DEFAULT_STATE = {
+      mode: 'h2e',
+      subFilter: 'all',
+      difficultySetting: 'auto',
+      adaptiveLevel: 1, // 1, 2, 3
+      recentScores: [],
+      streak: 0,
+      history: [],
+      portfolio: { ...DEFAULT_PORTFOLIO }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          portfolio: { ...DEFAULT_PORTFOLIO, ...(parsed.portfolio || {}) }
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch { /* ignore quota/sandbox errors */ }
+    }
+
+    let state = loadState();
+    let currentQuestion = null;
+    let isFollowUpActive = false;
+    let activeFollowUpParent = null;
+    let hintLevel = 0;
+    let revisionMode = false;
+    let currentEvaluated = false;
+    let modeChartInstance = null;
+    let trendChartInstance = null;
+
+    // =========================================================================
+    // COMPREHENSIVE QUESTION BANK (ALL 12 TENSES, INTERVIEWS, DAILY, WORK, GRAMMAR)
+    // =========================================================================
+    const QUESTIONS = [
+      // -------------------- MODE 1: HINDI → ENGLISH (ALL 12 TENSES) --------------------
+      {
+        id: 'h2e-1', mode: 'h2e', sub: 'Present Indefinite', difficulty: 1,
+        instruction: 'Translate into natural, professional English',
+        prompt: 'हमारी टीम हर हफ्ते कोड रिव्यू करती है ताकि प्रोडक्शन में बग्स न जाएँ।',
+        tense: 'Present Indefinite (Simple Present)',
+        hindiEnding: 'करती है (ta hai / ti hai / te hain)',
+        formula: 'Subject + V1(s/es) + Object + so that + Subject + do not/does not + V1',
+        model: 'Our team conducts code reviews every week so that bugs do not reach production.',
+        accepted: [
+          'Our team reviews code every week so that bugs do not go to production.',
+          'Our team does code review every week so that bugs do not reach production.'
+        ],
+        keywords: [['team'], ['review', 'reviews', 'conducts', 'does'], ['code'], ['week', 'weekly'], ['bug', 'bugs'], ['production']],
+        clauseBreakdown: [
+          'Main Clause: "Our team conducts code reviews every week" (Habitual action → Present Simple).',
+          'Purpose Clause: "so that bugs do not reach production" (Negative purpose using "so that + do not").'
+        ],
+        alternatives: [
+          'Our team conducts weekly code reviews to prevent bugs from reaching production. (Concise Corporate)',
+          'To keep production bug-free, our team holds code reviews every week. (Executive)'
+        ],
+        hint1: 'Tense: Present Indefinite. "करती है" = singular subject ("Our team") takes V1+s/es. Purpose के लिए "so that" या "to prevent" use करें।',
+        hint2: 'Starter: "Our team conducts code reviews every week..." | Key words: production, prevent, bugs'
+      },
+      {
+        id: 'h2e-2', mode: 'h2e', sub: 'Present Continuous', difficulty: 1,
+        instruction: 'Translate into natural English',
+        prompt: 'मैं फिलहाल अपने API के लेटेंसी इश्यू को डिबग कर रहा हूँ जो केवल हाई ट्रैफिक में आता है।',
+        tense: 'Present Continuous',
+        hindiEnding: 'कर रहा हूँ (raha hai / rahi hai / raha hoon)',
+        formula: 'Subject + am/is/are + V-ing + Object + which/that + V1(s/es)',
+        model: 'I am currently debugging a latency issue in my API that occurs only under high traffic.',
+        accepted: [
+          'Right now, I am debugging the latency issue in my API that only happens during high traffic.',
+          'I am currently debugging my API latency issue which appears only during high traffic.'
+        ],
+        keywords: [['debugging', 'fixing', 'solving'], ['latency'], ['api'], ['traffic']],
+        clauseBreakdown: [
+          'Main Clause: "I am currently debugging a latency issue in my API" (Action happening now → Present Continuous).',
+          'Relative Clause: "that occurs only under high traffic" (Permanent/repeating behavior → Present Simple).'
+        ],
+        alternatives: [
+          'At the moment, I am troubleshooting an API latency bottleneck triggered only under heavy load. (Senior Tech)',
+          'Currently, I am working on fixing an API latency issue seen exclusively during peak traffic. (Stand-up style)'
+        ],
+        hint1: 'Tense: Present Continuous ("कर रहा हूँ" = am + V-ing). "फिलहाल" के लिए "currently" या "at the moment" लगाएं।',
+        hint2: 'Starter: "I am currently debugging..." | Key words: latency issue, occurs, under high traffic'
+      },
+      {
+        id: 'h2e-3', mode: 'h2e', sub: 'Present Perfect', difficulty: 1,
+        instruction: 'Translate into natural English',
+        prompt: 'हमने पहले ही ऑथेंटिकेशन मॉड्यूल पूरा कर लिया है, लेकिन पेमेंट गेटवे अभी बाकी है।',
+        tense: 'Present Perfect',
+        hindiEnding: 'कर लिया है / चुका है (chuka hai / liya hai / diya hai)',
+        formula: 'Subject + has/have + already + V3 + Object, but + Subject + is still pending',
+        model: 'We have already completed the authentication module, but the payment gateway is still pending.',
+        accepted: [
+          'We have already finished the authentication module, but the payment gateway is still left.',
+          'We have already completed the authentication module; however, the payment gateway remains pending.'
+        ],
+        keywords: [['already'], ['completed', 'finished', 'done'], ['authentication'], ['payment', 'gateway'], ['pending', 'left', 'remaining']],
+        clauseBreakdown: [
+          'Clause 1: "We have already completed the authentication module" (Recently completed action relevant now → Present Perfect).',
+          'Contrast Clause: "but the payment gateway is still pending" (Current state → Simple Present with "be").'
+        ],
+        alternatives: [
+          'While the authentication module is already complete, the payment gateway integration is still underway. (Formal Status Update)',
+          'We have wrapped up the authentication module; only the payment gateway remains. (Crisp Workplace)'
+        ],
+        hint1: 'Tense: Present Perfect ("पूरा कर लिया है" = have + V3). "already" को "have" और "V3" के बीच में रखें।',
+        hint2: 'Starter: "We have already completed..." | Key words: authentication module, payment gateway, pending'
+      },
+      {
+        id: 'h2e-4', mode: 'h2e', sub: 'Present Perfect Continuous', difficulty: 2,
+        instruction: 'Translate accurately (Notice duration + "since/for")',
+        prompt: 'वह पिछले छह महीनों से डेटा स्ट्रक्चर्स की तैयारी कर रही है ताकि टॉप प्रोडक्ट कंपनियों में प्लेसमेंट मिल सके।',
+        tense: 'Present Perfect Continuous',
+        hindiEnding: 'से ... कर रही है (se + raha hai/rahi hai)',
+        formula: 'Subject + has/have + been + V-ing + for/since + time + so that / in order to',
+        model: 'She has been preparing data structures for the past six months so that she can get placed in top product companies.',
+        accepted: [
+          'She has been preparing for data structures for the last six months in order to secure a placement at top product companies.',
+          'She has been practicing data structures for six months to land a placement in top product companies.'
+        ],
+        keywords: [['has been', 'been'], ['preparing', 'practicing', 'studying'], ['six months', '6 months'], ['data structures', 'dsa'], ['placement', 'placed', 'job']],
+        clauseBreakdown: [
+          'Main Clause: "She has been preparing data structures for the past six months" (Ongoing duration → Present Perfect Continuous).',
+          'Rule Trap: Duration ("पिछले छह महीनों से") takes "for", NOT "since" and NOT "is preparing"!'
+        ],
+        alternatives: [
+          'She has been preparing data structures over the last six months to land a role at top product-based firms. (Interview-ready)',
+          'For the past six months, she has been dedicating time to DSA to crack product-company placements. (Fluent)'
+        ],
+        hint1: 'Trap alert! "6 months" is a duration (period), so use "for", NOT "since". And use "has been + V-ing" (Present Perfect Continuous), NOT "is preparing".',
+        hint2: 'Starter: "She has been preparing..." | Key words: for the past six months, in order to, product companies'
+      },
+      {
+        id: 'h2e-5', mode: 'h2e', sub: 'Past Indefinite', difficulty: 1,
+        instruction: 'Translate into accurate English',
+        prompt: 'जब मैंने पहली बार प्रोजेक्ट डिप्लॉय किया, तब मुझे कई एनवायरनमेंट वेरिएबल एरर्स आए।',
+        tense: 'Past Indefinite (Simple Past)',
+        hindiEnding: 'किया / आए (a / e / i sound)',
+        formula: 'When + Subject + V2 + Object, Subject + V2 (faced/encountered) + Object',
+        model: 'When I deployed the project for the first time, I encountered several environment variable errors.',
+        accepted: [
+          'When I deployed the project for the first time, I got many environment variable errors.',
+          'When I first deployed the project, I faced several environment variable errors.'
+        ],
+        keywords: [['when'], ['deployed'], ['first time', 'first'], ['environment'], ['variable', 'variables'], ['error', 'errors']],
+        clauseBreakdown: [
+          'Time Clause: "When I deployed the project for the first time" (Completed past point → V2).',
+          'Main Clause: "I encountered several environment variable errors" (Resulting past event → V2).'
+        ],
+        alternatives: [
+          'During my initial project deployment, I ran into multiple environment variable errors. (Professional)',
+          'The first time I deployed the app, several environment variable issues surfaced. (Concise)'
+        ],
+        hint1: 'Tense: Past Indefinite (Simple Past). दोनों clauses में V2 use होगा — "deployed" और "encountered/faced"। "did" के साथ V2 मत लगाना!',
+        hint2: 'Starter: "When I deployed the project for the first time, I..." | Key words: encountered, several, environment variable'
+      },
+      {
+        id: 'h2e-6', mode: 'h2e', sub: 'Past Continuous', difficulty: 2,
+        instruction: 'Translate this interrupted past action',
+        prompt: 'जब इंटरव्यूअर मेरी प्रोजेक्ट आर्किटेक्चर के बारे में पूछ रहे थे, तभी मेरा इंटरनेट डिस्कनेक्ट हो गया।',
+        tense: 'Past Continuous + Simple Past',
+        hindiEnding: 'रहे थे ... हो गया (raha tha/rahe the + interrupted action)',
+        formula: 'While/When + Subject + was/were + V-ing, Subject + V2',
+        model: 'While the interviewer was asking about my project architecture, my internet got disconnected.',
+        accepted: [
+          'When the interviewer was asking me about my project architecture, my internet disconnected.',
+          'While the interviewer was questioning me about my project architecture, I lost my internet connection.'
+        ],
+        keywords: [['interviewer'], ['asking', 'questioning'], ['architecture'], ['internet', 'connection'], ['disconnected', 'lost', 'dropped', 'went down']],
+        clauseBreakdown: [
+          'Background Clause: "While the interviewer was asking about my project architecture" (Ongoing past action → Past Continuous).',
+          'Interrupting Action: "my internet got disconnected" (Sudden short event → Simple Past).'
+        ],
+        alternatives: [
+          'Just as the interviewer was probing into my project architecture, my internet connection dropped. (Polished)',
+          'My internet disconnected mid-sentence while the interviewer was asking about the architecture. (Natural)'
+        ],
+        hint1: 'Tense: Ongoing action ("पूछ रहे थे") = Past Continuous (was asking). Sudden event ("डिस्कनेक्ट हो गया") = Simple Past (got disconnected / dropped).',
+        hint2: 'Starter: "While the interviewer was asking..." | Key words: project architecture, got disconnected, dropped'
+      },
+      {
+        id: 'h2e-7', mode: 'h2e', sub: 'Past Perfect', difficulty: 2,
+        instruction: 'Translate (Notice sequence of TWO past actions!)',
+        prompt: 'मेरे डेमो शुरू करने से पहले ही क्लाइंट ने दो नए फीचर्स की डिमांड रख दी थी।',
+        tense: 'Past Perfect',
+        hindiEnding: 'रख दी थी / चुका था (chuka tha / liya tha + before another past action)',
+        formula: 'Subject + had + V3 + Object + before + Subject + V2',
+        model: 'The client had already requested two new features before I started the demo.',
+        accepted: [
+          'Before I even started the demo, the client had demanded two new features.',
+          'The client had put forward a request for two new features before I began my demo.'
+        ],
+        keywords: [['had'], ['requested', 'demanded', 'asked', 'put forward'], ['two', '2'], ['new', 'features'], ['before'], ['started', 'began'], ['demo']],
+        clauseBreakdown: [
+          'Earlier Past Action: "The client had already requested two new features" (Happened FIRST → Past Perfect: had + V3).',
+          'Later Past Action: "before I started the demo" (Happened SECOND → Simple Past: V2).'
+        ],
+        alternatives: [
+          'Even before I kicked off the demo, the client had raised a request for two additional features. (Corporate)',
+          'Before my demo began, the client had already asked for two extra features. (Natural)'
+        ],
+        hint1: 'Rule: Jab past mein 2 kaam hon — jo pehle hua usmein "had + V3" (Past Perfect) aur jo baad mein hua usmein "V2" (Simple Past)!',
+        hint2: 'Starter: "The client had already requested..." | Key words: before I started, demo, two new features'
+      },
+      {
+        id: 'h2e-8', mode: 'h2e', sub: 'Past Perfect Continuous', difficulty: 3,
+        instruction: 'Translate with correct past duration structure',
+        prompt: 'मैं दो घंटे से उस मेमोरी लीक को ट्रैक कर रहा था जब आखिरकार मुझे रूट कॉज़ मिला।',
+        tense: 'Past Perfect Continuous',
+        hindiEnding: 'से ... कर रहा था (se + raha tha + V2)',
+        formula: 'Subject + had been + V-ing + for/since + time + when + Subject + V2',
+        model: 'I had been tracking that memory leak for two hours when I finally found the root cause.',
+        accepted: [
+          'I had been tracing that memory leak for two hours before I finally discovered the root cause.',
+          'I had been hunting down that memory leak for two hours when I finally identified the root cause.'
+        ],
+        keywords: [['had been'], ['tracking', 'tracing', 'debugging', 'investigating'], ['memory leak'], ['two hours', '2 hours'], ['finally', 'eventually'], ['root cause']],
+        clauseBreakdown: [
+          'Duration before past moment: "I had been tracking that memory leak for two hours" (had been + V-ing).',
+          'Trigger point: "when I finally found the root cause" (Simple Past V2).'
+        ],
+        alternatives: [
+          'I had been investigating the memory leak for two hours before I eventually pinpointed the root cause. (Senior Eng)',
+          'After two hours of tracking the memory leak, I finally uncovered the root cause. (Compact)'
+        ],
+        hint1: 'Tense: Past Perfect Continuous. "दो घंटे से कर रहा था" = "had been + V-ing + for two hours". "was tracking" यहाँ incorrect है!',
+        hint2: 'Starter: "I had been tracking that memory leak for..." | Key words: when I finally found, root cause'
+      },
+      {
+        id: 'h2e-9', mode: 'h2e', sub: 'Future Indefinite', difficulty: 1,
+        instruction: 'Translate this conditional-like future promise',
+        prompt: 'यदि हमें आज शाम तक अप्रूवल मिल जाता है, तो हम कल सुबह तक अपडेट लाइव कर देंगे।',
+        tense: 'Future Indefinite (Type-1 Conditional)',
+        hindiEnding: 'कर देंगे (ga / gi / ge)',
+        formula: 'If + Subject + V1(s/es), Subject + will + V1',
+        model: 'If we receive approval by this evening, we will push the update live by tomorrow morning.',
+        accepted: [
+          'If we get the approval by this evening, we will deploy the update tomorrow morning.',
+          'If we get approval by tonight, we will make the update live by tomorrow morning.'
+        ],
+        keywords: [['if'], ['receive', 'get'], ['approval'], ['evening', 'tonight'], ['will'], ['live', 'deploy', 'push', 'release'], ['update'], ['tomorrow morning', 'tomorrow']],
+        clauseBreakdown: [
+          'If-Clause: "If we receive approval by this evening" (NEVER use "will" in the If-clause!).',
+          'Main Clause: "we will push the update live by tomorrow morning" (Future Indefinite).'
+        ],
+        alternatives: [
+          'Assuming approval comes through by this evening, we will roll out the update tomorrow morning. (Executive)',
+          'Once we receive sign-off this evening, the update will go live tomorrow morning. (Workplace)'
+        ],
+        hint1: 'Classic trap! "If we WILL get" galat hai. If-clause mein Present Simple ("If we get/receive") aur doosre clause mein "will + V1"!',
+        hint2: 'Starter: "If we receive approval by this evening, we will..." | Key words: deploy, push live, tomorrow morning'
+      },
+      {
+        id: 'h2e-10', mode: 'h2e', sub: 'Future Continuous', difficulty: 2,
+        instruction: 'Translate into professional English',
+        prompt: 'कल इसी समय, मैं फाइनल राउंड के लिए पैनल के सामने अपना सिस्टम डिज़ाइन प्रेज़ेंट कर रहा होऊँगा।',
+        tense: 'Future Continuous',
+        hindiEnding: 'कर रहा होऊँगा (raha hounga / rahe honge)',
+        formula: 'At this time tomorrow, Subject + will be + V-ing + Object',
+        model: 'This time tomorrow, I will be presenting my system design to the panel for the final round.',
+        accepted: [
+          'At this time tomorrow, I will be presenting my system design in front of the panel for the final round.',
+          'Tomorrow at this time, I will be presenting my system design before the panel for the final round.'
+        ],
+        keywords: [['tomorrow'], ['will be'], ['presenting'], ['system design'], ['panel'], ['final round']],
+        clauseBreakdown: [
+          'Time Marker: "This time tomorrow" (Exact future point → Future Continuous).',
+          'Core Verb: "will be presenting" (Ongoing action in progress at that exact future moment).'
+        ],
+        alternatives: [
+          'This time tomorrow, I will be walking the final-round panel through my system design. (Fluent Corporate)',
+          'By this time tomorrow, I will be pitching my architecture to the hiring panel. (Concise)'
+        ],
+        hint1: 'Tense: Future Continuous ("कर रहा होऊँगा" = will be + V-ing). "in front of" ki jagah "to the panel" zyada professional lagta hai.',
+        hint2: 'Starter: "This time tomorrow, I will be presenting..." | Key words: system design, panel, final round'
+      },
+      {
+        id: 'h2e-11', mode: 'h2e', sub: 'Future Perfect', difficulty: 2,
+        instruction: 'Translate this deadline commitment',
+        prompt: 'शुक्रवार शाम तक, हमारी टीम ने सभी क्रिटिकल सिक्योरिटी पैच लागू कर दिए होंगे।',
+        tense: 'Future Perfect',
+        hindiEnding: 'कर दिए होंगे (chuka hoga / diye honge)',
+        formula: 'By + future time, Subject + will have + V3 + Object',
+        model: 'By Friday evening, our team will have applied all critical security patches.',
+        accepted: [
+          'By Friday evening, our team will have implemented all the critical security patches.',
+          'Our team will have deployed all critical security patches by Friday evening.'
+        ],
+        keywords: [['by'], ['friday'], ['will have'], ['applied', 'implemented', 'deployed', 'patched'], ['critical'], ['security'], ['patch', 'patches']],
+        clauseBreakdown: [
+          'Deadline Phrase: "By Friday evening" ("तक" with a deadline always triggers "by").',
+          'Core Structure: "will have applied" (Completed action BEFORE a future deadline → Future Perfect).'
+        ],
+        alternatives: [
+          'By the end of the day on Friday, all critical security patches will have been rolled out. (Passive Corporate)',
+          'Our team expects to have all critical security patches in place by Friday evening. (Email Update)'
+        ],
+        hint1: 'Tense: Future Perfect ("कर दिए होंगे" = will have + V3). Deadline "शुक्रवार शाम तक" ke liye "By Friday evening" use karein, "till" nahi.',
+        hint2: 'Starter: "By Friday evening, our team will have..." | Key words: applied, critical security patches'
+      },
+      {
+        id: 'h2e-12', mode: 'h2e', sub: 'Future Perfect Continuous', difficulty: 3,
+        instruction: 'Translate carefully (Duration reaching a future milestone)',
+        prompt: 'अगले साल जून तक, वह इस कंपनी में फुल-स्टैक डेवलपर के रूप में तीन साल से काम कर रहा होगा।',
+        tense: 'Future Perfect Continuous',
+        hindiEnding: 'से ... कर रहा होगा (se + raha hoga + by future date)',
+        formula: 'By + future date, Subject + will have been + V-ing + for + duration',
+        model: 'By next June, he will have been working at this company as a full-stack developer for three years.',
+        accepted: [
+          'By June next year, he will have been working as a full-stack developer at this company for three years.',
+          'By next year June, he will have been working in this company as a full-stack developer for 3 years.'
+        ],
+        keywords: [['by'], ['june'], ['will have been'], ['working'], ['full-stack', 'full stack'], ['developer'], ['three years', '3 years']],
+        clauseBreakdown: [
+          'Milestone: "By next June" (Future anchor point).',
+          'Ongoing Duration: "he will have been working ... for three years" (will have been + V-ing + for).'
+        ],
+        alternatives: [
+          'Come next June, he will have spent three full years working here as a full-stack developer. (Natural)',
+          'By June next year, he will complete three years as a full-stack developer at this firm. (Simpler Alternative)'
+        ],
+        hint1: 'Tense: Future Perfect Continuous ("3 साल से काम कर रहा होगा" = will have been + V-ing + for three years). "will be working" galat hoga kyunki duration di gayi hai!',
+        hint2: 'Starter: "By next June, he will have been working..." | Key words: as a full-stack developer, for three years'
+      },
+
+      // -------------------- MODE 2: ADVANCED DAILY CONVERSATIONS --------------------
+      {
+        id: 'daily-1', mode: 'daily', sub: 'Deadline Negotiation', difficulty: 1,
+        instruction: 'Respond naturally and politely to your professor/HOD',
+        prompt: 'Your professor asks why your capstone report wasn’t submitted last night. Explain politely that your team faced a last-minute database migration failure, take accountability, and request a 24-hour extension.',
+        context: 'Tone: Respectful, accountable, zero excuses, solution-focused.',
+        tense: 'Polite Formal Request (Past Simple + Modal Request)',
+        hindiEnding: 'N/A — Situational Response',
+        formula: 'Apology + Accountability + Brief Reason + Specific Request (Could/Would you mind...)',
+        model: 'I apologize for the delay, sir. We ran into an unexpected database migration issue last night while finalizing the screenshots, and I take full responsibility for not flagging it earlier. Would it be possible to grant us a 24-hour extension so we can submit a thoroughly verified report?',
+        accepted: [
+          'Sorry for the late submission. We faced a last-minute database migration error and take responsibility. Could you please give us a 24-hour extension?'
+        ],
+        keywords: [['apologize', 'sorry'], ['database', 'migration'], ['responsibility', 'accountability', 'fault', 'should have'], ['24', 'extension', 'tomorrow', 'hours'], ['submit', 'send']],
+        clauseBreakdown: [
+          'Opening: Clear apology without sounding defensive.',
+          'Ownership: "I take full responsibility..." shows maturity.',
+          'Request: Indirect polite question ("Would it be possible...?") instead of blunt "Give me one day."'
+        ],
+        alternatives: [
+          'Please accept my apologies for the delay. A database migration failure held up our final draft; could we submit the completed report by tomorrow evening? (Crisp Email)',
+          'I’m really sorry we missed the deadline—we should have communicated the database blocker sooner. Could we request a 24-hour buffer to turn in accurate work? (Spoken)'
+        ],
+        hint1: 'Structure: (1) Apologize sincerely (2) Mention database migration failure briefly (3) Own the lack of early update (4) Ask politely using "Would it be possible..."',
+        hint2: 'Key vocab: apologize for the delay, unexpected, take responsibility, 24-hour extension, verified'
+      },
+      {
+        id: 'daily-2', mode: 'daily', sub: 'Polite Disagreement', difficulty: 2,
+        instruction: 'Respond diplomatically during a team argument',
+        prompt: 'A close teammate wants to hardcode API keys to finish a hackathon demo faster. Push back diplomatically without sounding arrogant, explain the risk, and propose a quick safe alternative.',
+        context: 'Tone: Collaborative, firm on best practices, constructive.',
+        tense: 'Diplomatic Modal Verbs (might/could/should)',
+        hindiEnding: 'N/A — Situational Response',
+        formula: 'Acknowledge urgency + State concrete risk + Propose fast alternative',
+        model: 'I completely understand we are tight on time, but hardcoding API keys could expose our account if the repo becomes public. It will only take us two minutes to put them in a .env file and add it to .gitignore, so let us do it safely.',
+        accepted: [
+          'I get that we want to finish fast, but hardcoding API keys is risky because someone could misuse them. Let us just use a .env file—it only takes a couple of minutes.'
+        ],
+        keywords: [['understand', 'get', 'know'], ['hardcod', 'api key', 'keys'], ['risk', 'expose', 'leak', 'security', 'public', 'unsafe'], ['env', 'environment', 'gitignore', 'alternative'], ['minute', 'quick', 'fast', 'easy']],
+        clauseBreakdown: [
+          'Validation: "I completely understand we are tight on time" lowers defensiveness.',
+          'Risk framing: "could expose..." explains *why* objectively instead of blaming the teammate.',
+          'Fast alternative: ".env file takes two minutes" removes the objection.'
+        ],
+        alternatives: [
+          'Fair point about the deadline, though committing API keys to Git is a security risk. Setting up environment variables will barely take two minutes—mind if I wire that up right now? (Leadership)',
+          'Let’s avoid hardcoding secrets since GitHub scans public repos automatically. Putting them in a .env file keeps us fast and safe. (Concise)'
+        ],
+        hint1: 'Avoid "You are wrong!" Start with empathy ("I understand the crunch..."), state the security risk, and offer ".env file" as a 2-minute fix.',
+        hint2: 'Key vocab: tight on time, expose, security risk, .env file, .gitignore'
+      },
+      {
+        id: 'daily-3', mode: 'daily', sub: 'Networking & Small Talk', difficulty: 2,
+        instruction: 'Start an impressive conversation at a tech meetup',
+        prompt: 'You just met a Senior Software Engineer from your dream company after their talk on microservices. Introduce yourself concisely, appreciate one specific point, and ask a thoughtful follow-up question.',
+        context: 'Tone: Confident, curious, non-desperate (avoid "Sir, please refer me!").',
+        tense: 'Present Simple + Past Simple (for the talk)',
+        hindiEnding: 'N/A — Networking Pitch',
+        formula: 'Intro (Year + Focus) + Specific Compliment + Open-Ended Question',
+        model: 'Hi, I am a third-year engineering student focused on full-stack development. I really appreciated how you explained circuit breakers preventing cascading failures. In your experience, when is the right stage for a small team to migrate from a monolith to microservices?',
+        accepted: [
+          'Hello, I am a 3rd-year engineering student building web applications. I enjoyed your talk on microservices, especially about fault tolerance. How do you decide when to split a monolith?'
+        ],
+        keywords: [['student', 'engineering', 'third-year', '3rd'], ['enjoy', 'appreciat', 'liked', 'great'], ['microservice', 'talk', 'session'], ['monolith', 'team', 'scale', 'decide', 'challenge', 'stage', 'when', 'how']],
+        clauseBreakdown: [
+          'Identity: Crisp 1-sentence positioning ("third-year engineering student focused on...").',
+          'Value/Observation: References a real technical point from the talk.',
+          'Question: Open-ended "how/when" question invites a genuine conversation.'
+        ],
+        alternatives: [
+          'Great session—your point on distributed tracing really clicked for me. I am a pre-final-year CS student exploring backend architecture; what is one mistake you see teams make early with microservices? (Sharp)',
+          'Thanks for the insightful talk! As a third-year student building scalable APIs, I’d love to know how your team handles backward compatibility during deployments. (Pro)'
+        ],
+        hint1: 'Do NOT ask for a referral in sentence 1. Use the 3-step formula: Who you are → One specific takeaway → One smart open-ended question.',
+        hint2: 'Key vocab: third-year engineering student, appreciated, cascading failures, monolith, trade-off'
+      },
+      {
+        id: 'daily-4', mode: 'daily', sub: 'Explaining a Mistake Calmly', difficulty: 3,
+        instruction: 'Own an error professionally without panicking',
+        prompt: 'You accidentally pushed a breaking change to the shared staging branch right before your mentor’s demo. Inform your mentor immediately, clarify the impact, and state your recovery plan.',
+        context: 'Tone: Calm, transparent, action-oriented.',
+        tense: 'Present Perfect / Simple Past + Immediate Future',
+        hindiEnding: 'N/A — Incident Communication',
+        formula: 'Direct Alert + Exact Impact + Immediate Fix + ETA',
+        model: 'Heads up—I accidentally merged a commit that broke the staging build. The production environment is completely unaffected, and I am reverting the commit right now. Staging should be back online within ten minutes; I will ping you the moment it is verified.',
+        accepted: [
+          'I want to let you know I mistakenly pushed a breaking change to staging. Production is safe. I am reverting it now and will update you in 10 minutes.'
+        ],
+        keywords: [['staging'], ['accident', 'mistak', 'broke', 'breaking'], ['production', 'safe', 'unaffected'], ['revert', 'rollback', 'fix'], ['minute', 'update', 'ping', 'notify']],
+        clauseBreakdown: [
+          'Alert: Immediate transparency ("Heads up—I accidentally...").',
+          'Blast radius: Explicitly confirms production is safe.',
+          'Mitigation + ETA: Exact action ("reverting") + time estimate ("ten minutes").'
+        ],
+        alternatives: [
+          'Quick update: a recent merge I pushed broke the staging login flow. I have already initiated a rollback, production is untouched, and I will confirm recovery in about five minutes. (Slack Incident Update)',
+          'I flagged a regression I accidentally introduced on staging. Rolling it back now—should be stable well before your demo. (Concise)'
+        ],
+        hint1: 'Senior engineers judge how you *communicate* mistakes. Always include: (1) What broke (2) Is prod safe? (3) What you are doing right now (4) ETA.',
+        hint2: 'Key vocab: heads up, breaking change, unaffected, reverting/rollback, verified'
+      },
+
+      // -------------------- MODE 3: PLACEMENT INTERVIEWS --------------------
+      {
+        id: 'int-hr-1', mode: 'interview', sub: 'HR Interview', difficulty: 1,
+        instruction: 'Deliver a crisp 60-second placement answer',
+        prompt: 'Tell me about yourself and why you are applying for this role.',
+        context: 'Avoid listing school marks or family background. Use Present → Past (Project/Skill) → Future (Why this role).',
+        tense: 'Present Simple + Past Simple + Future Intent',
+        hindiEnding: 'N/A — HR Classic',
+        formula: 'Current Degree/Focus → Key Project & Impact → Alignment with Target Role',
+        model: 'I am a third-year engineering student specializing in software development. Over the past year, I have built full-stack web applications using modern JavaScript frameworks, which strengthened my problem-solving and debugging skills. I am applying for this role because I want to contribute to scalable, real-world products while growing under experienced engineers.',
+        accepted: [
+          'I am a third-year engineering student passionate about software development. I have built projects using web technologies and practiced DSA. I want to join your company to build real-world products and learn.'
+        ],
+        keywords: [['third-year', '3rd', 'engineering', 'student'], ['built', 'project', 'develop', 'experience', 'skill'], ['role', 'company', 'opportunity', 'contribute', 'grow', 'scalable']],
+        clauseBreakdown: [
+          'Present: Who you are right now (no "Myself Aakash" — always "I am Aakash"!).',
+          'Past: Concrete proof of skills (projects, tech stack, impact).',
+          'Future: Why *this* company/role fits your trajectory.'
+        ],
+        alternatives: [
+          'Currently in my third year of engineering, I focus on building responsive, user-centric web apps. Recent projects taught me how to turn requirements into reliable code, and I am eager to bring that ownership to your team. (Impact-first)',
+          'I am an engineering student with hands-on experience in web development and core computer science fundamentals. I am excited about this role because it blends product engineering with high-growth mentorship. (Balanced)'
+        ],
+        hint1: 'Common Indian trap: NEVER start with "Myself [Name]". Say "I am..." and follow the Present → Past (projects) → Future (why this role) formula.',
+        hint2: 'Key vocab: third-year engineering student, hands-on experience, scalable, contribute, ownership',
+        followUp: {
+          prompt: 'Follow-Up: You mentioned problem-solving—what is one technical decision you took that turned out wrong, and how did you recover from it?',
+          tense: 'Past Simple + Reflection',
+          formula: 'Situation → Wrong Decision → Consequence → Recovery → Lesson Learned',
+          model: 'Initially, I skipped proper state structuring and kept passing props across deeply nested components, which made debugging painful as features grew. Once I realized the maintainability cost, I refactored the state logic cleanly and documented the component flow. That taught me to design for readability before chasing speed.',
+          keywords: [['mistake', 'wrong', 'realized', 'issue', 'problem'], ['refactor', 'fix', 'changed', 'solved', 'recovered'], ['learned', 'lesson', 'taught', 'now']],
+          alternatives: [
+            'I once optimized code prematurely before benchmarking, which added unnecessary complexity. Profiling showed the real bottleneck was database queries, so I simplified the code and added indexing instead. (Strong Tech Reflection)'
+          ],
+          hint1: 'Never give a fake mistake like "I work too hard." Pick a real small technical trade-off you fixed and end with the lesson.',
+          hint2: 'Key vocab: trade-off, maintainability, refactored, bottleneck, taught me'
+        }
+      },
+      {
+        id: 'int-hr-2', mode: 'interview', sub: 'HR Interview', difficulty: 2,
+        instruction: 'Answer with honesty, self-awareness, and an action plan',
+        prompt: 'What is your biggest weakness, and what concrete steps are you taking to improve it?',
+        context: 'Avoid clichés ("I am a perfectionist"). Mention a genuine, non-fatal skill gap and active evidence of improvement.',
+        tense: 'Present Simple + Present Continuous (Action in progress)',
+        hindiEnding: 'N/A — HR Classic',
+        formula: 'Genuine Weakness + Real Impact + Active Fix + Measurable Progress',
+        model: 'Earlier, I tended to spend too much time polishing minor UI details before shipping a working end-to-end version. To fix this, I now time-box each task and follow an MVP-first workflow—getting core functionality working first, then iterating based on priority. This has noticeably improved my delivery speed on recent projects.',
+        accepted: [
+          'My weakness used to be spending too much time on small details before finishing the main feature. Now I break tasks into priorities and set strict time limits, which helps me deliver faster.'
+        ],
+        keywords: [['weakness', 'tend', 'used to', 'struggle', 'earlier', 'sometimes'], ['fix', 'improve', 'working', 'now', 'time-box', 'practice', 'focus'], ['result', 'progress', 'faster', 'better', 'improved', 'helped']],
+        clauseBreakdown: [
+          'Honest Gap: Specific workflow habit (e.g., over-polishing, speaking too fast under pressure, rushing without writing tests).',
+          'Corrective System: Concrete habit you actively practice ("I now time-box...").',
+          'Evidence: Measurable improvement ("noticeably improved my delivery speed").'
+        ],
+        alternatives: [
+          'I sometimes jump into coding before fully listing edge cases. I am correcting that by writing a quick 5-minute pseudocode checklist beforehand, which has cut down my rework significantly. (Engineer-authentic)',
+          'Under tight pressure, I used to speak a little fast during presentations. I now practice pausing between key points and recording mock answers, which has made my explanations much clearer. (Communication-focused)'
+        ],
+        hint1: 'Formula: Real small weakness → Why it mattered → Concrete system you use now → How it has improved.',
+        hint2: 'Key vocab: time-box, MVP-first, edge cases, checklist, noticeably improved'
+      },
+      {
+        id: 'int-beh-1', mode: 'interview', sub: 'Behavioural (STAR)', difficulty: 2,
+        instruction: 'Structure your answer using S-T-A-R (Situation, Task, Action, Result)',
+        prompt: 'Tell me about a time you had a disagreement with a teammate on a project and how you resolved it.',
+        context: 'Interviewers test emotional maturity, objectivity, and conflict resolution—not who "won" the argument.',
+        tense: 'Past Simple (with clear action verbs)',
+        hindiEnding: 'N/A — STAR Behavioural',
+        formula: 'Situation → Task → Action (I listened, tested data, aligned) → Result (metric/outcome)',
+        model: 'During a college team project, a teammate wanted to build a custom authentication system from scratch while I preferred using an established library to meet our deadline. My goal was to deliver a secure app on time without hurting team morale. I suggested we compare both options on security risks and estimated hours in a quick 15-minute doc. Seeing the time saved and lower bug risk, my teammate agreed to the library approach, and we shipped two days ahead of schedule with zero auth issues.',
+        accepted: [
+          'In a team project, my teammate and I disagreed on which library to use. I listened to their view, compared the pros and cons objectively, and we agreed on the faster, safer option and finished on time.'
+        ],
+        keywords: [['project', 'team'], ['disagree', 'different', 'wanted', 'conflict'], ['listen', 'compar', 'discuss', 'data', 'pros', 'cons', 'suggest'], ['agreed', 'resolved', 'finish', 'deliver', 'shipped', 'result', 'time']],
+        clauseBreakdown: [
+          'Situation & Task: Briefly frame the project disagreement and the shared goal.',
+          'Action: Use "I" (what *you* did) — objective comparison instead of pulling rank.',
+          'Result: Concrete outcome (team alignment + deadline met).'
+        ],
+        alternatives: [
+          'We disagreed on database schema design before a sprint. Instead of debating opinions, I built two small benchmarks comparing query speed and maintenance cost. Data resolved the debate cleanly, and our API latency stayed under 120 ms. (Data-Driven)',
+          'When a teammate and I clashed over task priorities, I proposed a brief sync to align on user impact first. That shifted the discussion from ego to goals, and we delivered all core features smoothly. (Collaborative)'
+        ],
+        hint1: 'Include all 4 STAR pieces: (S) Context, (T) Shared goal, (A) Objective action YOU took (listened/compared data), (R) Outcome.',
+        hint2: 'Key vocab: objective comparison, pros and cons, trade-offs, aligned, ahead of schedule'
+      },
+      {
+        id: 'int-tech-1', mode: 'interview', sub: 'Technical', difficulty: 2,
+        instruction: 'Explain a technical concept clearly without losing accuracy',
+        prompt: 'How would you explain REST APIs and the difference between PUT and PATCH to someone who knows basic HTML/JS?',
+        context: 'Clarity + accurate example beats memorizing textbook definitions.',
+        tense: 'Present Simple (Conceptual explanation)',
+        hindiEnding: 'N/A — Technical Communication',
+        formula: 'Simple Definition/Analogy → PUT (full replace) → PATCH (partial update) → Concrete Example',
+        model: 'A REST API is a structured bridge that lets a frontend talk to a backend over HTTP to create, read, update, or delete data. When updating a user profile, PUT replaces the entire resource with the new payload you send, while PATCH modifies only the specific fields you include—for example, updating just the email address without resending the whole profile.',
+        accepted: [
+          'A REST API lets apps communicate using HTTP methods. PUT replaces the whole resource, whereas PATCH updates only specific fields of that resource.'
+        ],
+        keywords: [['rest', 'api', 'http'], ['put'], ['replace', 'entire', 'whole', 'full'], ['patch'], ['partial', 'specific', 'only', 'field']],
+        clauseBreakdown: [
+          'Bridge Definition: Connects frontend/client to backend/server over HTTP.',
+          'Contrast Connector: "while" / "whereas" highlights the exact PUT vs PATCH difference.',
+          'Example: Grounds the explanation in a concrete user-profile scenario.'
+        ],
+        alternatives: [
+          'Think of a REST API as a standardized menu for requesting data over HTTP. PUT is idempotent full replacement—like overwriting a whole row—while PATCH applies a targeted diff to only the fields you want to change. (Strong SDE)',
+          'Both PUT and PATCH update existing resources in REST, but PUT expects the full updated representation, whereas PATCH sends only the modified attributes, saving bandwidth on large payloads. (Concise)'
+        ],
+        hint1: 'Contrast clearly using "whereas" or "while": PUT = entire/full resource replacement; PATCH = partial update of specific fields.',
+        hint2: 'Key vocab: HTTP, entire resource, payload, partial update, idempotent, whereas',
+        followUp: {
+          prompt: 'Follow-Up: Which HTTP status codes would you return for a successful DELETE, a missing resource, and an unauthorized request?',
+          tense: 'Present Simple',
+          formula: '204/200 (DELETE) + 404 (Missing) + 401 (Unauthorized vs 403 Forbidden)',
+          model: 'For a successful DELETE, I would return 204 No Content (or 200 OK if returning a confirmation body). For a missing resource, 404 Not Found. For an unauthorized request lacking valid authentication, 401 Unauthorized—and if the user is authenticated but lacks permission, I would return 403 Forbidden.',
+          keywords: [['204', '200'], ['404'], ['401'], ['403']],
+          alternatives: [
+            '204 No Content for DELETE when no body is returned, 404 Not Found when the record does not exist, and 401 Unauthorized when credentials are missing or invalid (distinct from 403 Forbidden for permission failures).'
+          ],
+          hint1: 'Classic pair interviewers love: 401 (not logged in / invalid token) vs 403 (logged in, but no permission)!',
+          hint2: 'Numbers: 204 No Content (or 200), 404 Not Found, 401 Unauthorized, 403 Forbidden'
+        }
+      },
+      {
+        id: 'int-proj-1', mode: 'interview', sub: 'Project-Based', difficulty: 2,
+        instruction: 'Walk through your portfolio project like a confident engineer',
+        prompt: 'Walk me through {PROJECT} (built with {STACK}). What problem does it solve, what was the hardest technical challenge, and how did you solve it?',
+        context: 'Dynamic prompt synced with your "My Portfolio" settings. Update your real project name & stack anytime from the header.',
+        tense: 'Present Simple (overview) + Past Simple (challenge & fix)',
+        hindiEnding: 'N/A — Project Deep Dive',
+        formula: 'Problem Statement → Architecture/Stack → Hardest Challenge → Solution & Impact',
+        model: 'I built {PROJECT} using {STACK} to present my engineering work cleanly with fast load times and responsive UX. The hardest challenge was keeping the layout smooth across devices while optimizing asset loading and state updates. I solved it by modularizing components, compressing media, and streamlining rendering logic, which kept navigation snappy and maintainable.',
+        accepted: [
+          'I built my project to solve a real problem using my tech stack. My hardest challenge was debugging performance/state issues, which I fixed by breaking down components and optimizing logic.'
+        ],
+        keywords: [['built', 'created', 'developed'], ['problem', 'solve', 'goal', 'purpose'], ['challenge', 'difficult', 'hardest', 'issue', 'bug'], ['solved', 'fixed', 'optimi', 'improved', 'implemented']],
+        clauseBreakdown: [
+          'Overview: 1 sentence defining *what* it does and *why* it matters.',
+          'Challenge: Specific technical obstacle (avoid "no challenge at all").',
+          'Action & Outcome: What *you* engineered to fix it and the measurable/visible improvement.'
+        ],
+        alternatives: [
+          'With {PROJECT}, I set out to combine clean UI design with reliable engineering using {STACK}. The trickiest part was balancing responsiveness with clean architecture, which I overcame through reusable components and structured debugging. (Polished)',
+          '{PROJECT} uses {STACK} to deliver a seamless user experience. When performance bottlenecks appeared, I profiled the flow, removed redundant work, and simplified state handling—making the codebase much easier to extend. (Senior Tone)'
+        ],
+        hint1: 'Hit all 4 beats: (1) Problem/Purpose (2) Tech stack choice (3) One genuine technical challenge (4) Exact fix & result.',
+        hint2: 'Key vocab: modularized, bottleneck, architecture, responsive, streamlined, trade-off',
+        followUp: {
+          prompt: 'Follow-Up: If traffic to {PROJECT} jumped 100× tomorrow, what would break first and what would you change?',
+          tense: 'Second Conditional (If + V2, would + V1)',
+          formula: 'If traffic jumped 100×, [bottleneck] would break first, so I would [scaling fix].',
+          model: 'If traffic jumped 100× tomorrow, uncached database reads and large static assets would likely become the first bottleneck. I would put static files behind a CDN, add Redis caching for frequent queries, introduce rate limiting, and monitor latency metrics to scale horizontally where needed.',
+          keywords: [['if', 'would'], ['bottleneck', 'break', 'database', 'server', 'asset', 'cache'], ['cdn', 'redis', 'caching', 'scale', 'load balancer', 'rate limit', 'horizontal']],
+          alternatives: [
+            'The primary pressure point would be database connections and repeated API calls. I would address that with connection pooling, CDN caching for static assets, and asynchronous queues for heavy background tasks. (Backend Scale)'
+          ],
+          hint1: 'Use the Second Conditional ("If traffic jumped..., X would break first, so I would..."). Mention CDN, caching, or rate limiting.',
+          hint2: 'Key vocab: bottleneck, CDN, caching, rate limiting, load balancing, horizontal scaling'
+        }
+      },
+      {
+        id: 'int-sit-1', mode: 'interview', sub: 'Situational', difficulty: 3,
+        instruction: 'Handle a high-pressure workplace dilemma with structured judgment',
+        prompt: 'Two hours before a client release, you discover a medium-severity bug that is not crashing the app but affects a secondary dashboard. Do you delay the release or ship it? Explain your reasoning.',
+        context: 'Interviewers want to see risk assessment, stakeholder communication, and clear decision logic.',
+        tense: 'Conditional + Modal Reasoning (would / should / unless)',
+        hindiEnding: 'N/A — Product Judgment',
+        formula: 'Decision Framework (Assess Impact) → Ship vs Delay Stance → Stakeholder Communication → Fast Follow-Up',
+        model: 'I would first assess the exact user impact and whether there is a quick, safe hotfix. If the bug affects only a secondary view with no security or data-loss risk, I would document it as a known issue, align with the product manager, ship the core release on time, and deploy a targeted patch immediately afterward. However, if it compromises data accuracy or core user flows, I would recommend delaying until fixed.',
+        accepted: [
+          'I would check the impact first. If it has no security or data-loss risk and is only a secondary bug, I would inform the lead/PM, release on time, and fix it in a quick patch. If it corrupts data, I would delay.'
+        ],
+        keywords: [['assess', 'check', 'impact', 'risk'], ['security', 'data', 'crash'], ['product', 'manager', 'lead', 'stakeholder', 'inform', 'communicate', 'align'], ['ship', 'release', 'patch', 'hotfix', 'known issue'], ['delay']],
+        clauseBreakdown: [
+          'Step 1: Assess severity (security/data-loss vs cosmetic/secondary).',
+          'Step 2: Take a balanced stance rather than blind "always ship" or "always delay."',
+          'Step 3: Loop in stakeholders (PM/Tech Lead) and schedule a patch.'
+        ],
+        alternatives: [
+          'It comes down to blast radius and risk tolerance. Without data integrity or security exposure, shipping on schedule with transparent release notes and a fast hotfix beats delaying the entire release. (Executive Judgment)',
+          'I would escalate the trade-off immediately to the PM with two options: ship behind a feature flag and patch in 24 hours, or hold the release if the dashboard is critical for the client demo. (Feature-Flag Pro)'
+        ],
+        hint1: 'Avoid absolute "I will always delay." Great answers use conditional logic: risk assessment (data/security) → stakeholder alignment → hotfix or feature flag.',
+        hint2: 'Key vocab: blast radius, data integrity, feature flag, stakeholder alignment, known issue, hotfix'
+      },
+
+      // -------------------- MODE 4: GD, PRESENTATIONS & WORKPLACE ENGLISH --------------------
+      {
+        id: 'work-gd-1', mode: 'workplace', sub: 'Group Discussion (GD)', difficulty: 2,
+        instruction: 'Give a strong, balanced GD opening or rebuttal statement',
+        prompt: 'Topic: "AI coding assistants are making freshers weaker engineers." Take a balanced stance, acknowledge one valid concern, and argue your view with clear reasoning.',
+        context: 'Avoid emotional absolute statements ("AI is completely bad/good"). Use GD connectors.',
+        tense: 'Present Simple + Modal Verbs + Balanced Connectors',
+        hindiEnding: 'N/A — GD Strategy',
+        formula: 'Balanced Opening + Valid Counterpoint ("While it is true that...") + Core Argument + Conclusion',
+        model: 'While it is true that blindly copying AI-generated code can weaken debugging fundamentals, the tool itself is not the problem—how we use it is. Engineers who treat AI as a thinking partner to verify edge cases, explore alternatives, and speed up boilerplate become stronger builders. Ultimately, AI widens the gap between passive copy-pasters and developers who understand core concepts.',
+        accepted: [
+          'I agree partially that blindly copying AI code hurts learning, but if freshers use AI to understand concepts and debug faster, it actually makes them better engineers.'
+        ],
+        keywords: [['while', 'although', 'however', 'true', 'agree', 'partially'], ['blind', 'copy', 'rely', 'depend', 'fundamental', 'basics'], ['tool', 'partner', 'understand', 'debug', 'verify', 'learn']],
+        clauseBreakdown: [
+          'Concession: "While it is true that..." signals maturity and active listening in a GD.',
+          'Pivot: Refocuses the debate on *how* developers use AI rather than blaming the tool.',
+          'Punchline: Memorable closing contrast ("passive copy-pasters vs. developers who understand").'
+        ],
+        alternatives: [
+          'That is a fair concern—over-reliance can certainly erode problem-solving muscle. However, just like calculators did not replace mathematicians, AI removes repetitive friction so strong engineers can focus on architecture and trade-offs. (Analogy-driven GD)',
+          'I would like to build on the previous point with a nuance: AI lowers the barrier to writing syntax, but it raises the bar for code review and system thinking. (Advanced GD Entry)'
+        ],
+        hint1: 'Use mature GD framing: "While it is true that..." or "I partially agree, however..." — never shout "You are wrong!"',
+        hint2: 'Key vocab: over-reliance, fundamentals, thinking partner, boilerplate, nuanced view'
+      },
+      {
+        id: 'work-pres-1', mode: 'workplace', sub: 'Presentation Transition', difficulty: 2,
+        instruction: 'Write a crisp executive slide transition',
+        prompt: 'You just finished explaining the technical architecture of your capstone project and now want to transition to the performance benchmarks and business impact slide.',
+        context: 'Avoid plain "Next slide please" or "Now I will tell about results."',
+        tense: 'Present Perfect / Present Simple Transition',
+        hindiEnding: 'N/A — Presentation Polish',
+        formula: 'Brief Recap ("Now that we have covered...") + Forward Hook ("let us examine how...")',
+        model: 'Now that we have walked through the underlying architecture, let us look at how those design choices translated into real performance gains and measurable impact.',
+        accepted: [
+          'Having covered the architecture, let us now move on to the performance benchmarks and overall impact of the system.'
+        ],
+        keywords: [['architecture', 'covered', 'walked', 'seen', 'now that', 'having'], ['performance', 'benchmark', 'result', 'metric'], ['impact', 'gain', 'outcome']],
+        clauseBreakdown: [
+          'Recap Clause: "Now that we have walked through..." smoothly closes the previous slide.',
+          'Forward Bridge: "let us look at how those choices translated into..." builds anticipation for the next slide.'
+        ],
+        alternatives: [
+          'With the system design in place, the natural next question is: does it actually scale? Let us review the benchmark results. (Engaging Keynote)',
+          'Having established how the components interact, I will now walk you through the latency metrics and user impact. (Formal Boardroom)'
+        ],
+        hint1: 'Connect the *why* between slides! Use "Now that we have covered X, let us examine Y" or "Having established X..."',
+        hint2: 'Key vocab: walked through, translated into, measurable impact, natural next question'
+      },
+      {
+        id: 'work-email-1', mode: 'workplace', sub: 'Workplace Email', difficulty: 3,
+        instruction: 'Convert a blunt message into polite, executive workplace English',
+        prompt: 'Rewrite this blunt Slack/email line professionally: "I already sent the file 2 days ago, check your mail properly and send me feedback fast because deadline is tomorrow."',
+        context: 'Keep it polite yet assertive so the action happens quickly.',
+        tense: 'Polite Reference + Clear CTA (Call to Action)',
+        hindiEnding: 'N/A — Executive Tone',
+        formula: 'Gentle Bump + Specific Date Reference + Clear Deadline Request',
+        model: 'Hi, just gently bubbling up the file I shared two days ago. Since our deadline is tomorrow, could you please share your feedback by end of day today so we can finalize any revisions in time? Happy to resend the attachment if it got buried in your inbox.',
+        accepted: [
+          'Hi, I wanted to follow up on the file I sent two days ago. Could you please share your feedback by today since the deadline is tomorrow? Let me know if you need me to resend it.'
+        ],
+        keywords: [['follow', 'bubbl', 'remind', 'touch'], ['two days', '2 days', 'shared', 'sent'], ['feedback', 'review', 'comments'], ['tomorrow', 'deadline', 'today'], ['resend', 'inbox', 'again', 'let me know']],
+        clauseBreakdown: [
+          'Soft Follow-Up: Replaces accusation ("check properly") with empathy ("if it got buried").',
+          'Specific Timeline: Pairs the tomorrow deadline with a clear request ("by end of day today").'
+        ],
+        alternatives: [
+          'Following up on the draft sent on Tuesday—could you confirm if you had a chance to review it? We are aiming to wrap up by tomorrow, so feedback today would be super helpful. (Slack Friendly)',
+          'To keep us on track for tomorrow’s deadline, I am resurfacing the file shared two days ago for your review. Please let me know if you need another copy. (Corporate Crisp)'
+        ],
+        hint1: 'Remove aggressive words ("check properly", "fast"). Offer a graceful exit ("if it got buried in your inbox") and give a concrete deadline.',
+        hint2: 'Key vocab: following up, resurfacing, finalize revisions, end of day, on track'
+      },
+      {
+        id: 'work-standup-1', mode: 'workplace', sub: 'Daily Stand-Up', difficulty: 1,
+        instruction: 'Give a crisp 3-part Agile stand-up update',
+        prompt: 'Report: Yesterday you fixed a login token bug. Today you are writing unit tests for the checkout API. Blocker: waiting on staging credentials from DevOps.',
+        context: 'Keep it tight, punchy, and under 3 sentences.',
+        tense: 'Past Simple (Yesterday) + Present Continuous (Today) + Present Simple (Blocker)',
+        hindiEnding: 'N/A — Agile Stand-Up',
+        formula: 'Yesterday (V2) → Today (am + V-ing) → Blocker (currently blocked on...)',
+        model: 'Yesterday, I resolved the login token expiration bug. Today, I am writing unit tests for the checkout API. My only blocker is that I am waiting on staging credentials from the DevOps team.',
+        accepted: [
+          'Yesterday I fixed the login token bug. Today I am writing unit tests for the checkout API. I am blocked waiting for staging credentials from DevOps.'
+        ],
+        keywords: [['yesterday', 'fixed', 'resolved'], ['login', 'token'], ['today', 'writing', 'working'], ['unit test', 'tests'], ['checkout'], ['blocker', 'blocked', 'waiting'], ['credential', 'devops', 'staging']],
+        clauseBreakdown: [
+          'Done (Past): "Yesterday, I resolved..."',
+          'Plan (Present Continuous): "Today, I am writing..."',
+          'Impediment: Clear owner ("DevOps team") so the Scrum Master can unblock you.'
+        ],
+        alternatives: [
+          'Wrapped up the login token fix yesterday. Focusing on checkout API unit tests today—just waiting on staging credentials from DevOps to run integration checks. (Concise Slack Stand-up)',
+          'Quick update: login token bug is closed, checkout unit tests are in progress today, and I am currently blocked on DevOps for staging access. (Async)'
+        ],
+        hint1: '3 clean tenses in 3 sentences: Yesterday = Past Simple, Today = Present Continuous, Blocker = "I am currently blocked on..."',
+        hint2: 'Key vocab: resolved, unit tests, currently blocked on, staging credentials'
+      },
+
+      // -------------------- MODE 5: ADVANCED GRAMMAR --------------------
+      {
+        id: 'gram-cond-1', mode: 'grammar', sub: 'Third Conditional', difficulty: 2,
+        instruction: 'Combine both past facts into ONE Third Conditional sentence',
+        prompt: 'Fact 1: We did not add input validation. Fact 2: Bad data crashed the service. (Express this regret/hypothetical past with "If...").',
+        tense: 'Third Conditional (Past Unreal)',
+        hindiEnding: 'अगर ... किया होता, तो ... नहीं हुआ होता',
+        formula: 'If + Subject + had + V3, Subject + would/could + have + V3',
+        model: 'If we had added input validation, bad data would not have crashed the service.',
+        accepted: [
+          'If we had implemented input validation, the service would not have crashed due to bad data.',
+          'Had we added input validation, bad data would not have crashed the service.'
+        ],
+        keywords: [['if', 'had we'], ['had added', 'had implemented', 'had included'], ['validation'], ['would not have', "wouldn't have", 'could not have'], ['crashed']],
+        clauseBreakdown: [
+          'If-Clause: "If we had added input validation" (NEVER use "would have" inside the If-clause!).',
+          'Main Clause: "bad data would not have crashed the service" (would + not + have + V3).'
+        ],
+        alternatives: [
+          'Had we added input validation, the service would never have gone down from malformed input. (Inverted C1/Advanced Form)',
+          'The crash would have been avoided if we had validated inputs beforehand. (Passive + Conditional)'
+        ],
+        hint1: 'Formula: If + had + V3, ... would (not) have + V3. Never write "If we would have added"!',
+        hint2: 'Starter: "If we had added input validation, ..."'
+      },
+      {
+        id: 'gram-cond-2', mode: 'grammar', sub: 'Mixed Conditional', difficulty: 3,
+        instruction: 'Write a Mixed Conditional (Past Cause → Present Result)',
+        prompt: 'Past fact: I did not practice system design last semester. Present result: I feel underprepared for technical rounds now.',
+        tense: 'Mixed Conditional (Type 3 + Type 2)',
+        hindiEnding: 'अगर मैंने पहले किया होता, तो आज मैं ... होता',
+        formula: 'If + Subject + had + V3 (past), Subject + would + V1 (present)',
+        model: 'If I had practiced system design last semester, I would feel much more prepared for technical rounds now.',
+        accepted: [
+          'If I had practiced system design last semester, I would not feel underprepared for technical rounds today.',
+          'Had I practiced system design last semester, I would be better prepared for technical rounds now.'
+        ],
+        keywords: [['if', 'had i'], ['had practiced', 'had studied', 'had prepared'], ['system design'], ['would feel', 'would be', "wouldn't feel", 'would not feel'], ['prepared', 'underprepared', 'confident']],
+        clauseBreakdown: [
+          'Past Condition: "If I had practiced system design last semester" (Third Conditional half → had + V3).',
+          'Present Result: "I would feel much more prepared... now" (Second Conditional half → would + V1, NOT would have!).'
+        ],
+        alternatives: [
+          'Had I started practicing system design last semester, I would be far more confident in technical interviews today. (Executive Inverted)',
+          'I would feel more ready for technical rounds right now if I had invested time in system design last semester. (Reversed Order)'
+        ],
+        hint1: 'Watch the time shift! Past condition = "had + V3"; PRESENT result ("now") = "would + V1" (NOT "would have felt")!',
+        hint2: 'Starter: "If I had practiced system design last semester, I would..."'
+      },
+      {
+        id: 'gram-modal-1', mode: 'grammar', sub: 'Modal Verbs (Deduction)', difficulty: 2,
+        instruction: 'Rewrite using an appropriate past modal of deduction or regret',
+        prompt: 'The server returned 502 right after deployment. You are almost certain the new config file caused it. Express this logical deduction clearly.',
+        tense: 'Past Modal of Certainty (must have + V3)',
+        hindiEnding: 'ज़रूर ... हुआ होगा',
+        formula: 'Subject + must have + V3 (strong certainty about a past cause)',
+        model: 'The new config file must have caused the 502 error right after deployment.',
+        accepted: [
+          'The 502 error right after deployment must have been caused by the new config file.',
+          'It must have been the new config file that triggered the 502 error.'
+        ],
+        keywords: [['must have'], ['caused', 'triggered', 'been caused'], ['config'], ['502']],
+        clauseBreakdown: [
+          'Modal Deduction: "must have + V3" expresses near-certainty about something that already happened.',
+          'Notice: Avoid saying "must caused" or "must have cause" — always use the past participle (V3)!'
+        ],
+        alternatives: [
+          'The 502 outage must have been triggered by a misconfiguration in the latest deployment file. (Passive + Modal)',
+          'Given the timing, the new config file could hardly be ruled out—it must have caused the 502. (Fluent)'
+        ],
+        hint1: 'For strong logical certainty about the past, use "must have + V3" (NOT "must caused" or "should have caused").',
+        hint2: 'Starter: "The new config file must have..."'
+      },
+      {
+        id: 'gram-pass-1', mode: 'grammar', sub: 'Passive Voice', difficulty: 2,
+        instruction: 'Transform into polished formal Passive Voice (omit unnecessary agent)',
+        prompt: 'Active: "The security team has already patched all three vulnerabilities before the auditors arrived." → Convert to formal Passive Voice.',
+        tense: 'Present Perfect Passive',
+        hindiEnding: 'पैच कर दिया गया है / किया जा चुका है',
+        formula: 'Object + has/have + already + been + V3 (+ by agent if needed)',
+        model: 'All three vulnerabilities had already been patched before the auditors arrived.',
+        accepted: [
+          'All three vulnerabilities have already been patched before the auditors arrived.',
+          'All three vulnerabilities were already patched before the auditors arrived.'
+        ],
+        keywords: [['three', '3'], ['vulnerabilities'], ['been patched', 'patched'], ['before'], ['auditors'], ['arrived']],
+        clauseBreakdown: [
+          'New Subject: "All three vulnerabilities" moves to the front.',
+          'Passive Aux: "been + V3" ("patched") — keep "before the auditors arrived" intact.'
+        ],
+        alternatives: [
+          'All three vulnerabilities had already been remediated by the security team prior to the audit. (Corporate Executive)',
+          'Prior to the auditors’ arrival, all three vulnerabilities had already been patched. (Formal Fronted)'
+        ],
+        hint1: 'Use "been + V3" for perfect passive! Because "arrived" is past, "had already been patched" is even cleaner than "have been patched".',
+        hint2: 'Starter: "All three vulnerabilities had already been..."'
+      },
+      {
+        id: 'gram-rep-1', mode: 'grammar', sub: 'Reported Speech', difficulty: 2,
+        instruction: 'Convert direct speech into formal Indirect (Reported) Speech',
+        prompt: 'Direct: The interviewer asked me, "Have you deployed this application in production, and how did you handle environment secrets?"',
+        tense: 'Reported Speech (Tense Backshift + Question Inversion)',
+        hindiEnding: 'इंटरव्यूअर ने मुझसे पूछा कि क्या मैंने...',
+        formula: 'asked me if/whether + S + had + V3, and how + S + had + V3 (NO question mark, NO "did")',
+        model: 'The interviewer asked me whether I had deployed the application in production and how I had handled environment secrets.',
+        accepted: [
+          'The interviewer asked me if I had deployed that application in production and how I had handled environment secrets.',
+          'The interviewer asked whether I had deployed the app in production and how I handled environment secrets.'
+        ],
+        keywords: [['asked'], ['if', 'whether'], ['had deployed'], ['production'], ['how'], ['had handled', 'handled'], ['secret', 'secrets']],
+        clauseBreakdown: [
+          'Yes/No Question: Becomes "whether/if I had deployed" (Statement word order — NO "had I deployed"!).',
+          'WH-Question: Becomes "how I had handled" (Backshift Past Simple → Past Perfect, drop "did").'
+        ],
+        alternatives: [
+          'During the interview, I was asked whether the application was deployed to production and how environment secrets were managed. (Passive Summary)',
+          'The panel inquired if I had pushed the app to production and how I secured environment variables. (Formal)'
+        ],
+        hint1: '2 rules: (1) Yes/No question needs "if/whether" (2) NEVER keep question word order or "did" in reported speech ("how I had handled", NOT "how did I handle").',
+        hint2: 'Starter: "The interviewer asked me whether I had..."'
+      },
+      {
+        id: 'gram-comp-1', mode: 'grammar', sub: 'Complex Sentences', difficulty: 3,
+        instruction: 'Combine these 3 simple sentences into ONE crisp, advanced complex sentence',
+        prompt: '1. The algorithm runs in O(n log n) time. 2. It uses extra memory. 3. Therefore, it performs well on large datasets when RAM is sufficient.',
+        tense: 'Complex Sentence (Participle / Subordinating Conjunction)',
+        hindiEnding: 'हालाँकि ... फिर भी ... बशर्ते',
+        formula: 'Although/While + Clause 2, Clause 1 + and + Clause 3 (or Non-defining relative clause)',
+        model: 'Although the algorithm requires extra memory, it runs in O(n log n) time and performs well on large datasets provided RAM is sufficient.',
+        accepted: [
+          'While the algorithm uses extra memory, it runs in O(n log n) time and performs efficiently on large datasets when sufficient RAM is available.',
+          'The algorithm, which runs in O(n log n) time, performs well on large datasets as long as RAM is sufficient, despite using extra memory.'
+        ],
+        keywords: [['although', 'though', 'while', 'despite'], ['memory'], ['o(n log n)', 'log n'], ['large', 'dataset', 'datasets'], ['provided', 'when', 'as long as', 'if'], ['ram']],
+        clauseBreakdown: [
+          'Concessive Clause: "Although the algorithm requires extra memory" (smoothly integrates the trade-off).',
+          'Main Compound Predicate: "it runs in O(n log n) time and performs well on large datasets."',
+          'Conditional Link: "provided RAM is sufficient" (advanced alternative to basic "if/when").'
+        ],
+        alternatives: [
+          'Despite consuming extra memory, the algorithm achieves O(n log n) time complexity, making it effective for large datasets as long as sufficient RAM is available. (Academic/Technical C1)',
+          'Running in O(n log n) time, the algorithm excels on large datasets whenever RAM is sufficient, albeit with extra memory overhead. (Senior Engineer)'
+        ],
+        hint1: 'Use high-value connectors instead of "and... so...": pair "Although/Despite" with "provided/as long as".',
+        hint2: 'Starter: "Although the algorithm requires extra memory, it..."'
+      }
+    ];
+
+    // =========================================================================
+    // COMMON INDIAN-ENGLISH & GRAMMAR ERROR RULES (HINGLISH EXPLANATIONS)
+    // =========================================================================
+    const COMMON_RULES = [
+      {
+        regex: /\bmyself\s+[A-Z][a-z]+/i,
+        bad: 'Myself [Name]',
+        good: 'I am [Name] / My name is [Name]',
+        hinglish: 'Classic Indian-English mistake! "Myself" reflexive pronoun hai — isse intro start nahi karte. Hamesha "I am..." ya "My name is..." use karo.'
+      },
+      {
+        regex: /\brevert\s+back\b/i,
+        bad: 'revert back',
+        good: 'revert / reply / get back',
+        hinglish: '"Revert" ka matlab hi "wapas jawab dena" hota hai — iske saath "back" lagana redundant hai. Sirf "revert" ya "get back to you" bolo.'
+      },
+      {
+        regex: /\bdiscuss(?:ed|ing)?\s+about\b/i,
+        bad: 'discuss about',
+        good: 'discuss (no "about")',
+        hinglish: '"Discuss" transitive verb hai — iske baad "about" nahi lagta. Seedha bolo "discuss the issue", na ki "discuss about the issue".'
+      },
+      {
+        regex: /\border(?:ed|ing)?\s+for\b/i,
+        bad: 'order for',
+        good: 'order (no "for")',
+        hinglish: '"Order" verb ke saath "for" nahi aata (e.g., "ordered a book", NOT "ordered for a book").'
+      },
+      {
+        regex: /\bmore\s+better\b/i,
+        bad: 'more better',
+        good: 'better / much better',
+        hinglish: 'Double comparative error! "Better" khud comparative degree hai, iske aage "more" nahi lagta — "much better" bolo.'
+      },
+      {
+        regex: /\bpass(?:ed)?\s+out\s+(?:from|in)\b/i,
+        bad: 'passed out from [college]',
+        good: 'graduated from [college]',
+        hinglish: 'Global English mein "pass out" ka matlab behosh hona hota hai! College finish karne ke liye "graduated from" use karo.'
+      },
+      {
+        regex: /\bdo\s+the\s+needful\b/i,
+        bad: 'do the needful',
+        good: 'take the necessary action / please handle this',
+        hinglish: '"Do the needful" purana Indian-office phrase hai. Modern global companies mein "please take the necessary action" ya specific action likho.'
+      },
+      {
+        regex: /\bcousin\s+(?:brother|sister)\b/i,
+        bad: 'cousin brother/sister',
+        good: 'cousin',
+        hinglish: '"Cousin" ke saath "brother/sister" nahi lagate — sirf "cousin" kaafi hai.'
+      },
+      {
+        regex: /\bdidn['’]t\s+(?:knew|went|did|saw|made|took|came|got|found|had)\b/i,
+        bad: "didn't + V2",
+        good: "didn't + V1 (base verb)",
+        hinglish: 'Bahut common tense trap! "did / didn\'t" ke baad hamesha base form (V1) aata hai — e.g., "didn\'t know", NOT "didn\'t knew".'
+      },
+      {
+        regex: /\bdid\s+(?:you|he|she|we|they)\s+(?:went|knew|deployed|fixed|added|saw|found)\b/i,
+        bad: 'did + subject + V2',
+        good: 'did + subject + V1',
+        hinglish: '"Did" ke saath V2 double past ho jata hai — base verb (V1) use karo, jaise "Did you deploy?"'
+      },
+      {
+        regex: /\b(?:he|she|it|our team)\s+don['’]t\b/i,
+        bad: "he/she/it don't",
+        good: "he/she/it doesn't",
+        hinglish: 'Subject-Verb agreement error! Singular subjects ("he/she/it/our team") ke saath "doesn\'t" (does not) lagta hai, "don\'t" nahi.'
+      },
+      {
+        regex: /\bsince\s+(?:two|three|four|five|six|2|3|4|5|6|many|several|past|last)\s+(?:hour|hours|day|days|week|weeks|month|months|year|years)\b/i,
+        bad: 'since + duration',
+        good: 'for + duration',
+        hinglish: 'Duration (kitni der se: 2 hours, 6 months, 3 years) ke saath hamesha "for" lagta hai! "Since" sirf exact starting point (since Monday, since 2022) ke liye hota hai.'
+      },
+      {
+        regex: /\bif\s+(?:i|we|you|he|she|they)\s+would\s+have\b/i,
+        bad: 'If + would have',
+        good: 'If + had + V3',
+        hinglish: 'Third Conditional ka golden rule: "If"-clause mein KABHI "would have" nahi aata! Hamesha "If I had + V3, ... would have + V3".'
+      },
+      {
+        regex: /\bif\s+(?:i|we|you|he|she|they)\s+will\b/i,
+        bad: 'If + will',
+        good: 'If + Present Simple (V1)',
+        hinglish: 'First Conditional trap! "If"-clause mein future ke liye bhi "will" nahi lagta — "If we get/receive..., we will..."'
+      },
+      {
+        regex: /\bexplain\s+me\b/i,
+        bad: 'explain me',
+        good: 'explain to me',
+        hinglish: '"Explain" ke baad seedha person nahi aata — "explain TO me" sahi preposition structure hai.'
+      },
+      {
+        regex: /\binformations\b|\badvices\b|\bfeedbacks\b|\bsoftwares\b/i,
+        bad: 'informations / advices / feedbacks / softwares',
+        good: 'information / advice / feedback / software (uncountable)',
+        hinglish: 'Ye saare uncountable nouns hain — inmein plural "-s" KABHI nahi lagta!'
+      },
+      {
+        regex: /\bmust\s+have\s+(?:cause|trigger|forget|make|do|take|go)\b/i,
+        bad: 'must have + V1',
+        good: 'must have + V3 (past participle)',
+        hinglish: 'Modal perfect rule: "must have / should have / could have" ke baad hamesha V3 (caused, triggered, done) lagta hai.'
+      },
+      {
+        regex: /\basked\s+(?:me\s+)?(?:that\s+)?(?:how|what|why|when|where)\s+(?:did|do|does|is|are|was|were)\s+(?:i|you|he|she|we|they)\b/i,
+        bad: 'asked how did I...',
+        good: 'asked how I had... (statement order)',
+        hinglish: 'Reported Speech rule: Indirect question mein normal statement word order (Subject + Verb) hota hai, question order ("did I") nahi!'
+      },
+      {
+        regex: /\b(?:is|am|are|was|were)\s+(?:agree|depend|belong|consist)\b/i,
+        bad: 'I am agree / It is depend',
+        good: 'I agree / It depends',
+        hinglish: 'Bahut common mistake! "Agree", "depend", "belong" khud verbs hain — inke aage "am/is" mat lagao.'
+      },
+      {
+        regex: /\bcheck\s+properly\b/i,
+        bad: 'check properly',
+        good: 'review when you get a moment',
+        hinglish: 'Workplace English mein "check properly" rude/accusatory lagta hai. Soft phrasing use karo jaise "when you get a moment".'
+      },
+      {
+        regex: /\bvery\s+good\b|\bvery\s+bad\b/i,
+        bad: 'very good / very bad',
+        good: 'strong / impactful / ineffective / critical',
+        hinglish: 'Placement-level vocabulary ke liye "very good/bad" se bachke stronger adjectives (effective, critical, impactful) use karo.'
+      }
+    ];
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+    function interpolate(str) {
+      if (!str) return '';
+      const pf = state.portfolio || DEFAULT_PORTFOLIO;
+      return str
+        .replace(/\{PROJECT\}/g, pf.project || DEFAULT_PORTFOLIO.project)
+        .replace(/\{STACK\}/g, pf.stack || DEFAULT_PORTFOLIO.stack)
+        .replace(/\{NAME\}/g, pf.name || DEFAULT_PORTFOLIO.name)
+        .replace(/\{ROLE\}/g, pf.role || DEFAULT_PORTFOLIO.role);
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeTokens(text) {
+      return text
+        .toLowerCase()
+        .replace(/[^a-z0-9'\-\s]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    function getTargetDifficulty() {
+      return state.difficultySetting === 'auto' ? state.adaptiveLevel : Number(state.difficultySetting);
+    }
+
+    function diffLabel(lvl) {
+      if (lvl === 1) return 'L1 · Intermediate College';
+      if (lvl === 2) return 'L2 · Placement Ready';
+      return 'L3 · Advanced Corporate';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // LCS-based Word Diff (renders errors/extra in RED, missing/corrections in GREEN)
+    function computeWordDiffHtml(original, corrected) {
+      const origWords = original.trim().split(/\s+/).filter(Boolean);
+      const corrWords = corrected.trim().split(/\s+/).filter(Boolean);
+      const norm = w => w.toLowerCase().replace(/[^a-z0-9']/g, '');
+      const m = origWords.length;
+      const n = corrWords.length;
+
+      // Guard extreme lengths
+      if (m > 80 || n > 80) {
+        return `<div class="space-y-1.5">
+          <div><span class="diff-del">${escapeHtml(original)}</span></div>
+          <div><span class="diff-add">${escapeHtml(corrected)}</span></div>
+        </div>`;
+      }
+
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          if (norm(origWords[i - 1]) === norm(corrWords[j - 1]) && norm(origWords[i - 1]) !== '') {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+          } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
+        }
+      }
+
+      let i = m, j = n;
+      const ops = [];
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && norm(origWords[i - 1]) === norm(corrWords[j - 1]) && norm(origWords[i - 1]) !== '') {
+          ops.push({ type: 'eq', word: corrWords[j - 1] });
+          i--; j--;
+        } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+          ops.push({ type: 'add', word: corrWords[j - 1] });
+          j--;
+        } else {
+          ops.push({ type: 'del', word: origWords[i - 1] });
+          i--;
+        }
+      }
+      ops.reverse();
+
+      return ops.map(o => {
+        const w = escapeHtml(o.word);
+        if (o.type === 'del') return `<span class="diff-del">${w}</span>`;
+        if (o.type === 'add') return `<span class="diff-add">${w}</span>`;
+        return `<span class="diff-eq">${w}</span>`;
+      }).join(' ');
+    }
+
+    // Check similarity against reference answers
+    function tokenOverlapScore(userText, refText) {
+      const stop = new Set(['a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'is', 'am', 'are', 'and', 'or', 'that', 'this', 'my', 'for', 'with', 'be', 'it']);
+      const u = normalizeTokens(userText).filter(w => !stop.has(w));
+      const r = normalizeTokens(refText).filter(w => !stop.has(w));
+      if (r.length === 0) return 0;
+      const uSet = new Set(u);
+      let hits = 0;
+      for (const w of new Set(r)) {
+        if (uSet.has(w)) hits++;
+      }
+      return hits / new Set(r).size;
+    }
+
+    // =========================================================================
+    // INBUILT RULE-BASED + MULTI-REFERENCE EVALUATION ENGINE
+    // =========================================================================
+    function evaluateAnswer(userRaw, qObj) {
+      const user = userRaw.trim();
+      const userLower = user.toLowerCase();
+      const userWords = user.split(/\s+/).filter(Boolean);
+      const modelText = interpolate(qObj.model);
+      const acceptedList = [modelText, ...(qObj.accepted || []).map(interpolate)];
+
+      // Choose the closest accepted reference so valid alternatives are rewarded!
+      let bestRef = modelText;
+      let bestOverlap = tokenOverlapScore(user, modelText);
+      for (const ref of acceptedList) {
+        const ov = tokenOverlapScore(user, ref);
+        if (ov > bestOverlap) {
+          bestOverlap = ov;
+          bestRef = ref;
+        }
+      }
+
+      // Detect individual mistakes in Hinglish
+      const mistakes = [];
+      for (const rule of COMMON_RULES) {
+        const m = user.match(rule.regex);
+        if (m) {
+          mistakes.push({
+            type: 'Grammar / Phrasing',
+            found: m[0],
+            fix: rule.good,
+            hinglish: rule.hinglish
+          });
+        }
+      }
+
+      // Question-specific tense / structure checks
+      const subLower = (qObj.sub || '').toLowerCase();
+      if (subLower.includes('present perfect continuous') && !/\b(?:has|have)\s+been\s+\w+ing\b/i.test(user)) {
+        mistakes.push({
+          type: 'Tense Mismatch',
+          found: 'Missing "has/have been + V-ing"',
+          fix: 'has/have been + V-ing',
+          hinglish: 'Yahan duration ke saath kaam chal raha hai ("se ... kar rahi hai"), isliye Present Perfect Continuous (has/have been + V-ing) lagna zaroori hai!'
+        });
+      }
+      if (subLower.includes('past perfect continuous') && !/\bhad\s+been\s+\w+ing\b/i.test(user)) {
+        mistakes.push({
+          type: 'Tense Mismatch',
+          found: 'Missing "had been + V-ing"',
+          fix: 'had been + V-ing',
+          hinglish: 'Past mein ek moment tak duration chal raha tha ("2 ghante se kar raha था"), isliye "had been + V-ing" use karo, "was + V-ing" nahi!'
+        });
+      }
+      if (subLower.includes('future perfect continuous') && !/\bwill\s+have\s+been\s+\w+ing\b/i.test(user)) {
+        mistakes.push({
+          type: 'Tense Mismatch',
+          found: 'Missing "will have been + V-ing"',
+          fix: 'will have been + V-ing',
+          hinglish: 'Future deadline tak duration dikhane ke liye "will have been + V-ing" lagao!'
+        });
+      }
+      if (subLower === 'past perfect' && !/\bhad\s+\w+/i.test(user)) {
+        mistakes.push({
+          type: 'Tense Mismatch',
+          found: 'Missing "had + V3"',
+          fix: 'had + V3 (e.g., had requested)',
+          hinglish: 'Past mein jo kaam PEHLE hua, uske liye Past Perfect ("had + V3") lagana mandatory hai.'
+        });
+      }
+      if (subLower === 'future perfect' && !/\bwill\s+have\s+\w+/i.test(user)) {
+        mistakes.push({
+          type: 'Tense Mismatch',
+          found: 'Missing "will have + V3"',
+          fix: 'will have + V3',
+          hinglish: '"Friday evening tak kar diye honge" = Future Perfect ("will have + V3").'
+        });
+      }
+      if (subLower === 'future continuous' && !/\bwill\s+be\s+\w+ing\b/i.test(user)) {
+        mistakes.push({
+          type: 'Tense Mismatch',
+          found: 'Missing "will be + V-ing"',
+          fix: 'will be + V-ing',
+          hinglish: 'Future ke exact time par chal raha kaam = Future Continuous ("will be + V-ing").'
+        });
+      }
+      if (subLower === 'third conditional' && !/\b(?:had\s+\w+.*would(?:\s+not|n't)?\s+have|would(?:\s+not|n't)?\s+have.*had\s+\w+)/i.test(user)) {
+        mistakes.push({
+          type: 'Conditional Structure',
+          found: 'Incomplete Third Conditional',
+          fix: 'If + had + V3, ... would (not) have + V3',
+          hinglish: 'Third Conditional mein dono half important hain: If-clause mein "had + V3" aur result mein "would (not) have + V3".'
+        });
+      }
+      if (subLower === 'mixed conditional' && /\bwould\s+have\b/i.test(user) && /\b(?:now|today)\b/i.test(user)) {
+        mistakes.push({
+          type: 'Mixed Conditional Trap',
+          found: 'would have (with "now/today")',
+          fix: 'would + V1 (e.g., would feel / would be)',
+          hinglish: 'Present result ("now/today") ke saath "would have + V3" nahi lagta — sirf "would + V1" (e.g., would feel) lagao!'
+        });
+      }
+
+      // Check capitalization & ending punctuation
+      const startsCap = /^[A-Z]/.test(user);
+      const endsPunct = /[.!?]$/.test(user);
+      if (!startsCap) {
+        mistakes.push({
+          type: 'Mechanics',
+          found: user.slice(0, 12) + (user.length > 12 ? '...' : ''),
+          fix: 'Start with a capital letter',
+          hinglish: 'Professional writing mein sentence hamesha capital letter se start karo.'
+        });
+      }
+      if (!endsPunct) {
+        mistakes.push({
+          type: 'Mechanics',
+          found: 'Missing ending punctuation',
+          fix: 'End with . / ? / !',
+          hinglish: 'Sentence ke end mein full stop (.) ya question mark (?) zaroor lagao.'
+        });
+      }
+
+      // Missing key concepts / words
+      const conceptGroups = qObj.keywords || [];
+      const missingGroups = [];
+      let hitGroups = 0;
+      for (const group of conceptGroups) {
+        const matched = group.some(term => userLower.includes(term.toLowerCase()));
+        if (matched) hitGroups++;
+        else missingGroups.push(group[0]);
+      }
+      const conceptRatio = conceptGroups.length > 0 ? hitGroups / conceptGroups.length : bestOverlap;
+
+      if (missingGroups.length > 0 && missingGroups.length <= 4) {
+        mistakes.push({
+          type: 'Missing Concepts / Words',
+          found: `Missing: ${missingGroups.join(', ')}`,
+          fix: `Include ideas like: ${missingGroups.join(', ')}`,
+          hinglish: `Tumhare answer mein ye key words/ideas miss ho gaye: ${missingGroups.join(', ')}. Inhe add karne se meaning complete hoga.`
+        });
+      }
+
+      // Calculate partial marks out of 10
+      const grammarPenalty = mistakes.filter(m => m.type.includes('Tense') || m.type.includes('Grammar') || m.type.includes('Conditional')).length;
+      const mechanicsPenalty = mistakes.filter(m => m.type === 'Mechanics').length;
+
+      const grammarScore = Math.max(0, Math.min(3, +(3 - grammarPenalty * 0.9 - mechanicsPenalty * 0.15).toFixed(1)));
+      const meaningScore = Math.max(0, Math.min(3, +(conceptRatio * 2.2 + Math.min(1, bestOverlap * 1.15) * 0.8).toFixed(1)));
+      const vocabScore = Math.max(0, Math.min(2, +(Math.min(1, bestOverlap * 1.3) * 1.4 + (userWords.length >= 8 ? 0.6 : userWords.length / 13)).toFixed(1)));
+      const isOpenEnded = ['daily', 'interview', 'workplace'].includes(qObj.mode);
+      const minGoodLen = isOpenEnded ? 18 : 8;
+      const polishBase = userWords.length >= minGoodLen ? 1.8 : (userWords.length / minGoodLen) * 1.5;
+      const polishScore = Math.max(0, Math.min(2, +(polishBase + (endsPunct && startsCap ? 0.2 : 0) - Math.min(0.8, grammarPenalty * 0.25)).toFixed(1)));
+
+      let total = Math.min(10, Math.max(0.5, +(grammarScore + meaningScore + vocabScore + polishScore).toFixed(1)));
+      if (userWords.length <= 2) {
+        total = Math.min(total, 1.5);
+      }
+
+      // Determine honest confidence badge
+      let confidence = 'High Confidence';
+      let confidenceClass = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+      let honestyNote = 'Evaluated locally using inbuilt tense formulas, synonym/alternative matching, and Indian-English grammar rules (no external API).';
+
+      if (isOpenEnded && bestOverlap < 0.42 && conceptRatio >= 0.4) {
+        confidence = 'Uncertain — Self-Check';
+        confidenceClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+        honestyNote = 'Honesty check: Open-ended answers can be phrased many valid ways! Because your wording differs from our reference, treat this score as a guide and compare your flow against the model answer & checklist.';
+      } else if (bestOverlap < 0.55 && qObj.mode === 'h2e') {
+        confidence = 'Moderate Confidence';
+        confidenceClass = 'bg-sky-100 text-sky-800 border border-sky-200';
+        honestyNote = 'Honesty check: Valid paraphrasing may not always match every keyword. Compare the meaning and tense formula carefully against the reference.';
+      }
+
+      // Suggestions
+      const suggestions = [];
+      if (grammarPenalty > 0) suggestions.push(`Fix the highlighted ${grammarPenalty} grammar/tense issue(s) first — they cost the biggest partial marks.`);
+      if (missingGroups.length > 0) suggestions.push(`Weave in the missing core ideas (${missingGroups.slice(0, 3).join(', ')}) for complete meaning.`);
+      if (isOpenEnded && userWords.length < 22) suggestions.push('Expand your interview/workplace answer slightly with concrete proof, an example, or measurable impact (aim for 25–55 words).');
+      if (total >= 8.5) suggestions.push('Strong answer! Try reading the "Executive / Senior" alternative below to level up your polish even further.');
+      if (suggestions.length === 0) suggestions.push('Review the structure breakdown and practice speaking the recommended answer aloud once for fluency.');
+
+      return {
+        original: user,
+        bestRef,
+        modelText,
+        diffHtml: computeWordDiffHtml(user, bestRef),
+        total,
+        partial: {
+          grammar: grammarScore,
+          meaning: meaningScore,
+          vocab: vocabScore,
+          polish: polishScore
+        },
+        mistakes,
+        missingGroups,
+        confidence,
+        confidenceClass,
+        honestyNote,
+        suggestions
+      };
+    }
+
+    // =========================================================================
+    // QUESTION SELECTION & ADAPTIVE ENGINE
+    // =========================================================================
+    function getFilteredPool() {
+      let pool = QUESTIONS.filter(q => q.mode === state.mode);
+      if (state.subFilter !== 'all') {
+        pool = pool.filter(q => q.sub === state.subFilter);
+      }
+      const targetDiff = getTargetDifficulty();
+      const diffMatches = pool.filter(q => q.difficulty === targetDiff);
+      // Prefer target difficulty when enough exist, otherwise include full sub-pool
+      return diffMatches.length >= 2 ? diffMatches : pool;
+    }
+
+    function pickNextQuestion(forceRandom = false) {
+      revisionMode = false;
+      isFollowUpActive = false;
+      activeFollowUpParent = null;
+      const pool = getFilteredPool();
+      if (pool.length === 0) {
+        currentQuestion = QUESTIONS[0];
+      } else if (forceRandom || !currentQuestion) {
+        const candidates = pool.filter(q => !currentQuestion || q.id !== currentQuestion.id);
+        currentQuestion = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+      } else {
+        const idx = pool.findIndex(q => q.id === currentQuestion.id);
+        currentQuestion = pool[(idx + 1) % pool.length];
+      }
+      renderQuestion();
+    }
+
+    function updateAdaptiveDifficulty(latestScore) {
+      state.recentScores.push(latestScore);
+      if (state.recentScores.length > 6) state.recentScores.shift();
+
+      const toastBox = document.getElementById('adaptiveToast');
+      const toastText = document.getElementById('adaptiveToastText');
+      toastBox.classList.add('hidden');
+
+      if (state.difficultySetting !== 'auto' || state.recentScores.length < 3) return;
+
+      const last3 = state.recentScores.slice(-3);
+      const avg3 = last3.reduce((a, b) => a + b, 0) / 3;
+
+      if (avg3 >= 8.0 && state.adaptiveLevel < 3) {
+        state.adaptiveLevel += 1;
+        state.recentScores = [];
+        toastText.textContent = `Level Up! Your last 3 answers averaged ${avg3.toFixed(1)}/10. Adapting difficulty up to ${diffLabel(state.adaptiveLevel)}.`;
+        toastBox.classList.remove('hidden');
+      } else if (avg3 <= 4.5 && state.adaptiveLevel > 1) {
+        state.adaptiveLevel -= 1;
+        state.recentScores = [];
+        toastText.textContent = `Supportive step down: avg ${avg3.toFixed(1)}/10 on last 3 attempts. Adjusting to ${diffLabel(state.adaptiveLevel)} so you can build momentum.`;
+        toastBox.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderModeTabs() {
+      const container = document.getElementById('modeTabs');
+      container.innerHTML = MODES.map(m => {
+        const active = state.mode === m.id;
+        return `<button data-mode="${m.id}" class="mode-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+          active ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }">
+          <i data-lucide="${m.icon}" class="w-3.5 h-3.5"></i>
+          <span>${m.short}</span>
+        </button>`;
+      }).join('');
+
+      container.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          state.subFilter = 'all';
+          saveState();
+          renderModeTabs();
+          renderSubFilters();
+          pickNextQuestion(true);
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function renderSubFilters() {
+      const row = document.getElementById('subFilterRow');
+      const subs = ['all', ...new Set(QUESTIONS.filter(q => q.mode === state.mode).map(q => q.sub))];
+      row.innerHTML = subs.map(s => {
+        const active = state.subFilter === s;
+        return `<button data-sub="${escapeHtml(s)}" class="sub-tab shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
+          active ? 'bg-indigo-100 text-brand-700 border border-indigo-200' : 'text-slate-600 hover:bg-slate-100 border border-transparent'
+        }">${s === 'all' ? 'All Topics' : escapeHtml(s)}</button>`;
+      }).join('');
+
+      row.querySelectorAll('.sub-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.subFilter = btn.dataset.sub;
+          saveState();
+          renderSubFilters();
+          pickNextQuestion(true);
+        });
+      });
+    }
+
+    function renderQuestion() {
+      if (!currentQuestion) return;
+      hintLevel = 0;
+      currentEvaluated = false;
+
+      const modeObj = MODES.find(m => m.id === currentQuestion.mode);
+      document.getElementById('qModeBadge').textContent = modeObj ? modeObj.label : currentQuestion.mode;
+      document.getElementById('qSubBadge').textContent = currentQuestion.sub;
+      document.getElementById('qDiffBadge').textContent = diffLabel(currentQuestion.difficulty);
+      document.getElementById('qFollowUpBadge').classList.toggle('hidden', !isFollowUpActive);
+      document.getElementById('revisionBanner').classList.toggle('hidden', !revisionMode);
+
+      const pool = QUESTIONS.filter(q => q.mode === state.mode);
+      const pos = pool.findIndex(q => q.id === (activeFollowUpParent ? activeFollowUpParent.id : currentQuestion.id)) + 1;
+      document.getElementById('qProgressText').textContent = isFollowUpActive ? 'Follow-Up Round' : `Q ${pos || 1} of ${pool.length} in mode`;
+
+      document.getElementById('qInstruction').textContent = currentQuestion.instruction || 'Provide your best English response';
+      document.getElementById('qPrompt').textContent = interpolate(currentQuestion.prompt);
+
+      const ctxEl = document.getElementById('qContext');
+      if (currentQuestion.context) {
+        ctxEl.textContent = currentQuestion.context;
+        ctxEl.classList.remove('hidden');
+      } else {
+        ctxEl.classList.add('hidden');
+      }
+
+      document.getElementById('answerInput').value = '';
+      document.getElementById('wordCount').textContent = '0 words';
+      document.getElementById('hintBox').classList.add('hidden');
+      document.getElementById('feedbackContent').classList.add('hidden');
+      document.getElementById('feedbackEmpty').classList.remove('hidden');
+      document.getElementById('confidenceBadge').classList.add('hidden');
+      document.getElementById('followUpBar').classList.add('hidden');
+
+      lucide.createIcons();
+    }
+
+    function renderFeedback(res, qObj) {
+      document.getElementById('feedbackEmpty').classList.add('hidden');
+      document.getElementById('feedbackContent').classList.remove('hidden');
+
+      const confBadge = document.getElementById('confidenceBadge');
+      confBadge.textContent = res.confidence;
+      confBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${res.confidenceClass}`;
+      confBadge.classList.remove('hidden');
+
+      const scoreCard = document.getElementById('scoreCard');
+      let verdict = 'Keep Practicing!';
+      let subtitle = 'Focus on the red/green corrections & Hinglish tips below.';
+      if (res.total >= 8.5) {
+        scoreCard.className = 'rounded-xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-950 flex items-center justify-between gap-4';
+        verdict = 'Placement-Ready! 🎉';
+        subtitle = 'Excellent clarity, grammar, and professional tone.';
+      } else if (res.total >= 7) {
+        scoreCard.className = 'rounded-xl p-4 border bg-indigo-50 border-indigo-200 text-indigo-950 flex items-center justify-between gap-4';
+        verdict = 'Strong Attempt 👍';
+        subtitle = 'Good meaning & flow — small tweaks will make this 9+/10.';
+      } else if (res.total >= 4.5) {
+        scoreCard.className = 'rounded-xl p-4 border bg-amber-50 border-amber-200 text-amber-950 flex items-center justify-between gap-4';
+        verdict = 'Partial Credit — Almost There';
+        subtitle = 'Core idea is visible; check the tense & missing words.';
+      } else {
+        scoreCard.className = 'rounded-xl p-4 border bg-rose-50 border-rose-200 text-rose-950 flex items-center justify-between gap-4';
+        verdict = 'Needs Revision';
+        subtitle = 'Added to your Revision Queue so you can re-attempt it later.';
+      }
+      document.getElementById('scoreVerdict').textContent = verdict;
+      document.getElementById('scoreSubtitle').textContent = subtitle;
+      document.getElementById('scoreValue').textContent = res.total.toFixed(1);
+
+      // Partial Marks
+      document.getElementById('partialMarksGrid').innerHTML = [
+        { label: 'Grammar & Tense', val: res.partial.grammar, max: 3, color: 'bg-indigo-500' },
+        { label: 'Meaning & Coverage', val: res.partial.meaning, max: 3, color: 'bg-emerald-500' },
+        { label: 'Vocab & Keywords', val: res.partial.vocab, max: 2, color: 'bg-sky-500' },
+        { label: 'Structure & Polish', val: res.partial.polish, max: 2, color: 'bg-amber-500' }
+      ].map(item => `
+        <div class="rounded-lg border border-slate-200 bg-white px-3 py-2">
+          <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+            <span>${item.label}</span>
+            <span class="text-slate-900">${item.val}/${item.max}</span>
+          </div>
+          <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${item.color} rounded-full" style="width:${(item.val / item.max) * 100}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Diff & Model Answer
+      document.getElementById('diffOutput').innerHTML = res.diffHtml;
+      document.getElementById('modelAnswerText').textContent = res.modelText;
+
+      // Hinglish Mistakes
+      const mContainer = document.getElementById('hinglishMistakes');
+      if (res.mistakes.length === 0) {
+        mContainer.innerHTML = `<div class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2.5 text-xs text-emerald-800 font-medium">Koi major rule-based mistake detect nahi hui! Great job — check the alternatives below for even sharper phrasing.</div>`;
+      } else {
+        mContainer.innerHTML = res.mistakes.map(m => `
+          <div class="rounded-lg bg-rose-50/60 border border-rose-200 p-3 text-xs space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">${escapeHtml(m.type)}</span>
+              <span class="diff-del">${escapeHtml(m.found)}</span>
+              <span class="text-slate-400">→</span>
+              <span class="diff-add">${escapeHtml(m.fix)}</span>
+            </div>
+            <p class="text-slate-700 leading-relaxed">${escapeHtml(m.hinglish)}</p>
+          </div>
+        `).join('');
+      }
+
+      // Grammar Rule, Formula & Hindi Ending
+      document.getElementById('grammarBreakdown').innerHTML = `
+        <div><strong>Tense / Concept:</strong> ${escapeHtml(qObj.tense || qObj.sub)}</div>
+        ${qObj.hindiEnding && !qObj.hindiEnding.startsWith('N/A') ? `<div><strong>Hindi Ending Cue:</strong> ${escapeHtml(qObj.hindiEnding)}</div>` : ''}
+        <div><strong>Formula:</strong> <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 text-indigo-800">${escapeHtml(qObj.formula || '')}</code></div>
+      `;
+
+      // Clause / Meaning Breakdown
+      const cbBox = document.getElementById('clauseBreakdownBox');
+      if (qObj.clauseBreakdown && qObj.clauseBreakdown.length > 0) {
+        cbBox.classList.remove('hidden');
+        document.getElementById('clauseBreakdown').innerHTML = qObj.clauseBreakdown.map(line => `<p>• ${escapeHtml(interpolate(line))}</p>`).join('');
+      } else {
+        cbBox.classList.add('hidden');
+      }
+
+      // Alternatives
+      document.getElementById('alternativesList').innerHTML = (qObj.alternatives || [])
+        .map(a => `<li>${escapeHtml(interpolate(a))}</li>`).join('');
+
+      // Suggestions
+      document.getElementById('suggestionsList').innerHTML = res.suggestions
+        .map(s => `<li>${escapeHtml(s)}</li>`).join('');
+
+      document.getElementById('honestyNote').textContent = res.honestyNote;
+
+      // Follow-up trigger
+      document.getElementById('followUpBar').classList.toggle('hidden', !qObj.followUp || isFollowUpActive);
+      lucide.createIcons();
+    }
+
+    function updateStatsUI() {
+      const h = state.history;
+      const total = h.length;
+      const avg = total ? (h.reduce((s, x) => s + x.score, 0) / total) : 0;
+      const passed = h.filter(x => x.score >= 7).length;
+      const acc = total ? Math.round((passed / total) * 100) : 0;
+      const weakCount = h.filter(x => x.score < 7).length;
+
+      document.getElementById('statAvgScore').textContent = total ? `${avg.toFixed(1)}/10` : '—';
+      document.getElementById('statAccuracy').textContent = `${acc}%`;
+      document.getElementById('statStreak').textContent = String(state.streak);
+      document.getElementById('statAttempted').textContent = String(total);
+      document.getElementById('statLevel').textContent = state.difficultySetting === 'auto'
+        ? `${diffLabel(state.adaptiveLevel).split(' · ')[1]} (Auto)`
+        : diffLabel(Number(state.difficultySetting)).split(' · ')[1];
+
+      const badge = document.getElementById('revisionBadge');
+      const badgeMob = document.getElementById('revisionBadgeMobile');
+      if (weakCount > 0) {
+        badge.textContent = weakCount;
+        badgeMob.textContent = weakCount;
+        badge.classList.remove('hidden');
+        badgeMob.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        badgeMob.classList.add('hidden');
+      }
+    }
+
+    function renderHistory() {
+      const fMode = document.getElementById('historyFilterMode').value;
+      const fScore = document.getElementById('historyFilterScore').value;
+      const list = document.getElementById('historyList');
+
+      let items = [...state.history].reverse();
+      if (fMode !== 'all') items = items.filter(x => x.mode === fMode);
+      if (fScore === 'weak') items = items.filter(x => x.score < 7);
+      if (fScore === 'strong') items = items.filter(x => x.score >= 7);
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-500">No matching attempts yet. Start practicing and your evaluated answers will appear here!</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(item => {
+        const badgeColor = item.score >= 8.5 ? 'bg-emerald-100 text-emerald-800'
+          : item.score >= 7 ? 'bg-indigo-100 text-indigo-800'
+          : item.score >= 4.5 ? 'bg-amber-100 text-amber-800'
+          : 'bg-rose-100 text-rose-800';
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}">${item.score.toFixed(1)}/10</span>
+                <span class="text-xs font-semibold text-slate-700">${escapeHtml(item.sub)}</span>
+                <span class="text-[11px] text-slate-400">· ${new Date(item.timestamp).toLocaleString()}</span>
+              </div>
+              <button data-revise-id="${escapeHtml(item.questionId)}" class="revise-btn px-3 py-1 rounded-lg text-xs font-semibold bg-brand-50 hover:bg-brand-100 text-brand-700 transition">
+                Re-Practice
+              </button>
+            </div>
+            <p class="text-xs font-medium text-slate-500">${escapeHtml(item.prompt)}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+              <div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
+                <span class="font-bold text-slate-400 uppercase text-[10px] block mb-0.5">Your Answer</span>
+                <span class="text-slate-800">${escapeHtml(item.original)}</span>
+              </div>
+              <div class="rounded-lg bg-emerald-50/60 border border-emerald-200 p-2.5">
+                <span class="font-bold text-emerald-700 uppercase text-[10px] block mb-0.5">Recommended</span>
+                <span class="text-slate-900">${escapeHtml(item.model)}</span>
+              </div>
+            </div>
+            ${item.mistakeCount > 0 ? `<p class="text-[11px] text-rose-600 font-medium">${item.mistakeCount} issue(s) flagged during evaluation.</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.revise-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const q = QUESTIONS.find(x => x.id === btn.dataset.reviseId);
+          if (q) {
+            state.mode = q.mode;
+            state.subFilter = 'all';
+            currentQuestion = q;
+            revisionMode = true;
+            isFollowUpActive = false;
+            switchView('practice');
+            renderModeTabs();
+            renderSubFilters();
+            renderQuestion();
+          }
+        });
+      });
+    }
+
+    function renderAnalytics() {
+      // Mode average chart
+      const labels = MODES.map(m => m.short);
+      const data = MODES.map(m => {
+        const subset = state.history.filter(h => h.mode === m.id);
+        return subset.length ? +(subset.reduce((a, b) => a + b.score, 0) / subset.length).toFixed(1) : 0;
+      });
+
+      const modeCtx = document.getElementById('modeChart').getContext('2d');
+      if (modeChartInstance) modeChartInstance.destroy();
+      modeChartInstance = new Chart(modeCtx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Avg Score (/10)',
+            data,
+            backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 10, ticks: { stepSize: 2 } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Trend chart
+      const last15 = state.history.slice(-15);
+      const trendCtx = document.getElementById('trendChart').getContext('2d');
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: last15.length ? last15.map((_, i) => `#${state.history.length - last15.length + i + 1}`) : ['Start'],
+          datasets: [{
+            label: 'Score (/10)',
+            data: last15.length ? last15.map(x => x.score) : [0],
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79,70,229,0.12)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 10, ticks: { stepSize: 2 } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // 12-Tense Mastery Snapshot
+      const tenses = QUESTIONS.filter(q => q.mode === 'h2e').map(q => q.sub);
+      document.getElementById('tenseGrid').innerHTML = tenses.map(t => {
+        const attempts = state.history.filter(h => h.mode === 'h2e' && h.sub === t);
+        const best = attempts.length ? Math.max(...attempts.map(a => a.score)) : null;
+        const statusClass = best === null ? 'bg-slate-50 border-slate-200 text-slate-600'
+          : best >= 8 ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          : best >= 6 ? 'bg-amber-50 border-amber-200 text-amber-800'
+          : 'bg-rose-50 border-rose-200 text-rose-800';
+        return `
+          <div class="rounded-xl border p-3 ${statusClass}">
+            <p class="text-xs font-bold leading-tight">${escapeHtml(t)}</p>
+            <p class="text-[11px] mt-1 font-medium">${best === null ? 'Not tried yet' : `Best: ${best.toFixed(1)}/10 (${attempts.length} try)`}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchView(viewName) {
+      ['practice', 'history', 'analytics'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-brand-700', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      if (viewName === 'history') renderHistory();
+      if (viewName === 'analytics') renderAnalytics();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // EVENT HANDLERS
+    // =========================================================================
+    function handleCheckAnswer() {
+      const val = document.getElementById('answerInput').value.trim();
+      if (!val) {
+        showToast('Please type your answer first!');
+        return;
+      }
+      const res = evaluateAnswer(val, currentQuestion);
+      renderFeedback(res, currentQuestion);
+
+      // Save to history only once per question attempt (or allow updating if re-checked with edits)
+      state.history.push({
+        questionId: activeFollowUpParent ? activeFollowUpParent.id : currentQuestion.id,
+        mode: currentQuestion.mode,
+        sub: currentQuestion.sub,
+        prompt: interpolate(currentQuestion.prompt),
+        original: val,
+        model: res.modelText,
+        score: res.total,
+        mistakeCount: res.mistakes.length,
+        timestamp: Date.now()
+      });
+
+      if (res.total >= 7) state.streak += 1;
+      else state.streak = 0;
+
+      updateAdaptiveDifficulty(res.total);
+      currentEvaluated = true;
+      saveState();
+      updateStatsUI();
+    }
+
+    function initEvents() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+
+      document.getElementById('difficultySelect').value = state.difficultySetting;
+      document.getElementById('difficultySelect').addEventListener('change', (e) => {
+        state.difficultySetting = e.target.value;
+        saveState();
+        updateStatsUI();
+        pickNextQuestion(true);
+      });
+
+      document.getElementById('randomBtn').addEventListener('click', () => pickNextQuestion(true));
+      document.getElementById('checkBtn').addEventListener('click', handleCheckAnswer);
+      document.getElementById('skipBtn').addEventListener('click', () => {
+        showToast('Skipped — try another one!');
+        pickNextQuestion(true);
+      });
+      document.getElementById('nextBtn').addEventListener('click', () => pickNextQuestion(false));
+      document.getElementById('exitRevisionBtn').addEventListener('click', () => {
+        revisionMode = false;
+        pickNextQuestion(true);
+      });
+
+      document.getElementById('hintBtn').addEventListener('click', () => {
+        const box = document.getElementById('hintBox');
+        const extra = document.getElementById('hintExtra');
+        if (hintLevel === 0) {
+          hintLevel = 1;
+          document.getElementById('hintTitle').textContent = 'Hint 1 · Formula & Strategy';
+          document.getElementById('hintContent').textContent = currentQuestion.hint1 || 'Focus on tense consistency and clear structure.';
+          extra.classList.add('hidden');
+          box.classList.remove('hidden');
+        } else {
+          hintLevel = 2;
+          document.getElementById('hintTitle').textContent = 'Hint 2 · Starter & Key Vocabulary';
+          extra.textContent = currentQuestion.hint2 || `Structure hint: ${currentQuestion.formula}`;
+          extra.classList.remove('hidden');
+          box.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('followUpBtn').addEventListener('click', () => {
+        if (!currentQuestion || !currentQuestion.followUp) return;
+        const fu = currentQuestion.followUp;
+        activeFollowUpParent = currentQuestion;
+        isFollowUpActive = true;
+        currentQuestion = {
+          id: `${currentQuestion.id}-fu`,
+          mode: currentQuestion.mode,
+          sub: `${currentQuestion.sub} (Follow-Up)`,
+          difficulty: Math.min(3, currentQuestion.difficulty + 1),
+          instruction: 'Challenging Interviewer Follow-Up',
+          prompt: fu.prompt,
+          context: 'Keep your reply calm, structured, and grounded in engineering trade-offs.',
+          tense: fu.tense,
+          formula: fu.formula,
+          model: fu.model,
+          accepted: fu.alternatives || [],
+          keywords: fu.keywords || [],
+          alternatives: fu.alternatives || [],
+          hint1: fu.hint1,
+          hint2: fu.hint2
+        };
+        renderQuestion();
+      });
+
+      document.getElementById('answerInput').addEventListener('input', (e) => {
+        const words = e.target.value.trim().split(/\s+/).filter(Boolean).length;
+        document.getElementById('wordCount').textContent = `${words} word${words === 1 ? '' : 's'}`;
+      });
+
+      document.getElementById('answerInput').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          handleCheckAnswer();
+        }
+      });
+
+      // Speech Synthesis (Listen to recommended answer)
+      document.getElementById('speakModelBtn').addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) {
+          showToast('Speech playback not supported in this browser.');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const text = document.getElementById('modelAnswerText').textContent;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-IN';
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      });
+
+      // Speech Recognition (optional voice input)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        const micBtn = document.getElementById('micBtn');
+        micBtn.classList.remove('hidden');
+        const recognition = new SpeechRec();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+        let listening = false;
+        micBtn.addEventListener('click', () => {
+          if (listening) {
+            recognition.stop();
+            return;
+          }
+          listening = true;
+          document.getElementById('micLabel').textContent = 'Listening...';
+          recognition.start();
+        });
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          const inp = document.getElementById('answerInput');
+          inp.value = (inp.value ? inp.value + ' ' : '') + transcript;
+          inp.dispatchEvent(new Event('input'));
+        };
+        recognition.onend = () => {
+          listening = false;
+          document.getElementById('micLabel').textContent = 'Speak';
+        };
+        recognition.onerror = () => {
+          listening = false;
+          document.getElementById('micLabel').textContent = 'Speak';
+          showToast('Could not capture voice — please type instead.');
+        };
+      }
+
+      // History filters
+      document.getElementById('historyFilterMode').addEventListener('change', renderHistory);
+      document.getElementById('historyFilterScore').addEventListener('change', renderHistory);
+
+      // Portfolio modal
+      const pfModal = document.getElementById('portfolioModal');
+      const openPf = () => {
+        document.getElementById('pfName').value = state.portfolio.name || '';
+        document.getElementById('pfProject').value = state.portfolio.project || '';
+        document.getElementById('pfStack').value = state.portfolio.stack || '';
+        document.getElementById('pfRole').value = state.portfolio.role || '';
+        pfModal.classList.remove('hidden');
+      };
+      document.getElementById('openPortfolioBtn').addEventListener('click', openPf);
+      document.getElementById('closePortfolioBtn').addEventListener('click', () => pfModal.classList.add('hidden'));
+      document.getElementById('cancelPortfolioBtn').addEventListener('click', () => pfModal.classList.add('hidden'));
+      document.getElementById('savePortfolioBtn').addEventListener('click', () => {
+        state.portfolio = {
+          name: document.getElementById('pfName').value.trim() || DEFAULT_PORTFOLIO.name,
+          project: document.getElementById('pfProject').value.trim() || DEFAULT_PORTFOLIO.project,
+          stack: document.getElementById('pfStack').value.trim() || DEFAULT_PORTFOLIO.stack,
+          role: document.getElementById('pfRole').value.trim() || DEFAULT_PORTFOLIO.role
+        };
+        saveState();
+        pfModal.classList.add('hidden');
+        renderQuestion();
+        showToast('Portfolio saved! Project-based questions updated.');
+      });
+
+      // Reset modal
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('openResetBtn').addEventListener('click', () => resetModal.classList.remove('hidden'));
+      document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.add('hidden'));
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        const keepPortfolio = { ...state.portfolio };
+        state = structuredClone(DEFAULT_STATE);
+        state.portfolio = keepPortfolio;
+        saveState();
+        resetModal.classList.add('hidden');
+        document.getElementById('difficultySelect').value = 'auto';
+        updateStatsUI();
+        renderModeTabs();
+        renderSubFilters();
+        pickNextQuestion(true);
+        showToast('Progress reset cleanly.');
+      });
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      renderModeTabs();
+      renderSubFilters();
+      updateStatsUI();
+      pickNextQuestion(false);
+    });
+  </script>
+</body>
+</html>
