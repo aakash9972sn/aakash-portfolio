@@ -701,14 +701,23 @@ try {
     if (openAttempt()) start();
   });
   if (!openAttempt()) throw new Error('snapshot');
-  if (location.hash) {
+  function followQuestionLink() {
+    if (!location.hash || !attempt || $('workbench').hidden) return;
     const wanted = location.hash.slice(1);
     const index = set.questions.findIndex(({paper, question}) =>
       paper.id + '-' + question.number.replaceAll(' ', '') === wanted);
     if (index >= 0) {
-      attempt.current = index;
+      if (attempt.finished && !matchesReview(set.questions[index])) {
+        reviewFilter = 'all';
+        $('gate-review-tools').querySelector('select').value = 'all';
+      }
+      if ($('palette-panel').matches(':modal')) $('palette-panel').close();
       history.replaceState(history.state, '', location.pathname + location.search);
+      jump(index);
     }
   }
   start();
+  // Navigating to another fragment in the same paper does not reload the module.
+  window.addEventListener('hashchange', followQuestionLink);
+  followQuestionLink();
 } catch (error) { if (error.message !== 'snapshot') $('status').textContent = 'This test could not open. Return to Test Centre and select a test.'; }

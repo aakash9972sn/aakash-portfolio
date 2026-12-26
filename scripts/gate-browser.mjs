@@ -142,6 +142,7 @@ try {
   }
   await checkBatchPapers(page, base);
   await open(base + 'gate-test.html?mode=paper&set=EC2024#EC2024-Q27');
+  await page.getByRole('heading',{name:'Question 27 of 65',exact:true}).waitFor();
   await page.locator('#controls input[type="text"]').fill('2046');
   assert.equal(await page.locator('#review-answer').innerText(), '');
   await page.locator('#palette-open').click();
