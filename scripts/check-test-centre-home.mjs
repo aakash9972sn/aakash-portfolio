@@ -25,7 +25,13 @@ export async function checkTestCentreHome(browser, base) {
     await page.keyboard.press('Escape');
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({width, height: 844});
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow at ' + width);
+      const layout = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        outside: [...document.querySelectorAll('body *')]
+          .filter(node => node.getBoundingClientRect().right > innerWidth + 0.5)
+          .slice(0, 8).map(node => node.id || String(node.className) || node.tagName)
+      }));
+      assert.ok(layout.overflow <= 0, 'Overflow at ' + width + ' ' + JSON.stringify(layout));
       const rect = await el('#quick-list a').first().boundingBox();
       assert.ok(rect.y + rect.height <= 844, 'First paper requires scrolling at ' + width);
     }
