@@ -141,12 +141,24 @@ try {
     console.log('PASS',year,'paper, MCQ/MSQ/NAT, resume, submit, review, history and retake');
   }
   await checkBatchPapers(page, base);
+  await open(base + 'gate-test.html?mode=paper&set=EC2024#EC2024-Q27');
+  await page.locator('#controls input[type="text"]').fill('2046');
+  assert.equal(await page.locator('#review-answer').innerText(), '');
+  await page.locator('#submit').click();
+  await page.locator('#confirm-yes').click();
+  await page.locator('#review-answer').waitFor();
+  assert.match(await page.locator('#review-answer').innerText(), /1 below 2047/);
+  assert.match(await page.locator('#review-answer').innerText(), /40 opcodes/);
+  await page.locator('#palette button').nth(13).evaluate(button => button.click());
+  assert.match(await page.locator('#review-answer').innerText(), /Excluded from your total/);
   // Use an older paper so the test exercises on-demand AI even with both bundled datasets installed.
   await page.setViewportSize({width:1280,height:900});
   const old = papers.find(p => p.id === 'EC2018');
   const index = old.questions.findIndex(q => q.type === 'MCQ' && !q.native);
   await open(base + 'gate-test.html?mode=paper&set=EC2018');
   await jump(index,false);
+  await page.locator('#reading summary').click();
+  assert.match(await page.locator('#reading div').innerText(), /cake/);
   assert.equal(calls,0);
   await page.locator('#digitize').click();
   await page.locator('#prompt mjx-container').waitFor();

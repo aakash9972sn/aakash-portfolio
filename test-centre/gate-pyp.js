@@ -50,8 +50,7 @@ function overviewLink({set, mode, year, state}, resume) {
   meta.textContent = resume ? state.answeredCount + '/' + set.questions.length + ' answered' :
     set.questions.length + ' questions · 180 min';
   const action = document.createElement('span');
-  action.textContent = resume ? 'Resume →' : '→';
-  if (!resume) action.setAttribute('aria-hidden', 'true');
+  action.textContent = state?.review ? 'Review →' : state ? 'Resume →' : 'Start →';
   copy.append(title, meta);
   link.append(copy, action);
   return link;
@@ -131,6 +130,7 @@ function createCard(set) {
 
 function renderPage() {
   const query = search.value.trim().toLowerCase();
+  document.getElementById('reset-papers').hidden = !(query || statusFilter.value || year.value || (mode !== 'paper' && group.value));
   const visible = sets.filter(set => {
     if (group.value && mode !== 'paper' && set.id !== group.value) return false;
     if (query && ![set.name,set.id,...set.questions.map(({paper,question})=>[paper.year,question.topic,units.get(question.unit)].join(' '))].join(' ').toLowerCase().includes(query)) return false;
@@ -197,6 +197,16 @@ modeButtons.forEach(button => button.addEventListener('click', () => {
 }));
 year.addEventListener('change', () => selectMode());
 group.addEventListener('change', () => { page = 0; renderPage(); });
+function findPaper({mode: requested, query}) {
+  mode = paperOnly() ? 'paper' : requested;
+  if (!paperOnly()) ecMode = mode;
+  search.value = query;
+  statusFilter.value = year.value = '';
+  selectMode();
+  summary.focus();
+}
+window.addEventListener('tclab:find-paper', event => findPaper(event.detail));
+document.getElementById('reset-papers').addEventListener('click', () => findPaper({mode,query:''}));
 function refreshAttempts() {
   if (papers.length) { renderPage(); updateOverview(); }
 }

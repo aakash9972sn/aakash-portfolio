@@ -1,6 +1,25 @@
-# AAKASH — portfolio
-A static portfolio for a DTU Electronics & Communication Engineering student (2024–2028).
-Live: https://aakash9972sn.github.io/aakash-portfolio/
+# Aakash · Electronics & Communication Engineering
+
+[Portfolio](https://aakash9972sn.github.io/aakash-portfolio/) · [Test Centre](https://aakash9972sn.github.io/aakash-portfolio/test-centre/) · [Local setup](#1-run-locally-node-22)
+
+[![CI](https://github.com/aakash9972sn/aakash-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/aakash9972sn/aakash-portfolio/actions/workflows/ci.yml)
+[![Browser tests](https://github.com/aakash9972sn/aakash-portfolio/actions/workflows/palette-browser.yml/badge.svg)](https://github.com/aakash9972sn/aakash-portfolio/actions/workflows/palette-browser.yml)
+
+I study Electronics & Communication Engineering at Delhi Technological University (2024–2028). This repository brings together my hardware projects, workshop notes and exam practice tools.
+
+| Explore | What you can do |
+| --- | --- |
+| [RFID card detection](https://aakash9972sn.github.io/aakash-portfolio/rfid-card-detection.html) | Follow the hardware project from RF coupling to card identification. |
+| [GATE practice](https://aakash9972sn.github.io/aakash-portfolio/test-centre/#/gate-papers) | Try a timed paper or focus on an EC topic or syllabus unit. |
+| [Project documentation](#project-documentation) | Find implementation notes and deployment guides. |
+
+## Test Centre coverage
+
+EC 2024 includes 65 selectable question stems, original diagrams and a worked explanation for each question. Selected EC 2025 and 2026 questions also include worked solutions. Explanations are study notes. Scoring uses the existing paper keys, and questions without a scorable key remain ungraded.
+
+On older scans, **Selectable text** opens an automatic OCR draft. Check signs, units, diagrams and formulas against the image. [Draft coverage by paper](test-centre/gate-digitized/reading/manifest.json) lists question counts. These drafts never replace the scan or answer choices.
+
+Signed-in attempts can sync summary scores. Detailed breakdowns stay on the device. The live database has its own deployed rules. Check those separately before changing the stored fields.
 
 ## Add future work
 Edit `portfolio-data.js`. Each object becomes a card automatically; category filters, search and counts update from the same data. Projects retain their listed order. Workshops sort newest first by `date`.

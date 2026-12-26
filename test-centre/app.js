@@ -34,7 +34,7 @@
       ? window.TestCentreAI.summarize(result, questions) : null;
     rows.push({
       unitStats: breakdown?.units || {}, topicStats: breakdown?.topics || result.topics,
-      ownerUid: window.AakashAccount?.getState?.()?.uid || null,
+      ownerUid: result.ownerUid || null, score: result.score, total: result.total,
       testId: result.testId, at: result.at, title: result.title,
       exam: result.exam, subject: result.subject, examId: result.examId,
       subjectId: result.subjectId, correct: result.correct, wrong: result.wrong,
@@ -164,8 +164,11 @@
 
   function progressOf(id) {
     const entry = findEntry(id);
-    return entry && !entry.test.pdfOnly
-      ? Core.progress(store.get(PKEY(id), null), questionsOf(entry.test), entry.test.duration * 60) : null;
+    if (!entry || entry.test.pdfOnly) return null;
+    const saved = store.get(PKEY(id), null);
+    const progress = Core.progress(saved, questionsOf(entry.test), entry.test.duration * 60);
+    if (progress) progress.ownerUid = saved.ownerUid || null;
+    return progress;
   }
 
   function renderExamPicker() {
@@ -196,12 +199,16 @@
   function renderOverview() {
     const meta = TRACK_META[filterExam];
     const gate = isGateTrack(filterExam);
+    $('#study-links').hidden = filterExam !== 'gate';
+    $('#find-label').textContent = gate ? 'Find a paper' : 'Find a test';
+    $('#quick-query').placeholder = gate ? 'Try 2024 or a topic' : 'Search by subject or title';
+    $('#quick-query').value = '';
     const neet = filterExam === 'neet';
     $('#track-title').textContent = meta.title;
     $('#track-description').textContent = meta.description;
     $('#feature-heading').innerHTML = neet ? 'Subject<br><em>practice</em>' : 'Previous-year<br><em>papers</em>';
     $('#feature-description').textContent = neet ? 'Choose a subject and start a timed test.' :
-      filterExam === 'gate' ? 'Take a full paper or practise by topic.' :
+      filterExam === 'gate' ? 'Full papers are timed. Topic and unit practice is untimed.' :
       gate ? 'Work through a timed paper from the archive.' : 'Practise with CUET PG and CUCET papers.';
     $('#feature-action').firstChild.textContent = neet ? 'Browse tests ' : 'Browse papers ';
     $('#sample-title').textContent = meta.title;
@@ -349,6 +356,8 @@
     const grid = $('#test-grid');
     const empty = $('#home-empty');
     empty.hidden = list.length > 0;
+    $('#test-count').textContent = list.length + (list.length === 1 ? ' test' : ' tests');
+    $('#reset-tests').hidden = !searchTerm && filterSubject === 'all';
     grid.innerHTML = list.map((x) => cardHTML(x)).join('');
     $$('.card', grid).forEach((card) => {
       const id = card.dataset.id;
@@ -397,7 +406,7 @@
     } else if (!pdf && store.get(RKEY(test.id), null)) {
       status = '<span class="card-status is-done">Submitted · review available</span>';
     } else if (best) {
-      status = '<span class="card-status is-done">Best ' + best.score + '/' + best.total + '</span>';
+      status = '<span class="card-status is-done">Best ' + esc(best.score) + '/' + esc(best.total) + '</span>';
     }
     const submitted = !pdf && store.get(RKEY(test.id), null);
     const cta = pdf ? (pdfProgress ? 'Resume practice' : 'Start practice') :
@@ -420,13 +429,16 @@
       '</dl>' +
       '<div class="card-foot">' + status +
       '<a class="card-cta" href="' + esc(href) + '">' + cta + '<span aria-hidden="true">→</span></a>' +
-      '</div>' + (test.generated ? '<button type="button" class="ai-test-delete" data-delete-ai>Delete saved AI test</button>' : '') + '</article>';
+      '</div>' + (submitted && prog ? '<a class="prior-result" href="#/r/' + esc(test.id) + '">Review previous result</a>' : '') + (test.generated ? '<button type="button" class="ai-test-delete" data-delete-ai>Delete saved AI test</button>' : '') + '</article>';
   }
 
   /* ------------------------------------------------------------ test runner */
+  let retakeId = null;
   function openTest(entry) {
     // After submission, keep the review accessible until an explicit reset.
-    if (store.get(RKEY(entry.test.id), null)) {
+    const retaking = retakeId === entry.test.id;
+    retakeId = null;
+    if (!retaking && !progressOf(entry.test.id) && store.get(RKEY(entry.test.id), null)) {
       go('#/r/' + entry.test.id);
       return;
     }
@@ -444,6 +456,7 @@
     }
     run = {
       entry: entry,
+      ownerUid: prog.ownerUid,
       test: test,
       questions: questions,
       responses: prog.responses.slice(),
@@ -463,6 +476,7 @@
 
   function newAttempt(questions) {
     return {
+      ownerUid: window.AakashAccount?.getState?.()?.uid || null,
       responses: questions.map(() => null),
       marked: questions.map(() => false),
       visited: questions.map(() => false),
@@ -475,6 +489,7 @@
     if (!run) return;
     if (Number.isFinite(run.deadline)) run.timeLeft = Core.remaining(run.deadline);
     store.set(PKEY(run.test.id), {
+      ownerUid: run.ownerUid,
       responses: run.responses,
       marked: run.marked,
       visited: run.visited,
@@ -706,6 +721,7 @@
     const totalMarks = scored.total;
     const timeUsed = run.total - Math.max(0, run.timeLeft);
     const result = {
+      ownerUid: run.ownerUid,
       testId: run.test.id,
       title: run.test.title,
       exam: run.entry.exam.name,
@@ -731,7 +747,9 @@
     recordDailyAttempt(result, run.questions);
     const dailyRows = store.get(HISTORY_KEY, []);
     const detailedRecord = Array.isArray(dailyRows) ? dailyRows.find(x => x.testId === result.testId && x.at === result.at) : null;
-    window.AakashAccount?.save('testAttempts', result.testId+'-'+result.at, { ...result, ...detailedRecord });
+    if (result.ownerUid && result.ownerUid === window.AakashAccount?.getState?.()?.uid) {
+      window.AakashAccount.save('testAttempts', result.testId+'-'+result.at, { ...result, ...detailedRecord });
+    }
     store.del(PKEY(run.test.id));
     const prevBest = store.get(BKEY(run.test.id), null);
     if (!prevBest || score > prevBest.score) store.set(BKEY(run.test.id), { score: score, total: totalMarks, at: Date.now() });
@@ -789,11 +807,11 @@
     $('#res-home').addEventListener('click', () => go('#/'));
     $('#res-retake').addEventListener('click', () => {
       modal({
-        title: 'Reset submitted test?',
-        body: '<p>This unlocks a new attempt and replaces the current review result after your next submission. Your date-wise performance history will be retained.</p>',
+        title: progressOf(result.testId) ? 'Replace your unfinished retake?' : 'Reset submitted test?',
+        body: '<p>This starts a fresh attempt and clears any unfinished answers. Your previous result stays available until you submit again.</p>',
         confirm: 'Reset and retake', cancel: 'Keep review',
         onConfirm: () => {
-          store.del(RKEY(result.testId));
+          retakeId = result.testId;
           store.del(PKEY(result.testId));
           lastResult = null;
           go('#/t/' + result.testId);
@@ -958,12 +976,37 @@
 
   /* ------------------------------------------------------------------- wire */
   function wire() {
+    function findMaterial(mode, query) {
+      resetFilters();
+      if (isGateTrack(filterExam)) {
+        openWorkspaceView('pyp');
+        window.dispatchEvent(new CustomEvent('tclab:find-paper', {detail:{mode, query}}));
+      } else {
+        openWorkspaceView('tests');
+        searchTerm = $('#search').value = query;
+        renderCards();
+        $('#catalog-heading').focus();
+      }
+    }
+    $('#quick-find').addEventListener('submit', event => {
+      event.preventDefault();
+      findMaterial('paper', $('#quick-query').value.trim());
+    });
+    $$('[data-practice]').forEach(button => button.addEventListener('click', () => {
+      findMaterial(button.dataset.practice, '');
+    }));
+    $('#reset-tests').addEventListener('click', () => {
+      resetFilters();
+      renderCards();
+      $('#search').focus();
+    });
     $('#change-track').addEventListener('click', () => setPicker($('#track-picker').hidden));
     $('#track-picker').addEventListener('keydown', e => {
       if (e.key === 'Escape') setPicker(false);
     });
     $('#feature-action').addEventListener('click', () => {
-      openWorkspaceView(filterExam === 'neet' ? 'tests' : 'pyp');
+      if (isGateTrack(filterExam)) findMaterial('paper', '');
+      else openWorkspaceView(filterExam === 'neet' ? 'tests' : 'pyp');
       $('.ws-tab.is-active').focus();
     });
     $$('#exam-track-bar [data-track]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -1005,7 +1048,8 @@
     $('#palette-scrim').addEventListener('click', closePalette);
 
     document.addEventListener('keydown', (e) => {
-      if ($('#screen-test').hidden || !$('#modal').hidden) return;
+      if ($('#screen-test').hidden || !$('#modal').hidden || e.defaultPrevented ||
+          e.ctrlKey || e.metaKey || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
       if (paletteIsMobile() && $('#palette').classList.contains('is-open')) {
         if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
         if (e.key === 'Tab') {

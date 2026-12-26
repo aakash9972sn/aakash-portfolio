@@ -1,3 +1,4 @@
+import {showReading, showReview} from './gate-review.mjs?v=1';
 import {renderCSQuestion} from './gate-cs-reader.js?v=3';
 import {attemptKey, loadPapers, makeSets, units} from './gate-library.js?v=archive4';
 
@@ -236,9 +237,15 @@ function updateProgress() {
   $('flag').setAttribute('aria-pressed', String(flag));
 }
 function record(entry, value) {
+  if (attempt.finished) return false;
+  if (mode === 'paper' && Date.now() >= attempt.deadline) {
+    finish();
+    return false;
+  }
   attempt.responses[responseId(entry)] = value;
   save();
   updateProgress();
+  return true;
 }
 function showControls(entry) {
   const q = entry.question, current = response(entry);
@@ -256,7 +263,7 @@ function showControls(entry) {
     input.value = current;
     input.addEventListener('input', () => {
       const value = input.value.trim();
-      record(entry, value);
+      if (!record(entry, value)) return;
       $('feedback').textContent = value && !valid(entry) ? 'Enter a valid number to count this response.' : '';
     });
     controls.append(input);
@@ -440,7 +447,10 @@ function showQuestion(focus = false) {
   $('explain').disabled = false;
   $('ai-note').textContent = '';
   showPrompt(entry);
+  const token = renderId;
+  showReading($('reading'), entry, () => token === renderId);
   showControls(entry);
+  showReview($('review-answer'), $('controls'), entry, attempt.finished ? outcome(entry) : null, response(entry), deduction);
   window.TestCentreMath?.render?.($('question-content'));
   const review = {correct:'Correct', incorrect:'Incorrect', skipped:'Skipped', linked:'No credit · preceding linked answer required', ungraded:'Review only · no scorable key'};
   $('feedback').textContent = attempt.finished ? review[outcome(entry)] +
@@ -592,10 +602,13 @@ async function questionAI(kind) {
     } else {
       const result = await window.HostedAI.request({action:'doubt', question:{
         exam:'GATE', subject:entry.question.topic, question:entry.question.native[0],
-        options:entry.question.native.slice(1), userDoubt:'Explain this question. Recorded key: ' +
+        options:entry.question.native.slice(1), userDoubt:'Explain step by step, with units, intermediate results and a final check. Address my mistake if applicable. If a required diagram or value is missing, say so and do not guess. Recorded key: ' +
           (keyLabel(entry.question) || 'unavailable') + '. My response: ' + (response(entry) || 'skipped')
       }});
-      if (token === renderId) $('ai-note').textContent = 'AI explanation · ' + result.answer;
+      if (token === renderId) {
+        $('ai-note').textContent = 'AI explanation · ' + result.answer;
+        window.TestCentreMath?.render?.($('ai-note'));
+      }
     }
   } catch (error) {
     if (token === renderId) $('ai-note').textContent = kind === 'digitize' && error.name === 'Error'

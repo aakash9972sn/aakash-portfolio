@@ -30,6 +30,20 @@ export async function checkTestCentreHome(browser, base) {
       assert.ok(rect.y + rect.height <= 844, 'First paper requires scrolling at ' + width);
     }
     await page.setViewportSize({width: 390, height: 844});
+    await el('#quick-query').fill('2024');
+    await el('#quick-query').press('Enter');
+    await only('gate-pyp');
+    assert.equal(await el('#gate-results a').count(), 1);
+    assert.match(await el('#gate-results').innerText(), /2024/);
+    await click('#reset-papers');
+    assert.ok(await el('#gate-results a').count() > 1);
+    await page.goBack();
+    await only('overview');
+    await click('[data-practice="topic"]');
+    await only('gate-pyp');
+    assert.equal(await el('[data-gate-mode="topic"]').getAttribute('aria-pressed'), 'true');
+    await page.goBack();
+    await only('overview');
     await click('#feature-action');
     await only('gate-pyp');
     assert.equal(await el('[data-gate-mode="paper"]').getAttribute('aria-pressed'), 'true');

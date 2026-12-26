@@ -193,3 +193,31 @@
 @media (max-width: 600px) {
   #screen-home:not([hidden]):has(#overview:not([hidden])) ~ #study-tools { width: calc(100% - 28px); }
 }
+
+/* Keep search and the next action in the first viewport. */
+.quick-find, .catalog-summary { display:flex; gap:12px; align-items:center; margin:0 0 16px; }
+.quick-find { background:var(--surface); border:1px solid var(--line); padding:9px 12px 9px 20px; border-radius:15px; }
+.quick-find label { font-weight:700; font-size:.9rem; }
+.quick-find input { min-width:0; flex:1; padding:10px 12px; font:inherit; color:var(--text); background:transparent; border:0; border-left:1px solid var(--line); }
+.quick-find button { min-height:42px; }
+.study-links { display:flex; gap:18px; margin-top:12px; }
+.study-links button { background:none; color:white; border:none; font-weight:650; font-size:.86rem; padding:0; text-decoration:underline; text-underline-offset:5px; cursor:pointer; }
+#overview .study-links button:focus-visible { outline-color:var(--gold); }
+.catalog-summary { justify-content:space-between; color:var(--muted); font-size:.86rem; }
+#reset-papers, #reset-tests, .prior-result { background:none; color:var(--text); font-weight:650; font-size:.85rem; border:0; padding:8px 0; cursor:pointer; text-decoration:underline; text-underline-offset:4px; }
+#reset-papers { margin-bottom:12px; }
+#quick-list .quick-link > span:last-child { flex:none; color:var(--text); font-size:.84rem; }
+@media (max-width:760px) {
+  .quick-panel { grid-row:1; }
+  .quick-find { padding:6px; gap:4px; }
+  .quick-find label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .quick-find input { border:0; font-size:16px; }
+  .quick-find button { padding-inline:14px; }
+  .feature-copy h2 { font-size:clamp(1.55rem,7vw,2.2rem); }
+  .feature-copy { max-width:70%; }
+  .study-links { gap:12px; }
+  .study-links button { font-size:.8rem; }
+  .q-pane, .runner-title { min-width:0; overflow-wrap:anywhere; }
+  .q-nav-row { flex-wrap:wrap; }
+  .runner { padding-bottom:70px; }
+}
