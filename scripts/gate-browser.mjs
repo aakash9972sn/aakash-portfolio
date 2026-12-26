@@ -144,12 +144,13 @@ try {
   await open(base + 'gate-test.html?mode=paper&set=EC2024#EC2024-Q27');
   await page.locator('#controls input[type="text"]').fill('2046');
   assert.equal(await page.locator('#review-answer').innerText(), '');
+  await page.locator('#palette-open').click();
   await page.locator('#submit').click();
   await page.locator('#confirm-yes').click();
   await page.locator('#review-answer').waitFor();
   assert.match(await page.locator('#review-answer').innerText(), /1 below 2047/);
   assert.match(await page.locator('#review-answer').innerText(), /40 opcodes/);
-  await page.locator('#palette button').nth(13).evaluate(button => button.click());
+  await jump(13,true);
   assert.match(await page.locator('#review-answer').innerText(), /Excluded from your total/);
   // Use an older paper so the test exercises on-demand AI even with both bundled datasets installed.
   await page.setViewportSize({width:1280,height:900});

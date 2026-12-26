@@ -30,6 +30,20 @@ test('EC 2024 has a genuine stem and worked solution for each question and prese
   }
 });
 
+test('EC 2022 preserves the damaged source and discloses the inferred exponent', async () => {
+  const {applyDigitizedRecord} = await import('../test-centre/gate-transcription.mjs');
+  const p = paper('EC2022');
+  const bank = require(path.join(directory,'EC2022.json'));
+  for (const [index,source] of p.questions.entries()) {
+    const question = structuredClone(source);
+    if (!question.native) assert.ok(applyDigitizedRecord({paper:p, index, question}, bank[index], true));
+    if (index === 24) {
+      assert.ok(question.usePrintedFigures);
+      assert.match(question.native[0], /missing/);
+    }
+  }
+});
+
 test('reading drafts point to archive questions and never override published text', () => {
   const manifest = require(path.join(directory,'reading/manifest.json'));
   const batch = require(path.join(directory,'batch/manifest.json'));

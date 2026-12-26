@@ -24,7 +24,7 @@ function bank(url) {
 async function getPaper(id) {
   const filename = encodeURIComponent(id) + '.json?v=';
   const [curated, manifest] = await Promise.all([
-    supported.has(id) ? bank('gate-digitized/' + filename + 'ec2020-22-v2') : null,
+    supported.has(id) ? bank('gate-digitized/' + filename + 'ec2020-22-v3') : null,
     batchPapers()
   ]);
   const version = manifest?.[id];

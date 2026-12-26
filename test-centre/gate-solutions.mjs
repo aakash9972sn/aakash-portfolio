@@ -1,6 +1,9 @@
 // Study notes keyed by paper and printed question number, independent of scoring.
 // An explanation is never a substitute for an absent key.
 export const solutions = {
+  EC2022: {
+    25: 'Assuming the missing term is ηy, each second derivative contributes the square of its exponent coefficient. Divide by the nonzero exponential to get aξ² + bη² = 1. The four pairs give 1, 1, 0 and 2 respectively.'
+  },
   EC2024: {
     1: 'The second chain needs a word describing weariness after too much of something. “Jaded” fits between bored and weary. “Baffled” would mean confused.',
     2: 'Exclude S and Q because they have no siblings. P shares a room with R in the first plan and R shares with T in the second. Only P and T remain possible.',
@@ -85,7 +88,7 @@ export const solutions = {
     6: 'Complete the clues as IDENTIFY, NOVEL, COUPLE and HALF. The initials I, N, C, H rearrange to CHIN.',
     7: 'X teams up with P and with R, so only Q can be X’s child. Match 3 already contains X and Q. If Y were R’s parent it would contain two pairs. Thus Y is P’s parent and R has no parent playing.',
     8: 'Each perimeter is 4k. Summing from k = 1 to 10 gives 4 × 10 × 11/2 = 220.',
-    11: 'Differentiate the two components. The first derivative equals the first component and the second derivative of interest is −2 times the second component. The independent exponentials require diagonal entries 1 and −2 and zero off-diagonal entries.',
+    11: 'Differentiate the two components. The first component grows at its own value and the second changes at −2 times its value. The independent exponentials require diagonal entries 1 and −2 and zero off-diagonal entries.',
     12: 'Take the gradient of z² − 2x² + y². At the given point it is (−4, 0, 2√2). Divide by its length 2√6 to obtain the unit normal, with the opposite sign also allowed.',
     13: 'The delayed step transforms to exp(−2s)/s and the unit ramp to 1/s². Convolution becomes multiplication, yielding exp(−2s)/s³.',
     14: 'Heavy doping narrows the depletion region. The strong reverse electric field enables band-to-band tunneling, the characteristic Zener breakdown mechanism.',

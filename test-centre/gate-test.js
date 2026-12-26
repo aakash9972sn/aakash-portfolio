@@ -2,7 +2,7 @@ import {showReading, showReview} from './gate-review.mjs?v=1';
 import {renderCSQuestion} from './gate-cs-reader.js?v=3';
 import {attemptKey, loadPapers, makeSets, units} from './gate-library.js?v=archive4';
 
-import {loadDigitizedSet, restoreTranscription, requestTranscription, usePublishedTranscription} from './gate-digitization.js?v=batch1';
+import {loadDigitizedSet, restoreTranscription, requestTranscription, usePublishedTranscription} from './gate-digitization.js?v=batch2';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
