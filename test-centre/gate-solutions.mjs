@@ -4,6 +4,9 @@ export const solutions = {
   EC2022: {
     25: 'Assuming the missing term is ηy, each second derivative contributes the square of its exponent coefficient. Divide by the nonzero exponential to get aξ² + bη² = 1. The four pairs give 1, 1, 0 and 2 respectively.'
   },
+  EC2023: {
+    31: 'For a full-scale sine and an ideal uniform ADC, SNR ≈ 6.02N + 1.76 dB. Subtract the sine-wave offset, then divide by the gain per bit. N = (61.96 − 1.76)/6.02 = 10 bits.'
+  },
   EC2024: {
     1: 'The second chain needs a word describing weariness after too much of something. “Jaded” fits between bored and weary. “Baffled” would mean confused.',
     2: 'Exclude S and Q because they have no siblings. P shares a room with R in the first plan and R shares with T in the second. Only P and T remain possible.',
@@ -78,7 +81,13 @@ export const solutions = {
     5: 'For positive x, |x| = x, giving −1. For negative x, |x| = −x, giving +1. Exclude x = 0 from both branches.',
     11: 'The first two columns give two pivots. Rank reaches three whenever the lower-right block has a nonzero entry. Only case (ii) has a zero block, so retain (i), (iii) and (iv).',
     12: 'The p-series with p = 1/2 diverges. The second series telescopes using 1/n − 1/(n+1). The last converges by the ratio test because the ratio tends to zero.',
-    13: 'After drawing the first ball, two of the three remaining balls have the opposite color. This holds for either first color, giving probability 2/3.'
+    13: 'After drawing the first ball, two of the three remaining balls have the opposite color. This holds for either first color, giving probability 2/3.',
+    27: 'The DTFT evaluates X(z) on the unit circle, so convergence there is sufficient. The convergence region can include zeros but excludes poles. For αδ[n], only the n = 0 term survives and X(z) = α everywhere.',
+    29: 'An ideal op-amp draws no input current, giving infinite input resistance. Its ideal voltage output has zero resistance. Differential open-loop gain is infinite, while equal changes at both inputs give zero common-mode response.',
+    30: 'A common-source stage takes its input at the insulated gate, giving infinite input resistance. Common-gate input resistance is finite, about 1/gₘ. Raising the gate voltage lowers the drain voltage in a common-source stage. A common-drain stage follows the input without inversion.',
+    31: 'Silicon forms four bonds. Arsenic and phosphorus each have a fifth valence electron available for donation, so both produce n-type silicon. Boron and gallium have only three valence electrons and act as acceptors.',
+    32: 'Try y = tʳ. Then r(r − 1) − 2r + 2 = (r − 1)(r − 2), so y = At + Bt². The derivative conditions give A = 1 and 1 + 2B = −1. Thus y = t − t² = 1/4 − (t − 1/2)² has maximum 0.25.',
+    33: 'For a linear code, minimum distance equals minimum nonzero codeword weight. Each generator row has weight 3. Pairwise XORs have weight 4. All three rows XOR to 111000, also of weight 3. These seven words exhaust the nonzero possibilities, so the distance is 3.'
   },
   EC2026: {
     1: 'Nocturnal means active at night. Diurnal means active during the day, so it is the direct opposite.',
@@ -93,6 +102,13 @@ export const solutions = {
     13: 'The delayed step transforms to exp(−2s)/s and the unit ramp to 1/s². Convolution becomes multiplication, yielding exp(−2s)/s³.',
     14: 'Heavy doping narrows the depletion region. The strong reverse electric field enables band-to-band tunneling, the characteristic Zener breakdown mechanism.',
     15: 'Sampling at 40 Hz makes frequencies separated by 40 Hz indistinguishable. At n/40 seconds the phase difference of the 50 Hz and 10 Hz cosines is 2πn, giving identical samples.',
-    16: 'Assuming initial rest, factor the denominator as (1 − z⁻¹/2)(1 − z⁻¹/3). The input cancels the second factor. The causal response (1/2)ⁿu[n] is absolutely summable and stable.'
+    16: 'Assuming initial rest, factor the denominator as (1 − z⁻¹/2)(1 − z⁻¹/3). The input cancels the second factor. The causal response (1/2)ⁿu[n] is absolutely summable and stable.',
+    26: 'Expand along the first row. The determinant is 6b − b + (a + 3) = a + 5b + 3. Substituting the four pairs in order gives 0, 6, 0 and −11.5. Only B and D are nonzero.',
+    27: 'Include both endpoints. Counting 0 through 64 requires 65 states. Six flip-flops give only 64 states, ending at 63. Seven give 128 states and can be reset after 64.',
+    28: 'With the exp(jωt) convention write ε = ε′ − jε″. The total current density is (σ + ωε″)E + jωε′E. Divide the in-phase loss component by the quadrature component to get tan δ = (σ + ωε″)/(ωε′).',
+    32: 'Each 16-QAM symbol carries log₂ 16 = 4 bits. At 4 Mbit/s the symbol rate is 1 Mbaud. With ideal zero-roll-off shaping, the RF bandwidth equals the symbol rate, giving 1.00 MHz.',
+    33: 'For TE₁₀ use the broad side a = 0.28 × 0.0254 = 0.007112 m. The cutoff is c/(2a). Using c ≈ 3 × 10⁸ m/s gives 21.09 GHz.',
+    34: 'With a matched second port, the reflected and transmitted power fractions are each 10^(−4/10) ≈ 0.3981. The remainder is dissipated. Multiply 1 − 2 × 0.3981 by 100 to obtain 20.38%.',
+    35: 'With J = K = 1 the output toggles on each falling edge. Two falling edges produce one complete output cycle, so a 10 Hz clock gives 5 Hz.'
   }
 };
