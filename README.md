@@ -15,7 +15,7 @@ I study Electronics & Communication Engineering at Delhi Technological Universit
 
 ## Test Centre coverage
 
-EC 2024 includes 65 selectable question stems, original diagrams and a worked explanation for each question. With selected questions from EC 2022, 2023, 2025 and 2026, the bank includes 100 worked explanations. [The batch importer](docs/gate-solutions.md) checks new drafts against the archive key and keeps them separate from existing notes. After submitting a paper, topic or unit, choose **With solutions** to jump between available explanations. Scoring uses the existing paper keys, and questions without a scorable key remain ungraded.
+EC 2024 includes 65 selectable question stems, original diagrams and a worked explanation for each question. With selected questions from EC 2022, 2023, 2025 and 2026, the bank includes 100 worked explanations. Another 263 [solution drafts](docs/gate-solutions.md) across 27 EC papers have a final answer that matches the archive key. The reasoning still needs review. After submitting a paper, topic or unit, choose **With solutions** to jump between available explanations. Scoring uses the existing paper keys, and questions without a scorable key remain ungraded.
 
 On older scans, **Selectable text** opens an automatic OCR draft. Check signs, units, diagrams and formulas against the image. [Draft coverage by paper](test-centre/gate-digitized/reading/manifest.json) lists question counts. These drafts never replace the scan or answer choices.
 

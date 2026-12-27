@@ -59,6 +59,7 @@ test('all drafts match current questions, preserve existing notes and use origin
   const {workedSolution} = await import('../test-centre/gate-review.mjs');
   const rows = new Map(catalogue().map(row=>[row.paper+'.'+row.position,row]));
 
+  assert.ok(Object.values(worked).flatMap(Object.keys).length >= 263);
   for (const [id,items] of Object.entries(worked)) {
     for (const [position,item] of Object.entries(items)) {
       const row = rows.get(id+'.'+position);
