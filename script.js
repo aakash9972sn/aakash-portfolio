@@ -18,15 +18,15 @@ const SPOTLIGHTS = {
     desc: 'Arduino UNO + MFRC522 13.56 MHz SPI reader & reference bench',
     href: 'rfid-card-detection.html',
   },
-  tests: {
-    title: 'Test Centre — NEET, GATE & CUET',
-    desc: '275+ PYPs, timed mock exams & Gemini AI MCQ generator',
-    href: 'test-centre/',
+  analog: {
+    title: 'Analog Circuit Analysis',
+    desc: 'DTU workshop notes · BJT biasing, amplifier design & EET',
+    href: 'analog-circuit-analysis-design.html',
   },
-  maps: {
-    title: 'Blunder — Everyday Store & Maps',
-    desc: 'Interactive Google Maps DTU 6 km zone picker & Gemini cart helper',
-    href: 'blunder/',
+  pcb: {
+    title: 'PCB Designing Bootcamp',
+    desc: 'AICTE IDEA Lab · schematic, layout, fabrication & quality checks',
+    href: 'pcb-designing-bootcamp.html',
   },
 };
 
@@ -44,6 +44,8 @@ spotButtons.forEach((btn) => {
     if (spotTitle) spotTitle.textContent = item.title;
     if (spotDesc) spotDesc.textContent = item.desc;
     if (spotLink) spotLink.href = item.href;
+    const board = document.querySelector('.lab-board');
+    if (board) board.dataset.boardMode = key;
   });
 });
 
@@ -190,6 +192,7 @@ function renderCollection() {
 
   topicChips.forEach((chip) => {
     chip.classList.toggle('is-active', chip.dataset.topic === activeTopic);
+    chip.setAttribute('aria-pressed', String(chip.dataset.topic === activeTopic));
   });
 
   layoutButtons.forEach((btn) => {
@@ -296,6 +299,11 @@ function handleHashNavigation() {
   } else if (hash === '#about') {
     activateDossierTab('about');
     document.querySelector('#dossier')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (hash === '#work') {
+    selectedType = 'all';
+    activeTopic = '';
+    if (search) search.value = '';
+    renderCollection();
   } else if (hash === '#workshops') {
     selectedType = 'workshop';
     activeTopic = '';
@@ -360,4 +368,4 @@ const yearEl = document.querySelector('#year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
 renderCollection();
-if (location.hash === '#education' || location.hash === '#about') handleHashNavigation();
+if (location.hash) handleHashNavigation();
