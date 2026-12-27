@@ -50,4 +50,6 @@ jobs:
           path: |
             command-palette-browser.png
             studio-light-auth-browser.png
+            portfolio-redesign-desktop.png
+            portfolio-redesign-mobile.png
           retention-days: 1
