@@ -33,7 +33,7 @@
     let current = '#home';
     for (const [href, selector] of sectionMap) {
       const section = document.querySelector(selector);
-      if (section && section.getClientRects().length && section.getBoundingClientRect().top <= Math.min(140, innerHeight*.25)) current = href;
+      if (section && section.getClientRects().length && section.getBoundingClientRect().top <= Math.min(220, innerHeight*.36)) current = href;
     }
     if (current === '#about' && document.querySelector('[data-dossier-panel="education"]')?.getAttribute('aria-selected') === 'true') current = '#education';
     if (max > 0 && scrollY >= max - 15) current = '#contact';
