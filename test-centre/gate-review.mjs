@@ -1,5 +1,16 @@
 import {solutions} from './gate-solutions.mjs?v=1';
 
+import {worked} from './gate-worked.mjs?v=1';
+
+export function workedSolution(entry) {
+  const id = entry.paper.id;
+  const position = entry.index + 1;
+  const note = solutions[id]?.[position];
+  if (note) return {text:note, draft:false};
+  const item = worked[id]?.[position];
+  if (item && item.number === entry.question.number) return {text:item.solution, draft:true};
+}
+
 const files = new Map();
 async function loadReading(file) {
   if (!files.has(file)) {
@@ -72,12 +83,20 @@ export function showReview(panel, controls, entry, status, value, deduction) {
       else if (input.checked) input.parentElement.dataset.review = 'extra';
     }
   }
-  const solution = solutions[entry.paper.id]?.[entry.index + 1];
+  const solution = workedSolution(entry);
   if (solution) {
     const heading = document.createElement('h3');
-    heading.textContent = status === 'ungraded' ? 'Study note · ungraded' : 'Worked solution';
+    heading.textContent = solution.draft ? 'Solution draft' :
+      status === 'ungraded' ? 'Study note · ungraded' : 'Worked solution';
+    panel.append(heading);
+    if (solution.draft) {
+      const notice = document.createElement('small');
+      notice.textContent = 'The final answer matches the paper key. Check the reasoning against the original question.';
+      panel.append(notice);
+    }
     const explanation = document.createElement('p');
-    explanation.textContent = solution;
-    panel.append(heading, explanation);
+    explanation.textContent = solution.text;
+    panel.append(explanation);
+    if (solution.draft) window.TestCentreMath?.render?.(explanation);
   }
 }

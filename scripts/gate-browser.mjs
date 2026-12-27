@@ -4,6 +4,8 @@ import {checkBatchPapers} from './check-gate-batch-browser.mjs';
 import {checkGatePaper} from './check-gate-paper-browser.mjs';
 import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
+import {solutions} from '../test-centre/gate-solutions.mjs';
+import {worked} from '../test-centre/gate-worked.mjs';
 import {chromium} from 'playwright';
 
 const require = createRequire(import.meta.url);
@@ -121,6 +123,12 @@ try {
     const filter = page.getByLabel('Filter questions by outcome');
     await filter.selectOption('correct');
     assert.equal(await page.locator('#palette button:not([hidden])').count(),3);
+    await filter.selectOption('solutions');
+    const available = Object.keys(solutions[paper.id]).length + Object.keys(worked[paper.id] || {}).length;
+    assert.equal(await page.locator('#palette button:not([hidden])').count(),available);
+    assert.match(await page.locator('#review-answer h3').innerText(), /Worked solution|Solution draft/);
+    await page.locator('#next').click();
+    assert.match(await page.locator('#review-answer h3').innerText(), /Worked solution|Solution draft/);
     await filter.selectOption('skipped');
     assert.match(await page.locator('#feedback').textContent(), /Skipped/);
     await page.reload({waitUntil:'domcontentloaded'});
@@ -181,6 +189,38 @@ try {
   await page.locator('#confirm-yes').click();
   await page.locator('#explain').click();
   await page.waitForFunction(() => document.getElementById('ai-note').textContent.includes('Example explanation'));
+  // A local fixture exercises the draft view even before a batch is published.
+  const sample = await page.evaluate(async () => {
+    const {worked} = await import('./gate-worked.mjs?v=1');
+    const {showReview} = await import('./gate-review.mjs?v=2');
+    const panel = document.createElement('section');
+    const entry = {paper:{id:'fixture'},index:0,question:{number:'Q1',answers:[[4,4]],type:'NAT'}};
+    worked.fixture = {1:{number:'Q1',solution:'Twice two gives \\(2+2=4\\)'}};
+    document.body.append(panel);
+    showReview(panel,null,entry,null,'',0);
+    const hiddenBeforeSubmit = panel.hidden && panel.textContent === '';
+    showReview(panel,null,entry,'skipped','',0);
+    delete worked.fixture;
+    panel.id = 'test-draft';
+    return hiddenBeforeSubmit;
+  });
+  assert.ok(sample);
+  await page.locator('#test-draft mjx-container').first().waitFor();
+  assert.match(await page.locator('#test-draft').innerText(),/matches the paper key/);
+  const math = Object.entries(worked).flatMap(([paper,items]) => Object.values(items).flatMap(item =>
+    [...item.solution.matchAll(/\\\((.+?)\\\)/g)].map(match=>[paper,item.number,match[1]])));
+  const invalid = await page.evaluate(async equations => {
+    const errors = [];
+    for (const [paper,number,tex] of equations) {
+      const node = await window.MathJax.tex2svgPromise(tex,{display:false});
+      if (node.querySelector('[data-mml-node="merror"],[data-mjx-error],[data-mml-node="mtext"][fill="red"]')) {
+        errors.push([paper,number,tex]);
+      }
+    }
+    return errors;
+  }, math);
+  assert.deepEqual(invalid,[]);
+  console.log('PASS solution filtering and typesetting',math.length,'equations');
   for (const mode of ['topic','unit']) {
     await open(base + '?mode=' + mode + '&year=2026#/gate-papers');
     await page.locator('#gate-results a').first().click();

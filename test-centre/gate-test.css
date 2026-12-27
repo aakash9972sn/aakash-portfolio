@@ -101,6 +101,8 @@ html[data-theme="light"] .gt-image .gt-diagram { background: transparent; }
 #reading div { white-space: pre-wrap; user-select: text; }
 #review-answer { border-inline-start: 4px solid var(--warn); }
 #review-answer h3 { font-size: 1rem; margin: 12px 0 4px; }
-#review-answer p { margin: 4px 0; }
+#review-answer p { margin: 4px 0; white-space: pre-line; }
+#review-answer small { color: var(--muted); }
+#review-answer mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 4px; }
 #controls .opt[data-review="key"] { border: 2px solid var(--good); }
 #controls .opt[data-review="extra"] { border: 2px dashed var(--bad); }

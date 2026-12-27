@@ -1,4 +1,4 @@
-import {showReading, showReview} from './gate-review.mjs?v=1';
+import {showReading, showReview, workedSolution} from './gate-review.mjs?v=2';
 import {renderCSQuestion} from './gate-cs-reader.js?v=3';
 import {attemptKey, loadPapers, makeSets, units} from './gate-library.js?v=archive4';
 
@@ -322,6 +322,7 @@ function showControls(entry) {
 // Review tools use the existing outcome function, including historical linked-question rules.
 let reviewFilter = 'all';
 function matchesReview(entry) {
+  if (reviewFilter === 'solutions') return !!workedSolution(entry);
   const result = outcome(entry);
   return reviewFilter === 'all' || (reviewFilter === 'ungraded' ?
     result === 'ungraded' || result === 'linked' : result === reviewFilter);
@@ -340,7 +341,8 @@ function renderReviewTools(counts, stats) {
   filter.setAttribute('aria-label','Filter questions by outcome');
   for (const [value,label,n] of [['all','All',set.questions.length],['incorrect','Incorrect',counts.incorrect],
     ['skipped','Skipped',counts.skipped],['correct','Correct',counts.correct],
-    ['ungraded','Ungraded / linked',counts.ungraded+counts.linked]]) {
+    ['ungraded','Ungraded / linked',counts.ungraded+counts.linked],
+    ['solutions','With solutions',set.questions.filter(workedSolution).length]]) {
     const option = new Option(label+' ('+n+')',value);
     option.disabled = n === 0;
     filter.add(option);
