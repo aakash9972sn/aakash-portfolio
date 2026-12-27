@@ -19,7 +19,8 @@ test('current homepage retains portfolio, live API, Firebase and engineering pro
  for(const required of [
    'home-studio.css','theme-sync.js','firebase-account.js',
    'ai-config.js','ai-assistant.js','assets/aakash.jpg',
-   'test-centre/','rfid-card-detection.html','From RF coupling'
+   'test-centre/','blunder/','rfid-card-detection.html','From circuit theory',
+   'portfolio-motion.css','portfolio-motion.js','data-board-mode="rfid"','data-spot="analog"','data-spot="pcb"'
  ]) assert.ok(html.includes(required),required);
  assert.ok(html.indexOf('ai-config.js')<html.indexOf('ai-assistant.js'));
  const firebase=JSON.parse(read('firebase-applet-config.json'));

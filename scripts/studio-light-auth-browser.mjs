@@ -65,8 +65,32 @@ try {
  const featured=page.locator('.silicon-spotlight');
  await featured.waitFor({timeout:10000});
  assert.match(await featured.locator('#spot-title').textContent(),/RFID/);
- await featured.getByRole('tab',{name:/02.*Test App/}).click();
- assert.match(await featured.locator('#spot-title').textContent(),/Test Centre/);
+ await featured.getByRole('tab',{name:/02.*Analog/}).click();
+ assert.match(await featured.locator('#spot-title').textContent(),/Analog Circuit Analysis/);
+ assert.equal(await featured.locator('.lab-board').getAttribute('data-board-mode'),'analog');
+ await featured.getByRole('tab',{name:/02.*Analog/}).press('ArrowRight');
+ assert.match(await featured.locator('#spot-title').textContent(),/PCB Designing Bootcamp/);
+ assert.equal(await featured.locator('#spot-link').getAttribute('href'),'pcb-designing-bootcamp.html');
+ await featured.getByRole('tab',{name:/03.*PCB/}).press('Home');
+ assert.equal(await featured.locator('.lab-board').getAttribute('data-board-mode'),'rfid');
+ assert.equal(await page.locator('.collection-card').count(),7);
+ assert.ok(await page.locator('a[href="test-centre/"]').count());
+ assert.ok(await page.locator('a[href="blunder/"]').count());
+ await page.screenshot({path:'portfolio-redesign-desktop.png'});
+ const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ try {
+   await mobile.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
+   await mobile.locator('.collection-card').first().waitFor();
+   assert.equal(await mobile.locator('.collection-card').count(),7);
+   assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await mobile.locator('.menu-toggle').click();
+   assert.ok(await mobile.locator('#main-navigation').isVisible());
+   await mobile.locator('#main-navigation a[href="#workshops"]').click();
+   assert.equal(await mobile.locator('.collection-card:visible').count(),2);
+   await mobile.getByRole('tab',{name:/02.*Analog/}).click();
+   assert.equal(await mobile.locator('.lab-board').getAttribute('data-board-mode'),'analog');
+   await mobile.screenshot({path:'portfolio-redesign-mobile.png'});
+ } finally { await mobile.close(); }
  await page.getByRole('button',{name:'Index',exact:true}).click();
  assert.equal(await page.locator('.projects-grid').evaluate(el=>el.classList.contains('is-compact')),true);
  await page.getByRole('button',{name:'Bento'}).click();

@@ -12,17 +12,21 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script src="theme-sync.js?v=20261121-t1"></script>
   <link rel="stylesheet" href="home-studio.css?v=20261123-layout1">
+  <link rel="stylesheet" href="portfolio-motion.css?v=20261227-1">
   <script src="portfolio-data.js?v=20261121-pg1" defer></script>
-  <script src="script.js?v=20261123-layout1" defer></script>
+  <script src="script.js?v=20261227-1" defer></script>
+  <script src="portfolio-motion.js?v=20261227-1" defer></script>
 </head>
 <body class="site-home">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="studio-topbar">
+    <div class="reading-rail" aria-hidden="true"></div>
     <div class="wrap header-bar">
-      <a class="wordmark" href="#home" aria-label="AAKASH, home">AAKASH</a>
+      <a class="wordmark" href="#home" aria-label="AAKASH, home"><span class="wordmark-mark" aria-hidden="true">A</span>AAKASH<span class="wordmark-dot">.</span></a>
 
       <nav id="main-navigation" aria-label="Main navigation">
+        <a href="#home">Home</a>
         <a href="#work">Showcase</a>
         <a href="#workshops">Workshops</a>
         <a href="#about">About</a>
@@ -49,19 +53,19 @@
       <div class="hero-editorial">
         <div>
           <p class="hero-kicker">B.Tech ECE · Delhi Technological University · 2024–2028</p>
-          <h1 id="hero-title">From RF coupling to <em>full-stack web.</em></h1>
-          <p class="hero-description">Hi, I’m Aakash. I design across layers—from 13.56 MHz contactless hardware and analog amplifier stages up to responsive browser apps and AI-assisted study tools.</p>
+          <h1 id="hero-title">From circuit theory to <em>working systems.</em></h1>
+          <p class="hero-description">Hi, I’m Aakash, an ECE student at DTU. I explore analog circuits, embedded hardware and digital design — documenting what works, what fails and why.</p>
           <div class="hero-cta-row">
             <a class="btn-primary" href="#work">
               Explore showcase
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7"/></svg>
             </a>
-            <a class="btn-secondary" href="test-centre/">
-              Test Centre
+            <a class="btn-secondary" href="#workshops">
+              Lab notes
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
             </a>
-            <a class="btn-secondary" href="blunder/">
-              Blunder Store
+            <a class="btn-secondary" href="#dossier">
+              About me
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
             </a>
           </div>
@@ -71,15 +75,15 @@
           <button type="button" class="hero-metric-btn" data-snap-filter="project">
             <div class="hero-metric-top">
               <span class="stat-num">05</span>
-              <span class="stat-arrow" aria-hidden="true">↗</span>
+              <span class="stat-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
             </div>
-            <span class="stat-title">Projects &amp; Web Apps</span>
-            <span class="stat-desc">Embedded · JS · Maps</span>
+            <span class="stat-title">Documented Builds</span>
+            <span class="stat-desc">Hardware · Web tools</span>
           </button>
           <button type="button" class="hero-metric-btn" data-snap-filter="workshop">
             <div class="hero-metric-top">
               <span class="stat-num">02</span>
-              <span class="stat-arrow" aria-hidden="true">↗</span>
+              <span class="stat-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
             </div>
             <span class="stat-title">DTU Lab Workshops</span>
             <span class="stat-desc">Analog DOA &amp; PCB Layout</span>
@@ -87,7 +91,7 @@
           <button type="button" class="hero-metric-btn" data-snap-dossier="education">
             <div class="hero-metric-top">
               <span class="stat-num">2028</span>
-              <span class="stat-arrow" aria-hidden="true">↗</span>
+              <span class="stat-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
             </div>
             <span class="stat-title">DTU B.Tech ECE</span>
             <span class="stat-desc">New Delhi · Academic Track</span>
@@ -97,32 +101,71 @@
 
       <aside class="silicon-spotlight" aria-label="Profile and live featured build">
         <div class="spotlight-top">
-          <figure class="portrait-box">
-            <img src="assets/aakash.jpg" alt="Portrait of Aakash" width="683" height="576" fetchpriority="high">
-          </figure>
-          <div class="portrait-caption">
-            <div>
-              <span class="portrait-id-kicker">Engineering Portfolio</span>
+          <div class="lab-profile">
+            <figure class="portrait-box">
+              <img src="assets/aakash.jpg" alt="Portrait of Aakash" width="683" height="576" fetchpriority="high">
+            </figure>
+            <div class="portrait-caption">
+              <span class="portrait-id-kicker">DTU ECE · CLASS OF ’28</span>
               <h2>Aakash</h2>
-              <p>Electronics, firmware &amp; web interfaces built and documented cleanly.</p>
+              <p>Electronics &amp; systems</p>
             </div>
-            <div class="portrait-meta-line">
-              <span>New Delhi · DTU</span>
-              <span>CLASS OF ’28</span>
-            </div>
+            <span class="lab-status"><i></i> LAB / 01</span>
+          </div>
+          <div class="lab-board" data-board-mode="rfid" aria-hidden="true">
+            <svg viewBox="0 0 480 245" class="lab-schematic" fill="none">
+              <defs>
+                <pattern id="board-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#8cbaaa" stroke-opacity=".09"/></pattern>
+                <linearGradient id="chip-fill" x2="1" y2="1"><stop stop-color="#263d35"/><stop offset="1" stop-color="#101c18"/></linearGradient>
+              </defs>
+              <rect width="480" height="245" rx="16" fill="url(#board-grid)"/>
+              <g class="board-base" stroke="#52786a" stroke-width="1.5" opacity=".65">
+                <path d="M12 62H101l18 18h51M12 90h120l16 16h22M12 154h120l16-16h22M12 182h88l19-19h51M310 80h51l18-18h89M310 106h22l16-16h120M310 138h22l16 16h120M310 163h51l19 19h88"/>
+                <path d="M189 52V18h-34M214 52V28h-12M240 52V10M266 52V28h12M291 52V18h34M189 193v34h-34M214 193v24h-12M240 193v42M266 193v24h12M291 193v34h34"/>
+                <g fill="#52786a"><circle cx="12" cy="62" r="3"/><circle cx="12" cy="182" r="3"/><circle cx="468" cy="62" r="3"/><circle cx="468" cy="182" r="3"/><circle cx="240" cy="10" r="3"/><circle cx="240" cy="235" r="3"/></g>
+              </g>
+              <g class="board-chip">
+                <rect x="160" y="42" width="160" height="160" rx="15" fill="#16372e" fill-opacity=".45" stroke="#52786a"/>
+                <rect x="170" y="52" width="140" height="140" rx="9" fill="url(#chip-fill)" stroke="#91b7a8" stroke-width="1.4"/>
+                <path d="M180 65h12m-12 0v12m120-12h-12m12 0v12m-120 101h12m-12 0v-12m120 12h-12m12 0v-12" stroke="#a5cfbc"/>
+              </g>
+              <g class="board-mode board-rfid" stroke="#7be0b6" stroke-width="2" stroke-linecap="round">
+                <path class="signal-flow" d="M12 90h120l16 16h22M310 138h22l16 16h120"/>
+                <rect x="207" y="74" width="65" height="52" rx="9"/><path d="M217 84h45v32h-45zM225 92h29v16h-29zM234 100h11"/>
+                <path d="M195 102c-12-14-12-28 0-42M283 102c12-14 12-28 0-42" opacity=".6"/>
+                <text x="240" y="153" text-anchor="middle" fill="#eaf5ed" stroke="none">RFID / SPI</text>
+                <text x="240" y="170" class="board-small" text-anchor="middle" fill="#9cb6aa" stroke="none">13.56 MHz</text>
+              </g>
+              <g class="board-mode board-analog" stroke="#ffb27e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path class="signal-flow" d="M12 62H101l18 18h51M310 106h22l16-16h120"/>
+                <path d="M181 101h30m0-20v55l52-28-52-27zm52 27h29M198 101V83h-9m9 18v22h-9M216 98h9m-9 22h9m-5-5v10"/>
+                <path d="M263 108v-39h-76v14" stroke-dasharray="4 4" opacity=".65"/>
+                <text x="240" y="153" text-anchor="middle" fill="#eaf5ed" stroke="none">ANALOG</text>
+                <text x="240" y="170" class="board-small" text-anchor="middle" fill="#d4b79f" stroke="none">BIAS / GAIN</text>
+              </g>
+              <g class="board-mode board-pcb" stroke="#dfd899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path class="signal-flow" d="M12 182h88l19-19h51M310 80h51l18-18h89"/>
+                <rect x="201" y="76" width="77" height="58" rx="7"/><rect x="226" y="90" width="27" height="27" rx="4"/>
+                <path d="M210 85h16l8 5M270 85h-17l-8 5M210 125h16l8-8M270 125h-17l-8-8"/>
+                <circle cx="210" cy="85" r="3" fill="#dfd899"/><circle cx="270" cy="85" r="3" fill="#dfd899"/><circle cx="210" cy="125" r="3" fill="#dfd899"/><circle cx="270" cy="125" r="3" fill="#dfd899"/>
+                <text x="240" y="153" text-anchor="middle" fill="#eaf5ed" stroke="none">PCB</text>
+                <text x="240" y="170" class="board-small" text-anchor="middle" fill="#c8c5a0" stroke="none">LAYOUT / DRC</text>
+              </g>
+            </svg>
+            <div class="board-coordinate">CONCEPTUAL SIGNAL MAP <span>•</span> SELECT A DOMAIN ↓</div>
           </div>
         </div>
 
         <div class="spotlight-dock">
           <div class="spotlight-tabs">
-            <span class="spotlight-label">Featured Build</span>
+            <span class="spotlight-label">Explore the lab</span>
             <div class="spot-pills" role="tablist" aria-label="Spotlight preview">
-              <button type="button" class="spot-btn" role="tab" aria-selected="true" data-spot="rfid">01 RFID</button>
-              <button type="button" class="spot-btn" role="tab" aria-selected="false" data-spot="tests">02 Test App</button>
-              <button type="button" class="spot-btn" role="tab" aria-selected="false" data-spot="maps">03 Maps</button>
+              <button type="button" class="spot-btn" role="tab" aria-selected="true" data-spot="rfid" aria-controls="spotlight-display">01 RFID</button>
+              <button type="button" class="spot-btn" role="tab" aria-selected="false" data-spot="analog" aria-controls="spotlight-display">02 Analog</button>
+              <button type="button" class="spot-btn" role="tab" aria-selected="false" data-spot="pcb" aria-controls="spotlight-display">03 PCB</button>
             </div>
           </div>
-          <div class="spotlight-card" id="spotlight-display">
+          <div class="spotlight-card" id="spotlight-display" role="tabpanel" aria-live="polite">
             <div>
               <h3 id="spot-title">RFID Card Detection System</h3>
               <p id="spot-desc">Arduino UNO + MFRC522 13.56 MHz SPI reader &amp; reference bench</p>
@@ -145,7 +188,7 @@
       <span aria-hidden="true">·</span>
       <span>EDWinXP PCB Layout</span>
       <span aria-hidden="true">·</span>
-      <span>Full-Stack JS, Maps &amp; Gemini</span>
+      <span>Exploring Verilog &amp; RTL</span>
     </div>
 
     <section class="work-studio" id="work" aria-labelledby="work-title">
@@ -192,7 +235,7 @@
       <section class="work-collection" data-collection="project" aria-labelledby="projects-title">
         <div class="collection-title">
           <h3 id="projects-title">Projects <span class="collection-count">05</span></h3>
-          <p>Hardware systems &amp; live browser builds</p>
+          <p>Electronics case studies first · other live builds below</p>
         </div>
         <div class="collection-grid projects-grid"></div>
       </section>
@@ -247,7 +290,7 @@
             <div class="about-copy">
               <p class="about-lead">Engineering student and curious builder at Delhi Technological University, Class of 2028.</p>
               <p>I’m pursuing a B.Tech in Electronics &amp; Communication Engineering at DTU. I enjoy understanding how a complete system behaves—from electromagnetic coupling at a sensor or analog amplifier biasing down to the browser interface someone actually uses.</p>
-              <p>This workspace brings together my embedded-system builds, JavaScript web apps, and intensive DTU workshop notes. Each entry documents concrete design decisions, schematic trade-offs, and working code.</p>
+              <p>My main interests are analog electronics, RTL design and embedded systems. This portfolio separates documented reference designs, workshop learning and live browser applications. Each engineering entry describes its design choices and validation limits.</p>
             </div>
 
             <div class="toolkit-panel">
@@ -260,6 +303,10 @@
                 <div class="toolkit-row">
                   <strong>Circuits &amp; PCB Design</strong>
                   <span>Analog Circuits · Middlebrook DOA &amp; EET · BJT Amplifiers · EDWinXP · PCB Layout &amp; DRC</span>
+                </div>
+                <div class="toolkit-row">
+                  <strong>Digital / RTL learning</strong>
+                  <span>Verilog · FPGA workflows · Vivado (learning)</span>
                 </div>
                 <div class="toolkit-row">
                   <strong>Web, Maps &amp; Cloud</strong>
@@ -316,7 +363,7 @@
       <div>
         <p class="hero-kicker">Keep in touch</p>
         <h2 id="contact-title">Good things start with a <em>hello.</em></h2>
-        <p>Explore my projects and hardware case studies, or try the live web tools.</p>
+        <p>Explore the engineering work, source code and other applications.</p>
       </div>
       <div class="contact-actions">
         <a class="btn-primary" href="#work">
