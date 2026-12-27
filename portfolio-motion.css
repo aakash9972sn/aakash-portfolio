@@ -40,12 +40,13 @@
 .lab-profile .portrait-caption p { font-size: 11px; margin: 2px 0 0; }
 .lab-status { color: #b4d2bf; font: 10px var(--mono); letter-spacing: .06em; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
 .lab-status i { width: 6px; height: 6px; border-radius: 100%; background: #78e7ad; box-shadow: 0 0 12px #78e7ad80; }
-.lab-board { flex: 1; display: grid; place-content: center; min-height: 220px; position: relative; padding: 10px 0 0; perspective: 850px; }
-.lab-schematic { display: block; width: 100%; overflow: visible; max-height: 295px; min-width: 0; margin-inline: auto; font: 700 13px var(--mono); transform: rotateX(var(--board-rx,0deg)) rotateY(var(--board-ry,0deg)); transition: transform .55s var(--motion-out); }
+.lab-board { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); align-content: center; min-height: 220px; position: relative; padding: 10px 0 0; perspective: 850px; }
+.lab-schematic { display: block; width: 100%; height: auto; overflow: visible; max-height: 295px; min-width: 0; margin-inline: auto; font: 700 13px var(--mono); transform: rotateX(var(--board-rx,0deg)) rotateY(var(--board-ry,0deg)); transition: transform .55s var(--motion-out); }
 .lab-schematic .board-small { font-size: 9px; font-weight: 400; }
 .board-mode { opacity: 0; transform: translateY(5px) scale(.985); transform-origin: center; transition: opacity .35s var(--motion-out), transform .4s var(--motion-out); }
 [data-board-mode="rfid"] .board-rfid,[data-board-mode="analog"] .board-analog,[data-board-mode="pcb"] .board-pcb { opacity: 1; transform: none; }
-.signal-flow { stroke-dasharray: 8 13; animation: trace-signal 2.4s linear infinite; }
+.signal-flow { stroke-dasharray: 8 13; }
+[data-board-mode="rfid"] .board-rfid .signal-flow,[data-board-mode="analog"] .board-analog .signal-flow,[data-board-mode="pcb"] .board-pcb .signal-flow { animation: trace-signal 2.4s linear 2; }
 @keyframes trace-signal { to { stroke-dashoffset: -42; } }
 .board-coordinate { margin-top: 10px; color: #9cb8ac; text-align: center; font: 9px var(--mono); letter-spacing: .08em; }
 .board-coordinate span { color: #f6a879; }
@@ -108,3 +109,7 @@
  .site-home *, .site-home *::before, .site-home *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
  .lab-schematic { transform: none !important; }
 }
+
+@media (min-width:1021px) and (max-width:1080px) { .site-home .studio-topbar nav { gap: 12px; } .site-home .studio-topbar nav a { font-size: 12px; } }
+
+@media(max-width:375px) { .site-home .hero-editorial h1 { font-size: 2.45rem; } .site-home .hero-metrics { grid-template-columns: 1fr; } .site-home .hero-metric-btn { padding: 8px 11px; } }
