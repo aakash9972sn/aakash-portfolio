@@ -42,7 +42,7 @@ const firestoreModule=[
  'export function serverTimestamp(){return "mock-server-timestamp"}',
  'export async function getDoc(ref){const data=docs.get(ref.path);return {exists:()=>!!data,data:()=>data||{}}}',
  'export async function getDocFromServer(ref){return getDoc(ref)}',
- 'export async function setDoc(ref,data){docs.set(ref.path,data);if(ref.path.includes("/testAttempts/"))window.__mockAttemptPath=ref.path}',
+ 'export async function setDoc(ref,data){docs.set(ref.path,data);if(ref.path.includes("/testAttempts/")){window.__mockAttemptPath=ref.path;window.__mockPayload=data}if(ref.path.includes("/bookmarks/"))window.__mockBookmark={path:ref.path,data}}',
  'export async function updateDoc(ref,data){docs.set(ref.path,{...docs.get(ref.path),...data})}',
  'export function collection(_db,...path){return {path:path.join("/")}}',
  'export function query(ref){return ref}export function where(){return null}',
@@ -131,11 +131,20 @@ try {
  await launcher.click();
  await dialog.locator('.account-google-btn').click();
  await page.waitForFunction(()=>window.AakashAccount.getState().signedIn);
+ await dialog.getByRole('button',{name:/Bookmark page/}).click();
+ await page.waitForFunction(()=>!!window.__mockBookmark);
+ const bookmark=await page.evaluate(()=>window.__mockBookmark);
+ assert.match(bookmark.path,/^users\/mock-google-account\/bookmarks\/page-[a-f0-9]{64}$/);
+ assert.equal(bookmark.data.url,origin+'/test-centre/gate-test.html?mode=paper&set=EC2026');
+ assert.deepEqual(Object.keys(bookmark.data).sort(),['createdAt','title','uid','updatedAt','url']);
  await dialog.getByRole('button',{name:'Close account dialog'}).click();
  await page.locator('#controls input[value="B"]').check();
  await page.locator('#submit').click();
  await page.locator('#confirm-yes').click();
  await page.waitForFunction(()=>window.__mockAttemptPath?.startsWith('users/mock-google-account/testAttempts/gate-'));
+ const payload=await page.evaluate(()=>window.__mockPayload);
+ assert.deepEqual(Object.keys(payload).sort(),['at','createdAt','score','testId','title','total','uid','updatedAt']);
+ assert.equal(typeof payload.at,'string');
  assert.match(await page.locator('#score').textContent(),/^1 correct/);
  await launcher.click();
  await dialog.locator('.account-signout-btn').click();

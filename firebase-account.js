@@ -27,7 +27,7 @@
   const assetBase = new URL('.', document.currentScript?.src || location.href);
   const sheet = document.createElement('link');
   sheet.rel = 'stylesheet';
-  sheet.href = new URL('firebase-account.css?v=20261123-layout1', assetBase).href;
+  sheet.href = new URL('firebase-account.css?v=20261226-portfolio', assetBase).href;
   document.head.append(sheet);
 
   const SVG = {
@@ -278,25 +278,10 @@
   }
 
   function handleFirestoreError(error, operationType, path) {
-    const errInfo = {
-      error: error instanceof Error ? error.message : String(error),
-      authInfo: {
-        userId: auth?.currentUser?.uid ?? null,
-        email: auth?.currentUser?.email ?? null,
-        emailVerified: auth?.currentUser?.emailVerified ?? null,
-        isAnonymous: auth?.currentUser?.isAnonymous ?? null,
-        tenantId: auth?.currentUser?.tenantId ?? null,
-        providerInfo:
-          auth?.currentUser?.providerData?.map((provider) => ({
-            providerId: provider.providerId,
-            email: provider.email,
-          })) || [],
-      },
-      operationType,
-      path,
-    };
-    console.error('Firestore Error:', JSON.stringify(errInfo));
-    throw new Error(JSON.stringify(errInfo));
+    // Keep emails, profile data and full user paths out of browser logs.
+    const code = error?.code || 'unavailable';
+    console.warn('Firestore', operationType, code);
+    throw new Error('Cloud operation failed (' + code + ').');
   }
 
   async function loadConfig() {
@@ -314,16 +299,6 @@
       } catch {}
     }
     throw new Error('Could not load firebase-applet-config.json');
-  }
-
-  async function testConnection() {
-    try {
-      await fs.getDocFromServer(fs.doc(db, 'test', 'connection'));
-    } catch (error) {
-      if (error instanceof Error && error.message.includes('the client is offline')) {
-        console.error('Please check your Firebase configuration.');
-      }
-    }
   }
 
   function extractGoogleIdentity(user) {
@@ -425,6 +400,7 @@
       handleFirestoreError(error, OperationType.GET, path);
     }
 
+    if (user.uid !== auth.currentUser?.uid) return null;
     if (!snap.exists()) {
       const initialData = {
         uid: user.uid,
@@ -438,6 +414,7 @@
       } catch (error) {
         handleFirestoreError(error, OperationType.CREATE, path);
       }
+      if (user.uid !== auth.currentUser?.uid) return null;
       currentProfile = {
         displayName: google.name,
         photoURL: google.photo,
@@ -467,6 +444,7 @@
       }
     }
 
+    if (user.uid !== auth.currentUser?.uid) return null;
     const cloudBest = Number.isInteger(existing.bestGuessScore) && existing.bestGuessScore >= 1
       ? existing.bestGuessScore
       : null;
@@ -578,11 +556,13 @@
         }
       }
 
-      testConnection();
 
-      await new Promise((resolve) => {
+
+      await new Promise((resolve, reject) => {
         let settled = false;
         a.onAuthStateChanged(auth, async (user) => {
+          document.querySelectorAll('dialog.account-records[open]').forEach(dialog => dialog.close());
+          currentProfile = {displayName:'', photoURL:'', photoDataUrl:'', bestGuessScore:null};
           renderIdentityUI(user);
           if (user) {
             try {
@@ -595,7 +575,7 @@
             settled = true;
             resolve();
           }
-        });
+        }, reject);
       });
     })().catch((err) => {
       initPromise = null;
@@ -621,23 +601,8 @@
       if (typeof data?.score === 'number' && Number.isFinite(data.score)) payload.score = data.score;
       if (typeof data?.total === 'number' && Number.isFinite(data.total)) payload.total = data.total;
       if (data?.at != null) payload.at = String(data.at).slice(0, 64);
-      for (const key of ['exam','subject','examId','subjectId']) {
-        if (data?.[key] != null) payload[key] = String(data[key]).slice(0, 100);
-      }
-      for (const key of ['correct','wrong','unattempted','excluded','accuracy']) {
-        const value = Number(data?.[key]);
-        if (data?.[key] != null && Number.isFinite(value)) payload[key] = value;
-      }
-      function safeStats(obj) {
-        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
-        return Object.fromEntries(Object.entries(obj).slice(0, 125).map(([k,v]) => [
-          String(k).slice(0, 110),
-          Object.fromEntries(['correct','wrong','skipped','unattempted','excluded','total']
-            .map(key => [key, Math.max(0, Math.min(1000, Number(v?.[key]) || 0))]))
-        ]));
-      }
-      if (data?.topicStats) payload.topicStats = safeStats(data.topicStats);
-      if (data?.unitStats) payload.unitStats = safeStats(data.unitStats);
+      // The published portfolio database accepts summary fields only.
+      // Chapter and topic details stay in device history for My Results.
       return payload;
     }
     if (collection === 'generatedSets') {
@@ -681,11 +646,14 @@
       return false;
     }
     const uid = auth.currentUser.uid;
+    if (collection === 'testAttempts' && data?.ownerUid !== uid) return false;
     const docId = sanitizeId(id);
     try {
       await ensureUserProfile(auth.currentUser);
+      if (auth.currentUser?.uid !== uid) return false;
       const ref = fs.doc(db, 'users', uid, collection, docId);
       const existingSnap = await fs.getDoc(ref);
+      if (auth.currentUser?.uid !== uid) return false;
       const payload = buildValidatedPayload(collection, docId, data, uid);
       if (!payload) return false;
 
@@ -703,6 +671,7 @@
           updatedAt: fs.serverTimestamp(),
         });
       }
+      if (auth.currentUser?.uid !== uid) return false;
       message('Saved to your cloud account.');
       return true;
     } catch (error) {
@@ -715,7 +684,8 @@
   async function remove(collection,id) {
     if (!auth?.currentUser || !['generatedSets','savedAddresses','bookmarks'].includes(collection)) return false;
     try {
-      const ref=fs.doc(db,'users',auth.currentUser.uid,collection,sanitizeId(id));
+      if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) return false;
+      const ref=fs.doc(db,'users',auth.currentUser.uid,collection,id);
       await fs.deleteDoc(ref);
       return true;
     } catch(error) {
@@ -851,11 +821,45 @@
     }
   };
 
-  bookmark.onclick = () => {
-    save('bookmarks', location.pathname || 'home', {
-      title: document.title,
-      url: location.href,
-    });
+  function bookmarkTarget() {
+    const url = new URL(location.pathname, location.origin);
+    let title = document.title;
+    if (/\/test-centre\/gate-test\.html$/.test(url.pathname)) {
+      const params = new URLSearchParams(location.search);
+      for (const key of ['mode', 'set', 'year']) {
+        if (params.get(key)) url.searchParams.set(key, params.get(key));
+      }
+      title = document.getElementById('title')?.textContent || title;
+    } else if (/\/test-centre\/(index\.html)?$/.test(url.pathname)) {
+      if (/^#\/(workspace|t|r|pdf)\/[\w/-]+$|^#\/gate(-cs|-ee)?-papers$/.test(location.hash)) {
+        url.hash = location.hash;
+      }
+      const track = document.getElementById('track-title')?.textContent;
+      const view = document.querySelector('.ws-tab.is-active')?.textContent;
+      title = /^#\/[tr]\//.test(url.hash)
+        ? document.querySelector(url.hash.startsWith('#/r/') ? '#result-body h2' : '#runner-title')?.textContent || title
+        : [track, view].filter(Boolean).join(' · ') || title;
+    }
+    return {url:url.href, title};
+  }
+
+  bookmark.onclick = async () => {
+    const uid = auth?.currentUser?.uid;
+    if (!uid) return;
+    bookmark.disabled = true;
+    try {
+      const target = bookmarkTarget();
+      if (target.url.length > 500) throw new Error('Link too long');
+      // Paper IDs live in the query string and practice tests use hash routes.
+      let id = location.pathname || 'home';
+      if (new URL(target.url).search || new URL(target.url).hash) {
+        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(target.url));
+        id = 'page-' + Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+      }
+      if (auth.currentUser?.uid === uid) await save('bookmarks', id, target);
+    } catch {
+      message('Could not bookmark this link. Try opening the paper from Test Centre.');
+    } finally { bookmark.disabled = false; }
   };
 
   window.AakashAccount = {
@@ -938,7 +942,8 @@
           fs.where('uid', '==', uid)
         );
         const snap = await fs.getDocs(q);
-        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (auth.currentUser?.uid !== uid) throw new Error('Account changed');
+        return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
       } catch (error) {
         handleFirestoreError(error, OperationType.LIST, path);
       }
@@ -970,22 +975,8 @@
           } catch {}
         }
       }
-      const score = Number(localStorage.getItem('bestScore'));
-      if (score > 0) await this.bestGuess(score);
-      // Saved MCQ sets are opt-in cloud backups; no question attempts are lost
-      // when this operation fails (the browser keeps its local copy).
-      try {
-        const sets = JSON.parse(localStorage.getItem('tclab.ai.generated.v1') || '[]');
-        if (Array.isArray(sets)) {
-          for (const set of sets.slice(-30)) {
-            if (!/^ai-[a-z0-9-]+$/.test(set?.id || '')) continue;
-            await save('generatedSets', set.id, {
-              examId: set.examId, subjectId: set.subjectId,
-              title: set.test?.title, item: set
-            });
-          }
-        }
-      } catch {}
+      // Shared-device scores and AI sets have no trustworthy owner metadata.
+      // Never backfill them into whichever account signs in next.
     },
   };
 
@@ -1049,7 +1040,7 @@
     close.onclick = () => dialog.close();
     head.append(title,close); dialog.append(head);
     const help = document.createElement('p');
-    help.textContent = 'All saved test attempts, daily progress, weak chapters/topics and strong areas. A topic is Weak after mistakes on at least two different days (with wrong ≥ correct); Strong after correct answers on at least two different days with no mistakes. Otherwise it stays Developing.';
+    help.textContent = 'Scores sync across devices. Answer counts and topic analysis use this device’s history. A topic is Weak after mistakes on at least two different days (with wrong ≥ correct); Strong after correct answers on at least two different days with no mistakes. Otherwise it stays Developing.';
     dialog.append(help);
     const sorted = entries.slice().sort((a,b)=>Number(b.at)-Number(a.at));
     const summary = document.createElement('div');
@@ -1132,7 +1123,7 @@
           row.append(details);
         } else {
           const note = document.createElement('small');
-          note.textContent = 'Older result: detailed topic data was not saved.';
+          note.textContent = 'Detailed topic analysis is available on the device used for the test.';
           row.append(note);
         }
         log.append(row);
@@ -1153,23 +1144,22 @@
     message('Loading test history from your account…');
     try {
       const uid = auth.currentUser.uid;
-      const cloudResponse = await window.AakashAccount.list('testAttempts');
+      const cloudResponse = await window.AakashAccount.list('testAttempts').catch(() => null);
       if (auth.currentUser?.uid !== uid) return;
       const cloud = Array.isArray(cloudResponse) ? cloudResponse : [];
       const cloudUnavailable = !Array.isArray(cloudResponse);
       // Merge device records only when attributed to this signed-in account,
-      // or when their attempt ID already exists in this account's cloud data.
+      // Legacy device rows without an owner stay private to this browser.
       let device = [];
       try {
         const raw = JSON.parse(localStorage.getItem('tclab.analysis.history.v1') || '[]');
         if (Array.isArray(raw)) device = raw;
       } catch {}
-      const ids = new Set(cloud.map(x => String(x.testId) + ':' + String(x.at)));
       const merged = new Map(cloud.map(x => [String(x.testId) + ':' + String(x.at), x]));
       for (const row of device) {
         if (!row?.testId || !row?.at) continue;
         const key = String(row.testId) + ':' + String(row.at);
-        if (row.ownerUid !== uid && !ids.has(key)) continue;
+        if (row.ownerUid !== uid) continue;
         const base = merged.get(key) || {};
         merged.set(key, { ...base, ...row,
           topicStats: row.topicStats || base.topicStats,
@@ -1190,6 +1180,8 @@
       message('Sign in to view your saved data.');
       return;
     }
+    const uid = auth.currentUser.uid;
+    saved.disabled = true;
     try {
       const dialog = document.createElement('dialog');
       dialog.className = 'account-records';
@@ -1220,7 +1212,15 @@
         const h = document.createElement('h3');
         h.textContent = { bookmarks: 'Bookmarks', testAttempts: 'Test history', orders: 'Order history' }[name];
         dialog.append(h);
-        const items = await window.AakashAccount.list(name);
+        const items = await window.AakashAccount.list(name).catch(() => null);
+        if (auth.currentUser?.uid !== uid || !bar.open) return;
+        if (!items) {
+          const warning = document.createElement('p');
+          warning.textContent = 'Could not load this section. Reopen My saved data to retry.';
+          dialog.append(warning);
+          continue;
+        }
+        if (name === 'testAttempts') items.sort((a,b) => Number(b.at) - Number(a.at));
         if (!items.length) {
           const empty = document.createElement('p');
           empty.className = 'empty-row';
@@ -1231,17 +1231,35 @@
         for (const item of items) {
           const p = document.createElement('p');
           p.textContent = item.title || item.id;
-          if (
-            name === 'bookmarks' &&
-            typeof item.url === 'string' &&
-            (item.url.startsWith('/') ||
-              item.url.startsWith(location.origin) ||
-              item.url.startsWith('https://aakash9972sn.github.io/'))
-          ) {
-            const a = document.createElement('a');
-            a.href = item.url;
-            a.textContent = p.textContent;
-            p.replaceChildren(a);
+          if (name === 'testAttempts' && item.score != null) {
+            p.textContent += ' · ' + item.score + '/' + item.total;
+          }
+          if (name === 'bookmarks') {
+            let url;
+            try { url = new URL(item.url, location.origin); } catch {}
+            if (url && [location.origin, 'https://aakash9972sn.github.io'].includes(url.origin)
+                && /^https?:$/.test(url.protocol)) {
+              const a = document.createElement('a');
+              a.href = url.href;
+              a.textContent = p.textContent;
+              p.replaceChildren(a);
+            }
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.textContent = 'Remove bookmark';
+            del.className = 'account-remove-bookmark';
+            del.onclick = async () => {
+              if (auth.currentUser?.uid !== uid || !window.confirm('Remove this bookmark from your account?')) return;
+              del.disabled = true;
+              if (await remove('bookmarks', item.id)) {
+                p.textContent = 'Bookmark removed.';
+                message('Bookmark removed.');
+              } else {
+                del.disabled = false;
+                del.textContent = 'Could not remove. Retry';
+              }
+            };
+            p.append(del);
           }
           dialog.append(p);
         }
@@ -1252,7 +1270,7 @@
     } catch (err) {
       console.error('Failed to load saved data:', err);
       message('Saved data could not be loaded. Please retry.');
-    }
+    } finally { saved.disabled = false; }
   };
 
   // Preferences are synced only after the user has signed in.

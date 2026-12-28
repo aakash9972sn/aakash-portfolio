@@ -1,7 +1,8 @@
+import {showReading, showReview, workedSolution} from './gate-review.mjs?v=2';
 import {renderCSQuestion} from './gate-cs-reader.js?v=3';
 import {attemptKey, loadPapers, makeSets, units} from './gate-library.js?v=archive4';
 
-import {loadDigitizedSet, restoreTranscription, requestTranscription, usePublishedTranscription} from './gate-digitization.js?v=batch1';
+import {loadDigitizedSet, restoreTranscription, requestTranscription, usePublishedTranscription} from './gate-digitization.js?v=batch2';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -236,9 +237,15 @@ function updateProgress() {
   $('flag').setAttribute('aria-pressed', String(flag));
 }
 function record(entry, value) {
+  if (attempt.finished) return false;
+  if (mode === 'paper' && Date.now() >= attempt.deadline) {
+    finish();
+    return false;
+  }
   attempt.responses[responseId(entry)] = value;
   save();
   updateProgress();
+  return true;
 }
 function showControls(entry) {
   const q = entry.question, current = response(entry);
@@ -256,7 +263,7 @@ function showControls(entry) {
     input.value = current;
     input.addEventListener('input', () => {
       const value = input.value.trim();
-      record(entry, value);
+      if (!record(entry, value)) return;
       $('feedback').textContent = value && !valid(entry) ? 'Enter a valid number to count this response.' : '';
     });
     controls.append(input);
@@ -315,6 +322,7 @@ function showControls(entry) {
 // Review tools use the existing outcome function, including historical linked-question rules.
 let reviewFilter = 'all';
 function matchesReview(entry) {
+  if (reviewFilter === 'solutions') return !!workedSolution(entry);
   const result = outcome(entry);
   return reviewFilter === 'all' || (reviewFilter === 'ungraded' ?
     result === 'ungraded' || result === 'linked' : result === reviewFilter);
@@ -333,7 +341,8 @@ function renderReviewTools(counts, stats) {
   filter.setAttribute('aria-label','Filter questions by outcome');
   for (const [value,label,n] of [['all','All',set.questions.length],['incorrect','Incorrect',counts.incorrect],
     ['skipped','Skipped',counts.skipped],['correct','Correct',counts.correct],
-    ['ungraded','Ungraded / linked',counts.ungraded+counts.linked]]) {
+    ['ungraded','Ungraded / linked',counts.ungraded+counts.linked],
+    ['solutions','With solutions',set.questions.filter(workedSolution).length]]) {
     const option = new Option(label+' ('+n+')',value);
     option.disabled = n === 0;
     filter.add(option);
@@ -440,7 +449,10 @@ function showQuestion(focus = false) {
   $('explain').disabled = false;
   $('ai-note').textContent = '';
   showPrompt(entry);
+  const token = renderId;
+  showReading($('reading'), entry, () => token === renderId);
   showControls(entry);
+  showReview($('review-answer'), $('controls'), entry, attempt.finished ? outcome(entry) : null, response(entry), deduction);
   window.TestCentreMath?.render?.($('question-content'));
   const review = {correct:'Correct', incorrect:'Incorrect', skipped:'Skipped', linked:'No credit · preceding linked answer required', ungraded:'Review only · no scorable key'};
   $('feedback').textContent = attempt.finished ? review[outcome(entry)] +
@@ -592,10 +604,13 @@ async function questionAI(kind) {
     } else {
       const result = await window.HostedAI.request({action:'doubt', question:{
         exam:'GATE', subject:entry.question.topic, question:entry.question.native[0],
-        options:entry.question.native.slice(1), userDoubt:'Explain this question. Recorded key: ' +
+        options:entry.question.native.slice(1), userDoubt:'Explain step by step, with units, intermediate results and a final check. Address my mistake if applicable. If a required diagram or value is missing, say so and do not guess. Recorded key: ' +
           (keyLabel(entry.question) || 'unavailable') + '. My response: ' + (response(entry) || 'skipped')
       }});
-      if (token === renderId) $('ai-note').textContent = 'AI explanation · ' + result.answer;
+      if (token === renderId) {
+        $('ai-note').textContent = 'AI explanation · ' + result.answer;
+        window.TestCentreMath?.render?.($('ai-note'));
+      }
     }
   } catch (error) {
     if (token === renderId) $('ai-note').textContent = kind === 'digitize' && error.name === 'Error'
@@ -688,14 +703,23 @@ try {
     if (openAttempt()) start();
   });
   if (!openAttempt()) throw new Error('snapshot');
-  if (location.hash) {
+  function followQuestionLink() {
+    if (!location.hash || !attempt || $('workbench').hidden) return;
     const wanted = location.hash.slice(1);
     const index = set.questions.findIndex(({paper, question}) =>
       paper.id + '-' + question.number.replaceAll(' ', '') === wanted);
     if (index >= 0) {
-      attempt.current = index;
+      if (attempt.finished && !matchesReview(set.questions[index])) {
+        reviewFilter = 'all';
+        $('gate-review-tools').querySelector('select').value = 'all';
+      }
+      if ($('palette-panel').matches(':modal')) $('palette-panel').close();
       history.replaceState(history.state, '', location.pathname + location.search);
+      jump(index);
     }
   }
   start();
+  // Navigating to another fragment in the same paper does not reload the module.
+  window.addEventListener('hashchange', followQuestionLink);
+  followQuestionLink();
 } catch (error) { if (error.message !== 'snapshot') $('status').textContent = 'This test could not open. Return to Test Centre and select a test.'; }

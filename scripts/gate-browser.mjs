@@ -4,6 +4,8 @@ import {checkBatchPapers} from './check-gate-batch-browser.mjs';
 import {checkGatePaper} from './check-gate-paper-browser.mjs';
 import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
+import {solutions} from '../test-centre/gate-solutions.mjs';
+import {worked} from '../test-centre/gate-worked.mjs';
 import {chromium} from 'playwright';
 
 const require = createRequire(import.meta.url);
@@ -121,6 +123,12 @@ try {
     const filter = page.getByLabel('Filter questions by outcome');
     await filter.selectOption('correct');
     assert.equal(await page.locator('#palette button:not([hidden])').count(),3);
+    await filter.selectOption('solutions');
+    const available = Object.keys(solutions[paper.id]).length + Object.keys(worked[paper.id] || {}).length;
+    assert.equal(await page.locator('#palette button:not([hidden])').count(),available);
+    assert.match(await page.locator('#review-answer h3').innerText(), /Worked solution|Solution draft/);
+    await page.locator('#next').click();
+    assert.match(await page.locator('#review-answer h3').innerText(), /Worked solution|Solution draft/);
     await filter.selectOption('skipped');
     assert.match(await page.locator('#feedback').textContent(), /Skipped/);
     await page.reload({waitUntil:'domcontentloaded'});
@@ -141,12 +149,26 @@ try {
     console.log('PASS',year,'paper, MCQ/MSQ/NAT, resume, submit, review, history and retake');
   }
   await checkBatchPapers(page, base);
+  await open(base + 'gate-test.html?mode=paper&set=EC2024#EC2024-Q27');
+  await page.getByRole('heading',{name:'Question 27 of 65',exact:true}).waitFor();
+  await page.locator('#controls input[type="text"]').fill('2046');
+  assert.equal(await page.locator('#review-answer').innerText(), '');
+  await page.locator('#palette-open').click();
+  await page.locator('#submit').click();
+  await page.locator('#confirm-yes').click();
+  await page.locator('#review-answer').waitFor();
+  assert.match(await page.locator('#review-answer').innerText(), /1 below 2047/);
+  assert.match(await page.locator('#review-answer').innerText(), /40 opcodes/);
+  await jump(13,true);
+  assert.match(await page.locator('#review-answer').innerText(), /Excluded from your total/);
   // Use an older paper so the test exercises on-demand AI even with both bundled datasets installed.
   await page.setViewportSize({width:1280,height:900});
   const old = papers.find(p => p.id === 'EC2018');
   const index = old.questions.findIndex(q => q.type === 'MCQ' && !q.native);
   await open(base + 'gate-test.html?mode=paper&set=EC2018');
   await jump(index,false);
+  await page.locator('#reading summary').click();
+  assert.match(await page.locator('#reading div').innerText(), /cake/);
   assert.equal(calls,0);
   await page.locator('#digitize').click();
   await page.locator('#prompt mjx-container').waitFor();
@@ -167,6 +189,26 @@ try {
   await page.locator('#confirm-yes').click();
   await page.locator('#explain').click();
   await page.waitForFunction(() => document.getElementById('ai-note').textContent.includes('Example explanation'));
+  await page.getByLabel('Filter questions by outcome').selectOption('solutions');
+  assert.equal(await page.locator('#palette button:not([hidden])').count(),Object.keys(worked.EC2018).length);
+  await page.locator('#review-answer mjx-container').first().waitFor();
+  assert.match(await page.locator('#review-answer').innerText(),/Solution draft/);
+  await page.locator('#next').click();
+  assert.match(await page.locator('#review-answer').innerText(),/matches the paper key/);
+  const math = Object.entries(worked).flatMap(([paper,items]) => Object.values(items).flatMap(item =>
+    [...item.solution.matchAll(/\\\((.+?)\\\)/g)].map(match=>[paper,item.number,match[1]])));
+  const invalid = await page.evaluate(async equations => {
+    const errors = [];
+    for (const [paper,number,tex] of equations) {
+      const node = await window.MathJax.tex2svgPromise(tex,{display:false});
+      if (node.querySelector('[data-mml-node="merror"],[data-mjx-error],[data-mml-node="mtext"][fill="red"]')) {
+        errors.push([paper,number,tex]);
+      }
+    }
+    return errors;
+  }, math);
+  assert.deepEqual(invalid,[]);
+  console.log('PASS solution filtering and typesetting',math.length,'equations');
   for (const mode of ['topic','unit']) {
     await open(base + '?mode=' + mode + '&year=2026#/gate-papers');
     await page.locator('#gate-results a').first().click();

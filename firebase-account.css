@@ -594,3 +594,9 @@
 .account-result-item summary { cursor:pointer; font-weight:600; }
 .account-result-item details p { margin:6px 0; font-size:.82rem; }
 @media(max-width:600px){ .account-result-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.account-records .account-remove-bookmark {
+  display:block; width:auto; margin-top:8px; padding:8px 12px;
+  background:transparent; border:1px solid currentColor; color:inherit;
+  cursor:pointer; font-size:.8rem; border-radius:8px;
+}

@@ -16,7 +16,7 @@
   <script src="../theme-sync.js?v=20261121-t1"></script>
   <link rel="stylesheet" href="styles.css?v=20261123-pdf-auto2">
   <link rel="stylesheet" href="gate-pyp.css?v=studio2">
-  <link rel="stylesheet" href="workspace.css?v=1">
+  <link rel="stylesheet" href="workspace.css?v=review2">
 </head>
 <body>
 
@@ -68,12 +68,21 @@
           <h2>Continue practising</h2>
           <div id="resume-banner" hidden></div><div id="gate-resume" hidden></div>
         </div>
+        <form class="quick-find" id="quick-find" role="search" aria-label="Find practice material">
+          <label for="quick-query" id="find-label">Find a paper</label>
+          <input type="search" id="quick-query" placeholder="Year, subject or topic" autocomplete="off">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
         <div class="overview-grid">
           <article class="study-feature">
             <div class="feature-copy">
               <h2 id="feature-heading">Previous-year<br><em>papers</em></h2>
               <p id="feature-description">Take a timed paper or practise by topic.</p>
               <button type="button" id="feature-action" class="btn-gold">Browse papers <span aria-hidden="true">→</span></button>
+              <div class="study-links" id="study-links">
+                <button type="button" data-practice="topic">By topic</button>
+                <button type="button" data-practice="unit">By unit</button>
+              </div>
             </div>
             <div class="paper-stack" aria-hidden="true">
               <div class="sample-paper">
@@ -114,6 +123,7 @@
               <label>Year<select id="gate-year"><option value="">All years</option></select></label>
               <p id="gate-summary" class="gate-pyp-summary" role="status" tabindex="-1"></p>
             </div>
+            <button type="button" id="reset-papers" hidden>Clear filters</button>
             <ul id="gate-results" class="gate-card-grid" aria-label="Available tests"></ul>
             <template id="gate-card">
               <li class="card gate-card">
@@ -161,6 +171,7 @@
               <label>Search tests<input id="search" type="search" placeholder="Title or subject"></label>
               <label>Subject<select id="subject-filter"></select></label>
             </div>
+            <div class="catalog-summary"><span id="test-count" role="status"></span><button id="reset-tests" type="button">Clear filters</button></div>
             <div id="test-grid"></div>
             <p id="home-empty" hidden>No tests match your search or filter. Try another term or reset filters.</p>
           </section>
@@ -269,13 +280,13 @@
   <script src="syllabus-data.js?v=20261121-syl1"></script>
   <script src="test-core.js?v=20261120-pyp1"></script>
   <script src="hosted-ai.js?v=20261123-portable1"></script>
-  <script src="../firebase-account.js?v=20261124-history" defer></script>
+  <script src="../firebase-account.js?v=review2" defer></script>
   <script src="../ai-config.js?v=20261123-portable1"></script>
   <script src="ai-config.js?v=20261123-portable1"></script>
   <script src="ai-coach.js?v=branchnav1"></script>
   <script src="ai-generator.js?v=workspace1"></script>
-  <script type="module" src="gate-pyp.js?v=workspace1"></script>
-  <script src="app.js?v=workspace1"></script>
+  <script type="module" src="gate-pyp.js?v=review2"></script>
+  <script src="app.js?v=review2"></script>
   <script src="../ai-assistant.js?v=studytools1" defer></script>
   <script src="../ai-tools.js?v=20261123-portable2" defer></script>
   <script defer src="../command-palette.js?v=studytools1"></script>

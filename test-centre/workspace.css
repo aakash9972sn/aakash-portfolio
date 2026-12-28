@@ -138,15 +138,15 @@
 .gate-pyp-filters select { width: 100%; max-width: none; min-height: 44px; }
 .gate-pyp-filters .gate-pyp-summary { grid-column: 1 / -1; margin: 0; }
 @media (max-width: 760px) {
-  .overview-grid { grid-template-columns: 1fr; gap: 12px; }
+  .overview-grid { display: flex; flex-direction: column; gap: 12px; }
   .study-feature { min-height: 215px; }
   .paper-stack { max-width: 135px; right: 7%; }
   .activity-panel { margin-top: 12px; }
 }
 @media (max-width: 600px) {
   .topbar .wrap, .home-shell { width: calc(100% - 28px); }
-  .topbar-inner { min-height: 54px; gap: 6px; padding-block: 6px; flex-wrap: nowrap; }
-  .top-links { gap: 2px; }
+  .topbar-inner { min-height: 54px; gap: 6px; padding-block: 6px; flex-wrap: wrap; }
+  .top-links { gap: 2px; margin-left: auto; }
   .top-links a { padding-inline: 6px; }
   .brand { gap: 6px; font-size: .92rem; }
   .home-shell { padding-top: 18px; }
@@ -154,7 +154,7 @@
   .workspace-heading p { font-size: .8rem; line-height: 1.45; }
   .track-switch { padding-inline: 9px; }
   #screen-home .workspace-nav { gap: 0; margin: 10px 0 16px; }
-  #workspace-nav .ws-tab { flex: 1; padding-inline: 2px; font-size: clamp(.71rem, 3vw, .84rem); }
+  #workspace-nav .ws-tab { flex: 1; min-width: 0; white-space: normal; padding-inline: 2px; font-size: clamp(.71rem, 3vw, .84rem); }
   .picker-row { display: grid; }
   .picker-row button { padding-inline: 10px; }
   .feature-copy { max-width: 65%; }
@@ -168,6 +168,12 @@
 }
 @media (max-width: 360px) {
   .topbar .account-launcher-label, .topbar .account-launcher-caret { display: none; }
+  .topbar .account-launcher[data-signed-in] { padding: 6px 8px; }
+  .brand { font-size: .85rem; }
+  #overview #home-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #overview #home-stats .stat { padding-inline: 5px; min-width: 0; overflow-wrap: anywhere; }
+  #overview #home-stats .stat span { font-size: .71rem; }
+  .feature-copy .btn-gold { padding-inline: 10px; gap: 6px; }
   .paper-stack { width: 25%; right: 5%; }
   .feature-copy { max-width: 72%; }
 }
@@ -181,6 +187,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
   width: min(1120px, calc(100% - 48px));
   margin: 0 auto 24px;
@@ -192,4 +199,37 @@
 }
 @media (max-width: 600px) {
   #screen-home:not([hidden]):has(#overview:not([hidden])) ~ #study-tools { width: calc(100% - 28px); }
+}
+
+/* Keep search and the next action in the first viewport. */
+.quick-find, .catalog-summary { display:flex; gap:12px; align-items:center; margin:0 0 16px; }
+.quick-find { background:var(--surface); border:1px solid var(--line); padding:9px 12px 9px 20px; border-radius:15px; }
+.quick-find label { font-weight:700; font-size:.9rem; }
+.quick-find input { min-width:0; flex:1; padding:10px 12px; font:inherit; color:var(--text); background:transparent; border:0; border-left:1px solid var(--line); }
+.quick-find button { min-height:42px; }
+.study-links { display:flex; gap:18px; margin-top:12px; }
+.study-links button { background:none; color:white; border:none; font-weight:650; font-size:.86rem; padding:0; text-decoration:underline; text-underline-offset:5px; cursor:pointer; }
+#overview .study-links button:focus-visible { outline-color:var(--gold); }
+.catalog-summary { justify-content:space-between; color:var(--muted); font-size:.86rem; }
+#reset-papers, #reset-tests, .prior-result { background:none; color:var(--text); font-weight:650; font-size:.85rem; border:0; padding:8px 0; cursor:pointer; text-decoration:underline; text-underline-offset:4px; }
+#reset-papers { margin-bottom:12px; }
+#quick-list .quick-link > span:last-child { flex:none; color:var(--text); font-size:.84rem; }
+@media (max-width:760px) {
+  .quick-panel { order:-1; }
+  .quick-panel, .quick-link > span:first-child, .workspace-heading > div { min-width:0; overflow-wrap:anywhere; }
+  .quick-link { gap:10px; }
+  .quick-find { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+  .quick-find input { width:100%; }
+  .study-links { flex-wrap:wrap; }
+  .quick-find { padding:6px; gap:4px; }
+  .quick-find label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .quick-find input { border:0; font-size:16px; }
+  .quick-find button { padding-inline:14px; }
+  .feature-copy h2 { font-size:clamp(1.55rem,7vw,2.2rem); }
+  .feature-copy { max-width:70%; }
+  .study-links { gap:12px; }
+  .study-links button { font-size:.8rem; }
+  .q-pane, .runner-title { min-width:0; overflow-wrap:anywhere; }
+  .q-nav-row { flex-wrap:wrap; }
+  .runner { padding-bottom:70px; }
 }

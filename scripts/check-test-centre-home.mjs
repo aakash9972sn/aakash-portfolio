@@ -25,11 +25,31 @@ export async function checkTestCentreHome(browser, base) {
     await page.keyboard.press('Escape');
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({width, height: 844});
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow at ' + width);
+      const layout = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        outside: [...document.querySelectorAll('body *')]
+          .filter(node => node.getBoundingClientRect().right > innerWidth + 0.5)
+          .slice(0, 8).map(node => node.id || String(node.className) || node.tagName)
+      }));
+      assert.ok(layout.overflow <= 0, 'Overflow at ' + width + ' ' + JSON.stringify(layout));
       const rect = await el('#quick-list a').first().boundingBox();
       assert.ok(rect.y + rect.height <= 844, 'First paper requires scrolling at ' + width);
     }
     await page.setViewportSize({width: 390, height: 844});
+    await el('#quick-query').fill('2024');
+    await el('#quick-query').press('Enter');
+    await only('gate-pyp');
+    assert.equal(await el('#gate-results a').count(), 1);
+    assert.match(await el('#gate-results').innerText(), /2024/);
+    await click('#reset-papers');
+    assert.ok(await el('#gate-results a').count() > 1);
+    await page.goBack();
+    await only('overview');
+    await click('[data-practice="topic"]');
+    await only('gate-pyp');
+    assert.equal(await el('[data-gate-mode="topic"]').getAttribute('aria-pressed'), 'true');
+    await page.goBack();
+    await only('overview');
     await click('#feature-action');
     await only('gate-pyp');
     assert.equal(await el('[data-gate-mode="paper"]').getAttribute('aria-pressed'), 'true');

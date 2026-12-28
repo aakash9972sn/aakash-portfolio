@@ -86,3 +86,23 @@ body:has(#image-viewer[open]) { overflow: hidden; }
 
 html[data-theme="light"] #controls .gt-printed-option,
 html[data-theme="light"] .gt-image .gt-diagram { background: transparent; }
+
+#reading, #review-answer {
+  margin-block: 12px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#reading summary { cursor: pointer; font-weight: 700; }
+#reading p { font-size: .86rem; color: var(--muted); margin-block: 8px; }
+#reading div { white-space: pre-wrap; user-select: text; }
+#review-answer { border-inline-start: 4px solid var(--warn); }
+#review-answer h3 { font-size: 1rem; margin: 12px 0 4px; }
+#review-answer p { margin: 4px 0; white-space: pre-line; }
+#review-answer small { color: var(--muted); }
+#review-answer mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 4px; }
+#controls .opt[data-review="key"] { border: 2px solid var(--good); }
+#controls .opt[data-review="extra"] { border: 2px dashed var(--bad); }
