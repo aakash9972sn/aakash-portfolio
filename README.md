@@ -2,6 +2,10 @@
 A static portfolio for a DTU Electronics & Communication Engineering student (2024–2028).
 Live: https://aakash9972sn.github.io/aakash-portfolio/
 
+## Digital RTL lab
+
+[Explore the SystemVerilog lab](rtl-lab/README.md). The first experiment shows how a 17-bit result preserves the sum of two signed 16-bit inputs. It includes the RTL, a self-checking testbench and the Vivado waveform for two input pairs.
+
 ## Add future work
 Edit `portfolio-data.js`. Each object becomes a card automatically; category filters, search and counts update from the same data. Projects retain their listed order. Workshops sort newest first by `date`.
 
