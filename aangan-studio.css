@@ -39,7 +39,9 @@ body.aangan-studio {background:var(--canvas); color:var(--ink); font-family:Nuni
 .metric-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1}
 .metric-grid>span {min-width:0;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);background:var(--panel);font-size:.72rem;color:var(--muted);display:grid;grid-template-columns:22px 1fr;align-content:center;column-gap:7px;row-gap:3px}
 .metric-grid>span svg {width:17px;height:17px}
-.metric-grid strong {font-size:1.1rem;line-height:1.2;font-weight:800}
+.metric-grid strong {font-size:1.1rem;line-height:1.2;font-weight:800;grid-column:2;grid-row:1}
+.metric-grid>span svg {grid-column:1;grid-row:1}
+.metric-grid>span small {grid-column:1/-1;grid-row:2;font-size:.73rem;white-space:normal;line-height:1.25}
 .aangan-toolbar {display:grid;grid-template-columns:minmax(0,1fr) minmax(220px, .45fr);gap:12px 20px;padding:16px;border-radius:21px}
 .toolbar-head {grid-column:1/-1;display:flex;align-items:baseline;gap:12px;justify-content:space-between}
 .toolbar-head h2 {font-weight:800;font-size:1rem;color:var(--ink)}
@@ -95,7 +97,7 @@ body.aangan-studio {background:var(--canvas); color:var(--ink); font-family:Nuni
 @media(max-width:930px){.aangan-toolbar {grid-template-columns:1fr}.aangan-filters {max-width:none}.mode-grid {grid-template-columns:repeat(5,minmax(0,1fr))}.hero-stamp {right:24px;opacity:.6}.hero-description{max-width:75%}}
 @media(max-width:639px){
   .aangan-main{padding:13px 12px 27px!important}.aangan-hero{padding:19px;min-height:0}.hero-stamp{display:none}.aangan-hero h1,.view-intro h1{max-width:none}.hero-description{max-width:none;font-size:.85rem}
-  .aangan-metrics{display:grid;gap:7px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric-grid>span{padding:9px 10px}.aangan-metrics>div:last-child{justify-self:start}
+  .aangan-metrics{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:7px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric-grid>span{padding:9px 10px}.aangan-metrics>div:last-child{justify-self:start}
   .aangan-toolbar{padding:12px;gap:9px}.toolbar-head{display:block}.toolbar-head p{font-size:.75rem}.mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.mode-tab{min-height:48px!important}
   .question-panel{padding:18px 14px!important}.question-actions>div:first-child,.question-actions>div:last-child{flex:1 1 100%;justify-content:stretch}.question-actions button{flex:1 1 auto;min-height:42px}
   .aangan-header .nav-btn{min-height:40px;font-size:.78rem}.aangan-header-inner{min-height:60px}.aangan-footer{flex-direction:column;padding-left:16px;padding-right:16px}

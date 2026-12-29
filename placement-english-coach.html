@@ -122,19 +122,19 @@
         <div class="metric-grid">
           <span class="flex items-center gap-1.5">
             <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500"></i>
-            <strong id="statStreak" class="text-[#112b49] dark:text-[#f1f6ff]">0</strong> streak
+            <strong id="statStreak" class="text-[#112b49] dark:text-[#f1f6ff]">0</strong><small>Streak</small>
           </span>
           <span class="flex items-center gap-1.5">
             <i data-lucide="target" class="w-3.5 h-3.5 text-neem-600"></i>
-            Average <strong id="statAvgScore" class="text-[#112b49] dark:text-[#f1f6ff]">—</strong>
+            <strong id="statAvgScore" class="text-[#112b49] dark:text-[#f1f6ff]">—</strong><small>Average score</small>
           </span>
           <span class="flex items-center gap-1.5">
             <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
-            <strong id="statAccuracy" class="text-[#112b49] dark:text-[#f1f6ff]">0%</strong> ≥ 7/10
+            <strong id="statAccuracy" class="text-[#112b49] dark:text-[#f1f6ff]">0%</strong><small>Scores ≥ 7/10</small>
           </span>
           <span class="flex items-center gap-1.5">
             <i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-400"></i>
-            <strong id="statAttempted" class="text-[#112b49] dark:text-[#f1f6ff]">0</strong> attempts
+            <strong id="statAttempted" class="text-[#112b49] dark:text-[#f1f6ff]">0</strong><small>Attempts</small>
           </span>
         </div>
         <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neem-50 dark:bg-neem-700/30 text-neem-700 dark:text-[#b9d9c0] border border-neem-100 dark:border-neem-700/40 font-semibold text-[11px]">
@@ -1632,6 +1632,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           scales: {
             y: { min: 0, max: 10, grid: { color: gridColor }, ticks: { color: tickColor } },
             x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } }
@@ -1659,6 +1660,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           scales: {
             y: { min: 0, max: 10, grid: { color: gridColor }, ticks: { color: tickColor } },
             x: { grid: { display: false }, ticks: { color: tickColor } }
