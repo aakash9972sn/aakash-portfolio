@@ -29,6 +29,8 @@
   <link rel="stylesheet" href="rankify-studio.css?v=20261229-prism2">
   <script src="prism-motion.js?v=3" defer></script>
   <link rel="stylesheet" href="prism-motion.css?v=3">
+  <link rel="stylesheet" href="engineering-studio.css?v=1">
+  <script src="engineering-studio.js?v=1" defer></script>
 </head>
 <body data-prism="standard" class="studio-detail case-study-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -87,6 +89,7 @@
             Explored the core principles of analog electronics through an intensive two-day technical workshop organized by the Department of Electronics and Communication Engineering at Delhi Technological University. Grounded in the pioneering Design-Oriented Analysis (DOA) methods of Prof. R. David Middlebrook (Caltech) and the intuitive teachings of Prof. Behzad Razavi and Prof. Ali Hajimiri, the program delivered a rigorous engineering pathway to synthesize stable BJT biasing, eliminate thermal runaway, derive small-signal amplifier transfer functions by inspection, and master the Extra Element Theorem (EET).
           </p>
 
+          <nav class="eng-actions eng-hero-actions" aria-label="Start exploring"><a class="eng-primary-launch" href="#bjt-biasing">◉ Open BJT calculator</a><a class="eng-primary-launch" href="#middlebrook-eet">◉ Explore Bode response</a></nav>
           <!-- Fast Specs Grid -->
           <div class="spec-strip-grid">
             <div class="spec-cell">
@@ -159,7 +162,7 @@
           </figure>
         </aside>
       </div>
-    </section>
+    </section><section class="engineering-hub wrap" aria-labelledby="engineering-hub-title"><div class="eng-hub-head"><div><p class="eng-kicker">03 · ANALOG / WORKSHOP</p><h2 id="engineering-hub-title">Project workspace</h2></div><span class="eng-badge">Workshop learning archive</span></div><p class="eng-evidence">Course notes and analytical calculators illustrate design-oriented analysis; calculators are not transistor-level simulation or bench evidence.</p><nav class="eng-actions" aria-label="Project workspace shortcuts"><a href="#bjt-biasing">Bias calculator <span aria-hidden="true">↗</span></a><a href="#middlebrook-eet">Bode explorer <span aria-hidden="true">↗</span></a><a href="#notes-archive">Lecture notes <span aria-hidden="true">↗</span></a><a href="#downloads">Downloads <span aria-hidden="true">↗</span></a></nav></section>
 
     <!-- 01 / About the Workshop -->
     <section class="editorial-section dark-theme" id="about" aria-labelledby="about-heading">
@@ -407,7 +410,7 @@
         <!-- Interactive BJT Bias Calculator -->
         <div class="bjt-interactive-card">
           <div class="calc-inputs-col">
-            <h3><span>⚡</span> Interactive BJT Bias &amp; Operating Point Calculator</h3>
+            <h3><span>⚡</span> Interactive BJT Bias &amp; Operating Point Calculator</h3><p class="eng-evidence">Approximate hand-design model: fixed VBE = 0.7 V, VT = 26 mV and emitter-current approximation. Not a SPICE device model.</p><div class="eng-actions" data-prism="gentle"><button type="button" id="eng-bias-reset">Reset operating point</button></div>
             <p>Adjust supply rails and current targets to synthesize stable bias components using the workshop's 10% rule of thumb.</p>
 
             <div class="slider-group">

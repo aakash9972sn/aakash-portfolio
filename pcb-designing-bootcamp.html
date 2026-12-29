@@ -35,6 +35,8 @@
   <link rel="stylesheet" href="rankify-studio.css?v=20261229-prism2">
   <script src="prism-motion.js?v=3" defer></script>
   <link rel="stylesheet" href="prism-motion.css?v=3">
+  <link rel="stylesheet" href="engineering-studio.css?v=1">
+  <script src="engineering-studio.js?v=1" defer></script>
 </head>
 <body data-prism="standard" class="studio-detail case-study-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -93,6 +95,7 @@
             Explored the fundamentals of Printed Circuit Board (PCB) design through a two-day technical bootcamp organized by AICTE IDEA Lab at Delhi Technological University. Gained practical exposure to EDWinXP and developed an understanding of the electronic design workflow, from schematic representation and component placement to PCB routing, fabrication, assembly and quality assurance.
           </p>
 
+          <nav class="eng-actions eng-hero-actions" aria-label="Start exploring"><a class="eng-primary-launch" href="#workflow">◉ Open design workflow</a><a class="eng-primary-launch" href="#concepts">◉ Explore technical concepts</a></nav>
           <!-- Fast Specs Grid -->
           <div class="spec-strip-grid">
             <div class="spec-cell">
@@ -156,7 +159,7 @@
           </figure>
         </aside>
       </div>
-    </section>
+    </section><section class="engineering-hub wrap" aria-labelledby="engineering-hub-title"><div class="eng-hub-head"><div><p class="eng-kicker">04 · PCB / WORKSHOP</p><h2 id="engineering-hub-title">Project workspace</h2></div><span class="eng-badge">Workshop learning + documentation</span></div><p class="eng-evidence">Workshop participation and learning evidence; the procedural 3D visual is illustrative, not a fabricated circuit board.</p><nav class="eng-actions" aria-label="Project workspace shortcuts"><a href="#workflow">Design flow <span aria-hidden="true">↗</span></a><a href="#concepts">Technical concepts <span aria-hidden="true">↗</span></a><a href="#modules">Training modules <span aria-hidden="true">↗</span></a><a href="#certificate">Participation <span aria-hidden="true">↗</span></a></nav></section>
 
     <!-- 01 / About the Workshop -->
     <section class="editorial-section dark-theme" id="about" aria-labelledby="about-heading">
@@ -524,7 +527,7 @@
         </div>
 
         <div class="workflow-interactive-wrap">
-          <div class="workflow-pill-track" id="workflow-nav-track" role="group" aria-label="11 PCB design workflow steps">
+          <div class="eng-lab eng-checklist" aria-labelledby="eng-checklist-title"><span class="eng-kicker">Practice / design review</span><h3 id="eng-checklist-title">Pre-fabrication review checklist</h3><p>Mark each item after reviewing a design. This checklist is your local learning aid, not an EDA or fabrication verification result.</p><div class="eng-check-items"><label><input type="checkbox"> Schematic and netlist reviewed</label><label><input type="checkbox"> Footprints match physical parts</label><label><input type="checkbox"> Board outline and clearances checked</label><label><input type="checkbox"> Routing and power/ground reviewed</label><label><input type="checkbox"> DRC and manufacturing files reviewed</label></div><div class="eng-progress"><progress id="eng-review-progress" value="0" max="5" aria-label="Checklist completion"></progress><strong id="eng-review-status" role="status">0 / 5 reviewed</strong></div><div class="eng-actions"><button id="eng-review-reset" type="button">Reset checklist</button></div></div><div class="workflow-pill-track" id="workflow-nav-track" role="group" aria-label="11 PCB design workflow steps">
             <!-- Populated dynamically by pcb-bootcamp.js -->
           </div>
 

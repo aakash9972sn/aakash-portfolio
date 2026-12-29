@@ -16,6 +16,9 @@ test('signed arithmetic handles operands, extensions, and width extremes', () =>
     assert.equal(r.a16.length, 16);
     assert.equal(r.a17.length, 17);
     assert.equal(r.b17.length, 17);
+    assert.equal(r.b16.length, 16);
+    assert.equal(r.wrap16.length, 16);
+    assert.equal(r.b17[0],r.b16[0]);
     assert.equal(r.sum17.length, 17);
     assert.equal(r.a17[0], r.a16[0]);
   }
@@ -27,7 +30,7 @@ test('interactive controls update outputs, binary bits, validation and recovery'
       replaceChildren(...kids){this.children=kids},setAttribute(k,v){this.attrs[k]=v},
       removeAttribute(k){delete this.attrs[k]},addEventListener(k,fn){this.events[k]=fn}};
   }
-  const ids = ['a','b','error','sum','wrap','overflow','a16','a17','b17','sum17','vector'];
+  const ids = ['a','b','error','sum','wrap','overflow','a16','a17','b16','b17','sum17','wrap16','vector'];
   const e = Object.fromEntries(ids.map(id => [id,node()]));
   e.a.value = '5'; e.b.value = '3';
   const examples = [[5,3],[-5,3],[5,-3],[32767,32767],[-32768,-32768],[-32768,32767]].map(([a,b]) => Object.assign(node(),{dataset:{a:String(a),b:String(b)}}));
@@ -43,6 +46,9 @@ test('interactive controls update outputs, binary bits, validation and recovery'
   examples[4].events.click();
   assert.equal(e.sum.textContent,'-65,536');
   assert.equal(e.wrap.textContent,'0');
+  assert.equal(e.wrap16.attrs['aria-label'],'0000000000000000');
+  assert.match(e.vector.textContent,/16'sh8000/);
+  assert.match(e.vector.textContent,/17'sh10000/);
   assert.equal(e.sum17.attrs['aria-label'],'10000000000000000');
   e.a.value='32768'; e.a.events.input();
   assert.equal(e.sum.textContent,'—');
