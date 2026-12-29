@@ -6,6 +6,7 @@ const list=document.getElementById('pg-leaderboard-list');
 const share=document.getElementById('pg-share-best');
 if(!status||!list||!share)return;
 let available=false;
+function readBest(){try{return Number(localStorage.getItem('bestScore'))}catch{return 0}}
 async function refresh(){
  const url=(window.API_BASE_URL||'')+'/api/leaderboard/perfect-guess?limit=12';
  try{
@@ -14,7 +15,7 @@ async function refresh(){
   if(!response.ok)throw Error(data.error||'Leaderboard unavailable');
   available=data.available===true;
   list.replaceChildren();
-  if(!available){status.textContent='Public leaderboard is not configured (DATABASE_URL missing). Your private score is safe.';return}
+  if(!available){status.textContent='Community scores are not enabled here. You can still play and save your private best.';updateButton();return}
   status.textContent='Client-reported scores · not independently verified';
   for(const entry of data.leaders||[]){
    const li=document.createElement('li');
@@ -29,14 +30,15 @@ async function refresh(){
 }
 function updateButton(){
  const signedIn=Boolean(window.AakashAccount?.getState?.()?.signedIn);
- const best=Number(localStorage.getItem('bestScore'));
+ const best=readBest();
  share.disabled=!available||!signedIn||!Number.isInteger(best)||best<1;
  share.title=!signedIn?'Sign in with Google to share':!available?'PostgreSQL not configured':'Publish your current best';
 }
 share.addEventListener('click',async()=>{
- const token=await window.AakashAccount?.getIdToken?.();
- const best=Number(localStorage.getItem('bestScore'));
- if(!token||!Number.isInteger(best)||best<1){status.textContent='Sign in and finish a round before sharing.';return}
+ let token;
+ try {token=await window.AakashAccount?.getIdToken?.()} catch {status.textContent='Could not connect to your account. Try again.';return}
+ const best=readBest();
+ if(!available||!token||!Number.isInteger(best)||best<1){status.textContent='Sign in and finish a round before sharing.';return}
  share.disabled=true;
  status.textContent='Publishing your client-reported best…';
  try{
