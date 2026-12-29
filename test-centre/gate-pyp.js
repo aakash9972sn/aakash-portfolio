@@ -19,7 +19,12 @@ statusLabel.append('Status', statusFilter);
 const search = document.createElement('input');
 search.type = 'search'; search.placeholder = 'Search GATE sets'; search.setAttribute('aria-label','Search GATE sets');
 const searchLabel = document.createElement('label'); searchLabel.append('Search',search);
-summary.before(statusLabel,searchLabel);
+const filterRow = archive.querySelector('.gate-pyp-filters');
+filterRow.insertBefore(statusLabel, summary.parentElement);
+filterRow.insertBefore(searchLabel, summary.parentElement);
+search.id='gate-search';
+const clearFilters=archive.querySelector('#gate-clear-filters');
+clearFilters.addEventListener('click', resetFilters);
 statusFilter.addEventListener('change',()=>{page=0;renderPage();});
 search.addEventListener('input',()=>{page=0;renderPage();});
 const params = new URLSearchParams(location.search);
@@ -47,11 +52,10 @@ function overviewLink({set, mode, year, state}, resume) {
   const title = document.createElement('strong');
   title.textContent = set.name + (mode !== 'paper' && year ? ' · ' + year : '');
   const meta = document.createElement('small');
-  meta.textContent = resume ? state.answeredCount + '/' + set.questions.length + ' answered' :
+  meta.textContent = state && !state.review ? state.answeredCount + '/' + set.questions.length + ' answered' : state?.review ? 'Submitted · Review available' :
     set.questions.length + ' questions · 180 min';
   const action = document.createElement('span');
-  action.textContent = resume ? 'Resume →' : '→';
-  if (!resume) action.setAttribute('aria-hidden', 'true');
+  action.textContent = resume || (state && !state.review) ? 'Resume →' : state?.review ? 'Review →' : 'Start →';
   copy.append(title, meta);
   link.append(copy, action);
   return link;
@@ -100,6 +104,10 @@ function createCard(set) {
   const info = summarizeSet(set);
   const title = card.querySelector('h3');
   title.textContent = set.name;
+  const eyebrow=document.createElement('span');
+  eyebrow.className='paper-kind';
+  eyebrow.textContent=mode==='paper'?'Full paper':mode==='topic'?'Topic practice':'Unit practice';
+  title.before(eyebrow);
   const sub = document.createElement('p');
   sub.className = 'gate-card-sub';
   sub.textContent = [info.yearsLabel, info.typesLabel].filter(Boolean).join(' · ');
@@ -146,7 +154,10 @@ function renderPage() {
   if (!batch.length) {
     const empty = document.createElement('li');
     empty.className = 'gate-empty-state';
-    empty.textContent = 'No GATE practice sets match the active filters.';
+    const heading=document.createElement('strong');heading.textContent='No matching GATE sets';
+    const copy=document.createElement('p');copy.textContent='Try another year, subject or search term. Clearing filters keeps your current practice mode.';
+    const reset=document.createElement('button');reset.type='button';reset.className='catalog-reset';reset.textContent='Clear filters';reset.addEventListener('click',()=>{resetFilters();summary.focus({preventScroll:true})});
+    empty.append(heading,copy,reset);
     grid.append(empty);
   }
 
@@ -154,11 +165,17 @@ function renderPage() {
   const label = kinds[mode] + (count === 1 ? '' : 's');
   const years = new Set(visible.flatMap(set => set.questions.map(entry => entry.paper.year)));
   const range = pages > 1 ? ' · Showing ' + (start + 1) + '–' + (start + batch.length) : '';
+  clearFilters.disabled = !(search.value || statusFilter.value || year.value || (mode!=='paper' && group.value));
   summary.textContent = count + ' ' + label + ' (' + visible.reduce((sum,set) => sum + set.questions.length,0) + ' questions)' + (years.size > 1 ? ' across ' + years.size + ' exam years' : '') + range;
   pagination.hidden = pages <= 1;
   prev.disabled = page === 0;
   next.disabled = page + 1 >= pages;
   archive.querySelector('#gate-page').textContent = 'Page ' + (page + 1) + ' of ' + pages;
+}
+
+function resetFilters() {
+  search.value='';statusFilter.value='';year.value='';group.value='';
+  selectMode();
 }
 
 function selectMode(returnTo) {
@@ -228,18 +245,24 @@ async function switchTrack(track, initial=false) {
   year.replaceChildren(new Option('All years',''));
   sets=[];grid.replaceChildren();pagination.hidden=true;
   summary.textContent='Loading practice tests…';
+  clearFilters.disabled=true;
   try{
     const data=await (isEE()?loadEE():isCS()?loadCS():loadPapers());
     if(token!==loadToken)return;
     papers=data;
     const years=new Set(data.map(p=>String(p.year)));
-    for(const v of years)year.add(new Option(v,v));
+    for(const v of [...years].sort((a,b)=>Number(b)-Number(a)))year.add(new Option(v,v));
     if(initial&&years.has(params.get('year')))year.value=params.get('year');
     selectMode(initial?params.get('set'):undefined);
     updateOverview();
   } catch {
     if (token !== loadToken) return;
-    summary.textContent = 'Unable to load the question bank. Reload to try again.';
+    summary.textContent = 'Unable to load the question bank. Your saved attempts have not been changed.';
+    const error=document.createElement('li');error.className='gate-empty-state';
+    const head=document.createElement('strong');head.textContent='Question bank could not load';
+    const copy=document.createElement('p');copy.textContent='Check your connection and retry. No attempt is started.';
+    const retryArchive=document.createElement('button');retryArchive.type='button';retryArchive.className='catalog-reset';retryArchive.textContent='Retry loading';retryArchive.addEventListener('click',()=>switchTrack(track,initial));
+    error.append(head,copy,retryArchive);grid.replaceChildren(error);
     list.textContent = 'The paper list could not load. ';
     const retry = document.createElement('button');
     retry.type = 'button';

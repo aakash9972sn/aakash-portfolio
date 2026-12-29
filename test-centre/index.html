@@ -16,8 +16,9 @@
   <script src="../theme-sync.js?v=20261121-t1"></script>
   <link rel="stylesheet" href="styles.css?v=20261123-pdf-auto2">
   <link rel="stylesheet" href="gate-pyp.css?v=studio2">
-  <link rel="stylesheet" href="workspace.css?v=1">
+  <link rel="stylesheet" href="workspace.css?v=2">
   <link rel="stylesheet" href="../rankify-studio.css?v=20261229-prism2">
+  <link rel="stylesheet" href="professional.css?v=1">
   <script src="../prism-motion.js?v=20261229-prism2" defer></script>
 </head>
 <body class="studio-test">
@@ -44,7 +45,7 @@
   <main id="screen-home" class="screen" hidden>
     <div class="wrap home-shell">
       <div class="workspace-heading">
-        <div><h1 id="track-title">GATE EC</h1><p id="track-description">Electronics &amp; Communication Engineering</p></div>
+        <div><span class="workspace-eyebrow">EXAM WORKSPACE</span><h1 id="track-title">GATE EC</h1><p id="track-description">Electronics &amp; Communication Engineering</p></div>
         <button id="change-track" class="track-switch" type="button" aria-expanded="false" aria-controls="track-picker">Change exam <span aria-hidden="true">⌄</span></button>
       </div>
       <section id="track-picker" aria-label="Choose your exam" hidden>
@@ -60,14 +61,14 @@
         </div></div>
       </section>
       <nav class="workspace-nav" id="workspace-nav" aria-label="Workspace sections">
-        <button type="button" class="ws-tab is-active" data-view="all" aria-pressed="true">Overview</button>
-        <button type="button" class="ws-tab" data-view="tests" aria-pressed="false">Practice tests</button>
-        <button type="button" class="ws-tab" id="nav-pyp-btn" data-view="pyp" aria-pressed="false">Past papers</button>
-        <button type="button" class="ws-tab" data-view="ai" aria-pressed="false">AI generator</button>
+        <button type="button" class="ws-tab is-active" data-view="all" aria-pressed="true"><svg class="ws-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg><span>Overview</span></button>
+        <button type="button" class="ws-tab" data-view="tests" aria-pressed="false"><svg class="ws-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h3"/></svg><span>Practice tests</span></button>
+        <button type="button" class="ws-tab" id="nav-pyp-btn" data-view="pyp" aria-pressed="false"><svg class="ws-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h7l2 3h7v13H4zM7 11h10m-10 4h7"/></svg><span>Past papers</span></button>
+        <button type="button" class="ws-tab" data-view="ai" aria-pressed="false"><svg class="ws-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></svg><span>AI generator</span></button>
       </nav>
       <section id="overview" aria-label="Overview">
         <div class="continue-area" id="continue-area">
-          <h2>Continue practising</h2>
+          <div class="panel-heading"><h2>Continue practising</h2><span class="panel-kicker">Saved attempts</span></div>
           <div id="resume-banner" hidden></div><div id="gate-resume" hidden></div>
         </div>
         <div class="overview-grid">
@@ -87,14 +88,14 @@
             </div>
           </article>
           <section class="quick-panel" aria-labelledby="quick-title">
-            <h2 id="quick-title">Latest papers</h2>
+            <div class="panel-heading"><h2 id="quick-title">Latest papers</h2><span class="panel-kicker">Quick start</span></div>
             <div id="quick-list"></div>
           </section>
         </div>
         <section class="activity-panel" aria-labelledby="activity-title">
           <div class="activity-heading"><h2 id="activity-title">Your activity</h2><span id="activity-scope"></span></div>
-          <div id="home-stats"></div>
-          <details id="activity-history"><summary>Attempt history</summary><div id="daily-performance-history"></div></details>
+          <div id="home-stats"></div><p class="activity-caption">Counts reflect available tests and your saved attempts in this exam workspace.</p>
+          <details id="activity-history"><summary>Attempt history <span class="history-hint">Review previous performance</span></summary><div id="daily-performance-history"></div></details>
         </section>
       </section>
       <div class="tc-main">
@@ -107,14 +108,14 @@
               <a id="gate-archive-syllabus" href="../assets/gate-ec/EC-GATE-2027-syllabus.pdf" target="_blank" rel="noopener">2027 syllabus PDF ↗</a>
             </header>
             <div class="tc-view-pills" role="group" aria-label="Browse GATE papers">
-              <button type="button" class="ws-pill is-active" data-gate-mode="paper" aria-pressed="true">Full papers</button>
-              <button type="button" class="ws-pill" data-gate-mode="topic" aria-pressed="false">By topic</button>
-              <button type="button" class="ws-pill" data-gate-mode="unit" aria-pressed="false">By unit</button>
+              <button type="button" class="ws-pill is-active" data-gate-mode="paper" aria-pressed="true"><strong>Full papers</strong><small>Timed exam practice</small></button>
+              <button type="button" class="ws-pill" data-gate-mode="topic" aria-pressed="false"><strong>By topic</strong><small>Target a concept</small></button>
+              <button type="button" class="ws-pill" data-gate-mode="unit" aria-pressed="false"><strong>By unit</strong><small>Cover a syllabus unit</small></button>
             </div>
             <div class="gate-pyp-filters">
               <label id="gate-group-field"><span id="gate-group-label">Topic</span><select id="gate-group"></select></label>
               <label>Year<select id="gate-year"><option value="">All years</option></select></label>
-              <p id="gate-summary" class="gate-pyp-summary" role="status" tabindex="-1"></p>
+              <div class="catalog-status"><p id="gate-summary" class="gate-pyp-summary" role="status" tabindex="-1"></p><button type="button" class="catalog-reset" id="gate-clear-filters">Clear filters</button></div>
             </div>
             <ul id="gate-results" class="gate-card-grid" aria-label="Available tests"></ul>
             <template id="gate-card">
@@ -158,13 +159,14 @@
           <section id="ai-generator" class="ai-generator" aria-label="AI test generator"></section>
 
           <section id="tests-catalog" aria-label="Practice test catalog">
-            <div class="catalog-head"><h2 id="catalog-heading" tabindex="-1">Practice tests</h2></div>
+            <div class="catalog-head"><div><span class="section-kicker">Test library</span><h2 id="catalog-heading" tabindex="-1">Practice tests</h2></div></div>
             <div class="catalog-tools">
               <label>Search tests<input id="search" type="search" placeholder="Title or subject"></label>
               <label>Subject<select id="subject-filter"></select></label>
             </div>
+            <div class="catalog-status"><p id="test-summary" role="status"></p><button class="catalog-reset" type="button" id="catalog-clear-filters">Clear filters</button></div>
             <div id="test-grid"></div>
-            <p id="home-empty" hidden>No tests match your search or filter. Try another term or reset filters.</p>
+            <div id="home-empty" class="catalog-empty" hidden><strong>No matching tests</strong><p>Try another title or subject, or clear your filters to browse all available tests.</p><button class="catalog-reset" type="button" id="catalog-empty-reset">Clear filters</button></div>
           </section>
       </div>
     </div>
@@ -276,8 +278,8 @@
   <script src="ai-config.js?v=20261123-portable1"></script>
   <script src="ai-coach.js?v=branchnav1"></script>
   <script src="ai-generator.js?v=workspace1"></script>
-  <script type="module" src="gate-pyp.js?v=workspace1"></script>
-  <script src="app.js?v=workspace1"></script>
+  <script type="module" src="gate-pyp.js?v=professional1"></script>
+  <script src="app.js?v=professional1"></script>
   <script src="../ai-assistant.js?v=studytools1" defer></script>
   <script src="../ai-tools.js?v=20261123-portable2" defer></script>
   <script defer src="../command-palette.js?v=studytools1"></script>
