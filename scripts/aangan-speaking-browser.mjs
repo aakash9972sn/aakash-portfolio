@@ -20,7 +20,9 @@ try{
  const context=await browser.newContext({viewport:{width:1280,height:960},reducedMotion:'reduce'});
  // Fully isolated synthetic recording/transcription. Never touch device mic or real speech services.
  await context.addInitScript(()=>{
-  window.mockVoice={requests:0,stops:0,recognition:0,deny:false,pending:false,resolve:null};
+  window.mockVoice={requests:0,stops:0,recognition:0,deny:false,pending:false,resolve:null,promptLanguage:null};
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text;}}});
+  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(utterance){window.mockVoice.promptLanguage=utterance.lang;}}});
   Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async opts=>{
    if(!opts.audio||opts.video)throw Error('wrong constraints');
    const m=window.mockVoice;m.requests++;
@@ -52,6 +54,11 @@ try{
  assert.equal((await mock()).requests,0);
  assert.equal(await id('Transcribe').isChecked(),false);
  await screenshot('desktop-ready');
+ await id('Prompt').click();
+ const prompt=await page.locator('#qPrompt').innerText();
+ assert.equal((await mock()).promptLanguage,/[\u0900-\u097F]/.test(prompt)?'hi-IN':'en-IN');
+ await page.locator('button[data-mode="interview"]').click();
+ await id('Prompt').click();assert.equal((await mock()).promptLanguage,'en-IN');
  await id('Start').click();await visible('Stop');
  assert.equal((await mock()).recognition,0);
  assert.equal(await page.locator('#speakingStudio').getAttribute('data-recording'),'true');

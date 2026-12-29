@@ -46,8 +46,8 @@
   </script>
   <meta name="description" content="Aangan, a placement English practice workspace with targeted lessons, immediate feedback, revision and progress." />
   <link rel="stylesheet" href="aangan-studio.css?v=1" />
-  <link rel="stylesheet" href="aangan-speaking.css?v=1" />
-  <script src="aangan-speaking.js?v=1" defer></script>
+  <link rel="stylesheet" href="aangan-speaking.css?v=2" />
+  <script src="aangan-speaking.js?v=2" defer></script>
   <link rel="stylesheet" href="prism-motion.css?v=3">
   <script src="prism-motion.js?v=3" defer></script>
 </head>
@@ -233,7 +233,7 @@
           <p id="voiceStatus" class="voice-status" role="status" aria-live="polite">Ready when you are. Microphone starts only when you press Start.</p>
           <div class="voice-consent">
             <label><input type="checkbox" id="voiceTranscribe"> <span>Also transcribe using my browser (optional)</span></label>
-            <p id="voicePrivacy">Recording stays in this page; transcription may send audio to your browser's speech service. It is off by default. No audio is sent to Aangan.</p>
+            <p id="voicePrivacy">Recording stays in this page and is discarded when you change questions or views. Optional transcription may send audio to your browser's speech service. It is off by default; no audio is sent to Aangan.</p>
           </div>
           <div id="voiceReview" class="voice-review" hidden>
             <div class="voice-review-head"><strong>Review your recording</strong><button type="button" class="voice-btn voice-secondary" id="voiceDiscard" data-prism="gentle"><i data-lucide="trash-2"></i> Discard</button></div>
@@ -243,7 +243,7 @@
             <div class="voice-metrics" aria-label="Speaking measurements">
               <div><span>Recording</span><strong id="voiceDuration">—</strong></div>
               <div><span>Est. words/min</span><strong id="voicePace">—</strong></div>
-              <div><span>Um / uh / erm</span><strong id="voiceFillers">—</strong></div>
+              <div><span>Um / uh / er / erm</span><strong id="voiceFillers">—</strong></div>
             </div>
             <p class="voice-muted">Pace and fillers are estimates from your transcript and recorded time, not pronunciation or IELTS scores. Listen back for clarity, pauses and stress.</p>
             <button type="button" id="voiceInsert" class="voice-btn voice-primary" data-prism="gentle" disabled><i data-lucide="file-text"></i> Use transcript as answer</button>

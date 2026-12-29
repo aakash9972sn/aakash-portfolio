@@ -157,14 +157,14 @@
     if(!('speechSynthesis' in window))return;
     window.speechSynthesis.cancel();
     const utterance=new SpeechSynthesisUtterance($('qPrompt').textContent);
-    utterance.lang='en-IN';utterance.rate=.9;
+    utterance.lang=/[\u0900-\u097F]/.test(utterance.text)?'hi-IN':'en-IN';utterance.rate=.9;
     window.speechSynthesis.speak(utterance);
   });
   ui.transcribe.addEventListener('change',()=>{
     if(ui.transcribe.checked)status('Optional browser transcription enabled. Your browser may send audio to its speech service.');
     else status('Transcription off. Your recording stays in this page.');
   });
-  if(!Speech)ui.privacy.textContent='Browser transcription is not available here. Record locally and type your transcript after listening. No audio is sent to Aangan.';
+  if(!Speech)ui.privacy.textContent='Browser transcription is not available here. Record locally and type your transcript after listening. Changing questions or views discards the recording. No audio is sent to Aangan.';
   window.addEventListener('pagehide',()=>reset());
   window.aanganSpeaking={reset};
   reset();

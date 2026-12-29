@@ -1,4 +1,4 @@
-.voice-studio{background:linear-gradient(135deg,#edf5ff,#f8fcff 60%,#e8f6f3);border:1px solid #bad3ea;border-radius:22px;padding:clamp(12px,2vw,20px);display:grid;gap:12px;color:#203b57;min-width:0}
+.voice-studio{background:linear-gradient(135deg,#edf5ff,#f8fcff 60%,#e8f6f3);border:1px solid #bad3ea;border-radius:22px;padding:clamp(12px,2vw,20px);display:grid;gap:12px;color:#203b57;min-width:0;scroll-margin-top:110px}
 .voice-studio [hidden]{display:none!important}
 .voice-head,.voice-heading,.voice-review-head{display:flex;align-items:center;gap:12px}
 .voice-head,.voice-review-head{justify-content:space-between;flex-wrap:wrap}
