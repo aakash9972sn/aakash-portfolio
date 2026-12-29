@@ -52,4 +52,7 @@ jobs:
             studio-light-auth-browser.png
             portfolio-redesign-desktop.png
             portfolio-redesign-mobile.png
+            signed-adder-desktop.png
+            signed-adder-mobile.png
+            rankify-test-centre.png
           retention-days: 1
