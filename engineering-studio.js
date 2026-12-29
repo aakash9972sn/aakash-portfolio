@@ -14,6 +14,8 @@ function illustrativeScan(time,direction,status='ACCEPTED'){
 }
 document.addEventListener('DOMContentLoaded',()=>{
   const el=id=>document.getElementById(id);
+  const hub=document.querySelector('.engineering-hub .eng-actions'),assistant=document.querySelector('aakash-assistant');
+  if(hub&&assistant)hub.append(assistant);
   const uid=el('eng-uid-form');
   if(uid){
     function renderUID(){

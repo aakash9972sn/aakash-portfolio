@@ -23,3 +23,34 @@ body:not(.studio-detail) .binary-panel :is(#a16,#b16,#wrap16) .bit:first-child{g
 .studio-detail .project-photo:hover{box-shadow:0 15px 38px #335d7829}
 body:not(.studio-detail) :is(.shell>.hero,.shell .card){animation:none}
 @media(max-width:550px){.studio-detail .eng-primary-launch{width:100%;text-align:center}.studio-detail .hero-actions{align-items:stretch}}
+/* The case-study assistant belongs in the action hub instead of covering measurements,
+   circuit diagrams, inputs and navigation as a fixed viewport overlay. */
+.studio-detail .engineering-hub aakash-assistant{display:flex;min-width:0}
+.studio-detail .engineering-hub aakash-assistant::part(launcher){position:static;margin:0;min-height:44px;box-shadow:none;padding:6px 12px 6px 7px}
+.studio-detail .engineering-hub aakash-assistant::part(launcher):hover{box-shadow:0 7px 16px #28599124}
+.studio-detail .bjt-interactive-card{background:#f8fbff;border-color:#c1d7e6;color:#183a50;border-radius:20px}
+.studio-detail .bjt-interactive-card .calc-inputs-col h3{color:#17374a!important}
+.studio-detail .bjt-interactive-card .calc-inputs-col p{color:#455e72!important}
+.studio-detail .bjt-interactive-card .slider-header :is(.lbl,.val){color:#174e74!important}
+.studio-detail .bjt-interactive-card .calc-results-col{background:#e9f4fb;border-color:#bfd7e7;padding:18px}
+.studio-detail .bjt-interactive-card .res-box{background:#fff;border-color:#bfd7e7}
+.studio-detail .bjt-interactive-card .res-box .label{color:#46667b!important}
+.studio-detail .bjt-interactive-card .res-box .value{color:#075b8c!important}
+.studio-detail .bjt-interactive-card .res-box .note{color:#4b6679!important}
+.studio-detail .bjt-interactive-card .stability-verdict-banner{background:#d9edf7;border-color:#a3c8dd;color:#254b63!important}
+.studio-detail .bjt-interactive-card .stability-verdict-banner strong{color:#0d587b!important}
+[data-theme="dark"] .studio-detail .bjt-interactive-card{background:#173046;color:#edf6ff;border-color:#527188}
+[data-theme="dark"] .studio-detail .bjt-interactive-card .calc-inputs-col h3{color:#edf6ff!important}
+[data-theme="dark"] .studio-detail .bjt-interactive-card .calc-inputs-col p{color:#bdd4e6!important}
+[data-theme="dark"] .studio-detail .bjt-interactive-card .slider-header :is(.lbl,.val){color:#9dd9ff!important}
+[data-theme="dark"] .studio-detail .bjt-interactive-card .calc-results-col{background:#102334;border-color:#365873}
+[data-theme="dark"] .studio-detail .bjt-interactive-card .res-box{background:#1b354a;border-color:#3d617b}
+[data-theme="dark"] .studio-detail .bjt-interactive-card .res-box :is(.label,.note){color:#c0d3e5!important}
+[data-theme="dark"] .studio-detail .bjt-interactive-card .res-box .value{color:#93d8ff!important}
+[data-theme="dark"] .studio-detail .bjt-interactive-card .stability-verdict-banner{background:#28445b;color:#d6ecff!important;border-color:#4c7594}
+[data-theme="dark"] .studio-detail .bjt-interactive-card .stability-verdict-banner strong{color:#a5e6ff!important}
+.studio-detail .bode-header-row h3{color:#f2f8ff!important}
+.studio-detail .bode-button-group{flex-wrap:wrap}
+.studio-detail .bode-chart-legend{color:#d8e8f3!important;flex-wrap:wrap}
+.studio-detail .eng-table table{min-width:0!important;width:100%!important}
+@media(max-width:760px){body:not(.studio-detail) .shell>.nav{position:relative;top:auto}body:not(.studio-detail) .binary-panel .row{grid-template-columns:1fr;gap:4px;margin-top:12px}body:not(.studio-detail) .binary-panel .bit{font-size:11px;padding:6px 0}.studio-detail .bjt-interactive-card{padding:18px}.studio-detail .bjt-interactive-card .calc-results-col{padding:12px}.studio-detail .bjt-interactive-card .results-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.studio-detail .bjt-interactive-card .res-box{padding:10px}.studio-detail .bjt-interactive-card .res-box .label{font-size:10px;overflow-wrap:anywhere}.studio-detail .bjt-interactive-card .res-box .value{font-size:16px}.studio-detail .eng-table th,.studio-detail .eng-table td{padding:7px 4px;white-space:normal!important;overflow-wrap:anywhere;font-size:11px}.studio-detail .eng-table td:last-child{min-width:73px}.studio-detail .eng-table button{padding:7px 8px;min-height:40px;font-size:11px}.studio-detail .eng-table td:nth-child(1){white-space:nowrap!important}.studio-detail .eng-table td:nth-child(2){white-space:nowrap!important}.studio-detail .engineering-hub aakash-assistant::part(launcher){width:100%;justify-content:center}}

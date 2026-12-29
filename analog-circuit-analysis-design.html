@@ -29,8 +29,8 @@
   <link rel="stylesheet" href="rankify-studio.css?v=20261229-prism2">
   <script src="prism-motion.js?v=3" defer></script>
   <link rel="stylesheet" href="prism-motion.css?v=3">
-  <link rel="stylesheet" href="engineering-studio.css?v=1">
-  <script src="engineering-studio.js?v=1" defer></script>
+  <link rel="stylesheet" href="engineering-studio.css?v=2">
+  <script src="engineering-studio.js?v=2" defer></script>
 </head>
 <body data-prism="standard" class="studio-detail case-study-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -483,7 +483,7 @@
             </div>
 
             <div class="stability-verdict-banner">
-              <strong>✓ Thermally Stable Q-Point:</strong> Negative feedback maintains collector current within ±2% of target even under substantial ambient temperature shifts or transistor replacement.
+              <strong>Design rationale · emitter feedback:</strong> Emitter degeneration reduces sensitivity to transistor gain and temperature. The calculator predicts a nominal operating point; it does not prove a numerical thermal-drift limit. Verify with device models and temperature sweeps.
             </div>
           </div>
         </div>
@@ -717,7 +717,7 @@
             <span class="takeaway-num">TAKEAWAY 03</span>
             <h3>Negative Feedback is Nature's Autopilot</h3>
             <p>
-              Understanding the exponential <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>C</mi></msub><mo>=</mo><msub><mi>I</mi><mi>S</mi></msub><msup><mi>e</mi><mrow><msub><mi>V</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><mi mathvariant="normal">/</mi><msub><mi>V</mi><mi>T</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">I_C = I_S e^{V_{BE}/V_T}</annotation></semantics></math> sensitivity demonstrated why simple base resistors lead to thermal runaway. Adding emitter degeneration (<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>E</mi></msub></mrow><annotation encoding="application/x-tex">R_E</annotation></semantics></math>) turns the circuit into a self-regulating feedback system: as current tries to surge, emitter voltage rises, choking <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{BE}</annotation></semantics></math> and pinning the operating point with unwavering stability.
+              Understanding the exponential <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>C</mi></msub><mo>=</mo><msub><mi>I</mi><mi>S</mi></msub><msup><mi>e</mi><mrow><msub><mi>V</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub><mi mathvariant="normal">/</mi><msub><mi>V</mi><mi>T</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">I_C = I_S e^{V_{BE}/V_T}</annotation></semantics></math> sensitivity demonstrated why simple base resistors lead to thermal runaway. Adding emitter degeneration (<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>E</mi></msub></mrow><annotation encoding="application/x-tex">R_E</annotation></semantics></math>) turns the circuit into a self-regulating feedback system: as current tries to surge, emitter voltage rises, choking <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>B</mi><mi>E</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{BE}</annotation></semantics></math> and reducing operating-point drift. The remaining variation depends on device, divider and temperature characteristics.
             </p>
           </article>
 
