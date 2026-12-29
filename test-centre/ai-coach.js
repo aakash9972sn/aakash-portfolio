@@ -100,47 +100,8 @@
     };
   }
 
-  function compactStats(label, rows) {
-    if (!rows || typeof rows !== 'object') return '';
-    return '<details class="ai-history-stats"><summary>' + esc(label) + '</summary>' +
-      statTable(label, new Map(Object.entries(rows))) + '</details>';
-  }
-
-  function dailyHistory() {
-    try {
-      const rows = JSON.parse(localStorage.getItem('tclab.analysis.history.v1') || '[]');
-      const uid = window.AakashAccount?.getState()?.uid || null;
-      return Array.isArray(rows) ? rows.filter(row => row && (row.ownerUid || null) === uid) : [];
-    } catch { return []; }
-  }
-
-  function reviewLink(item) {
-    if (item.gate) {
-      const {mode, set, year, attempt} = item.gate;
-      const query = new URLSearchParams({mode, set, year, attempt});
-      return '<a href="gate-test.html?' + esc(query) + '">Review this attempt</a>';
-    }
-    return item.testId ? '<a href="#/r/' + encodeURIComponent(item.testId) + '">Review latest result</a>' : '';
-  }
-
-  function dailyHTML(track) {
-    const entries = dailyHistory().filter(row=>{if(!track)return true;const exam=row.examId||'';const subject=row.subjectId||'';if(track==='gate-ee'||track==='gate-cs')return exam==='gate'&&subject===track;if(track==='gate')return exam==='gate'&&!['gate-ee','gate-cs'].includes(subject);if(track==='cuet-pg')return ['cuet-pg','cucet'].includes(exam);return exam===track;}).sort((a,b)=>b.at-a.at);
-    if (!entries.length) return '<p>No saved daily attempts yet.</p>';
-    const grouped = new Map();
-    entries.forEach(entry => {
-      const date = new Date(entry.at).toLocaleDateString('en-IN',{year:'numeric',month:'short',day:'numeric'});
-      if (!grouped.has(date)) grouped.set(date, []);
-      grouped.get(date).push(entry);
-    });
-    return [...grouped].map(([date, items]) =>
-      '<h4>' + esc(date) + ' · ' + items.length + ' attempt(s)</h4>' +
-      '<div class="ai-daily-attempts">' + items.map(item =>
-        '<div><b>' + esc(item.title || item.testId) + '</b><span>' +
-        esc(item.subject || '') + ' · ' + item.correct + ' correct, ' + item.wrong +
-        ' wrong, ' + item.unattempted + ' skipped · ' + item.accuracy + '%</span>' +
-        reviewLink(item) +
-        compactStats('Unit-wise scores',item.unitStats) + compactStats('Topic-wise scores',item.topicStats) +
-        '</div>').join('') + '</div>').join('');
+  function renderHistory(host,track) {
+    if(host)return window.TestCentreHistory?.render(host,track,window.AakashAccount?.getState()?.uid||null);
   }
 
   function askAssistantAboutQuestion(q, selected, result) {
@@ -250,7 +211,7 @@
       activeQuestion = Math.min(review.querySelectorAll('.ai-inline-question').length - 1, activeQuestion + 1);
       updateMode();
     });
-    panel.querySelector('#ai-daily-history-list').innerHTML = dailyHTML();
+    renderHistory(panel.querySelector('#ai-daily-history-list'));
     let opened = false;
     function revealReview() {
       if (opened) {
@@ -464,13 +425,13 @@
 
   function mountHistory() {
     const target = document.querySelector('#daily-performance-history');
-    if (target) target.innerHTML = dailyHTML(document.getElementById('screen-home')?.dataset.activeTrack);
+    renderHistory(target,document.getElementById('screen-home')?.dataset.activeTrack);
   }
 
   window.addEventListener('aakash:account-state', () => {
     mountHistory();
     const list = document.querySelector('#ai-daily-history-list');
-    if (list) list.innerHTML = dailyHTML();
+    renderHistory(list);
   });
   window.TestCentreAI = { mount, mountSolutions, summarize, mountHistory };
 })();

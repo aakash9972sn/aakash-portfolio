@@ -33,3 +33,13 @@ The shared Prism effect runs on enabled semantic buttons, actionable links, summ
 - Keep 320 px and 390 px layouts free of horizontal overflow; readable focus and color contrast. Aim for 44×44 CSS px touch controls (WCAG enhanced target size) or 24 px minimum with adequate spacing. These are design goals, not blanket accessibility certification.
 - Honor [WCAG animation from interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html), avoid repeated flashes and do not delay user actions. Aim for responsive interactions consistent with [INP](https://web.dev/articles/inp) guidance; no measured field latency claim.
 - Mobile question palette moves into ordinary action flow (no overlap with Mark for review); all existing question palette controls, timers, navigation and review remain unchanged.
+
+## Iteration 3: usable attempt history
+
+Existing device history already has account and exam/branch scope; the existing My Results account panel owns cloud history. Improve the in-workspace view, not another analytics tracker.
+
+- Accurate count in the collapsed history summary; search by test/subject/year, practice type selection, date ordering, six attempts per page, clear filters and accessible empty/storage-retry states.
+- Cards show stored score/total, accuracy and outcome counts. Older rows without score/total explicitly show Not retained. For new generic submissions retain already-calculated score/total in the existing history row; no new key or score calculation. A matching latest review can supply its stored score, never a different attempt.
+- Review only links to a matching, locally retained GATE attempt snapshot or exact generic test ID and submission timestamp. Missing/overwritten result data is labeled summary-only, not linked to a different attempt.
+- Keep unit/topic breakdowns available via responsive, labeled tables; no invented aggregate performance, no changes to account sync/backend.
+- Browser fixtures are synthetic and isolated, not actual user attempts. Validate account/branch isolation, exact/no-snapshot behavior, negative score display, filtering and reset keyboard focus, pagination, corrupted storage retry, 320/390/1280 widths and existing scoring/runner tests.
