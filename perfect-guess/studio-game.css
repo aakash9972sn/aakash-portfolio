@@ -1,0 +1,125 @@
+/* Perfect Guess dashboard — blue crystal, with independent light/dark tokens. */
+body.pg-body {
+  --bg:#edf4fb;--surface:#ffffff;--surface-2:#edf5fc;--surface-3:#dfedf9;
+  --line:#d5e3f0;--line-strong:#b9cde1;--text:#102d4b;--muted:#44617a;--dim:#506b84;
+  --copper:#1763a8;--copper-hover:#0d508c;--copper-soft:#e1f0ff;
+  --silicon:#102f52;--silicon-2:#234e79;--silicon-3:#315d8a;--silicon-line:#426a91;
+  --shadow:0 22px 45px -34px #143b70a0,inset 0 1px 0 #fff;
+  --shadow-copper:0 14px 28px -16px #1763a8a0;
+  --radius:23px;--radius-md:16px;--radius-sm:11px;
+  background:radial-gradient(ellipse at 80% 4%,#d2eaff 0,transparent 42rem),var(--bg);
+}
+[data-theme=dark] body.pg-body {
+  --bg:#0b1c30;--surface:#142b44;--surface-2:#1b3857;--surface-3:#28496b;
+  --line:#34516d;--line-strong:#456a8c;--text:#f0f7ff;--muted:#b5cbe0;--dim:#a4bfd7;
+  --copper:#80c2ff;--copper-hover:#a1d0ff;--copper-soft:#204b74;
+  --silicon:#0c213a;--silicon-2:#244c73;--silicon-3:#325b84;--silicon-line:#46719b;
+  --shadow:0 22px 45px -34px #000b,inset 0 1px 0 #ffffff10;
+  background:radial-gradient(ellipse at 80% 4%,#1f4266 0,transparent 42rem),var(--bg);
+}
+.pg-body .studio-topbar {background:color-mix(in srgb,var(--surface) 92%, transparent);border-bottom:1px solid var(--line)}
+.pg-body .header-bar {height:auto;min-height:70px;gap:12px}
+.pg-body .studio-topbar nav {gap:7px;flex-wrap:wrap}
+.pg-body .studio-topbar nav a {padding:10px 11px;border-radius:10px;font-size:13px}
+.pg-body .studio-topbar nav a::after {display:none}
+.pg-body .studio-topbar nav a:hover,.pg-body .studio-topbar nav a[aria-current=location] {background:var(--surface-2);color:var(--copper)}
+.pg-body .theme-btn,.pg-body .back-chip {min-height:42px;border-color:var(--line)}
+.pg-main {padding-block:clamp(22px,5vw,56px) 40px}
+.pg-shell {grid-template-columns:minmax(0,1.3fr) minmax(300px,.8fr);gap:22px}
+.pg-console {padding:clamp(20px,3vw,36px);gap:22px}
+.pg-console h1 {font-size:clamp(35px,5vw,58px);letter-spacing:-.055em}
+.pg-kicker {font-size:11px;letter-spacing:.10em}
+.pg-subtitle {font-size:16px;line-height:1.55;max-width:45ch}
+.pg-body .window-badge {align-self:flex-start;border:1px solid var(--line-strong);background:var(--surface-2);min-width:110px;box-shadow:inset 0 1px 1px #ffffff35}
+.pg-body .window-badge strong {font-size:16px}
+.pg-body .digit-stage {
+  gap:24px;padding:27px 22px;border-radius:19px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 88% 0%,#7199c660,transparent 58%),linear-gradient(135deg,var(--silicon),var(--silicon-2));
+  box-shadow:0 22px 45px -26px #0b315bca,inset 0 1px 1px #c5f0ff50;
+}
+.pg-body .digit-readout {position:relative;gap:clamp(6px,2vw,14px)}
+.pg-body .digit-tile {width:clamp(48px,12vw,95px);height:clamp(64px,14vw,115px);font-size:clamp(29px,5vw,52px);border-radius:16px;background:linear-gradient(145deg,#b9e1ff2e,#dbeeff0d);box-shadow:inset 0 1px 1px #c5e8ff69,inset 0 -4px 0 #091f3d55}
+.pg-body .digit-stage[data-state=high] .digit-tile {border-color:#ffc77c}
+.pg-body .digit-stage[data-state=low] .digit-tile {border-color:#95cdff}
+.pg-body .digit-stage[data-state=won] .digit-tile {border-color:#76e7bc;background:#2fbd8c33}
+.pg-body .pg-stage-heading {display:flex;justify-content:space-between;align-items:center;gap:8px;color:#e1f1ff;font-size:12px;letter-spacing:.1em;font-family:var(--mono);text-transform:uppercase}
+.pg-body .pg-stage-heading span:last-child {font-size:10px;letter-spacing:0;text-transform:none;color:#bcd7f1}
+.pg-body .proximity-track {height:10px}
+.pg-body .proximity-fill {background:linear-gradient(90deg,#70b8fc,#65e0bb)}
+.pg-body .feedback-banner {padding:16px;border-radius:14px;min-height:64px}
+.pg-body .feedback-text {line-height:1.5}
+.pg-body .guess-form {gap:12px}
+.pg-body .guess-input-label {font-size:13px;font-weight:700;color:var(--text)}
+.pg-body .input-group input {min-height:56px;border-radius:13px}
+.pg-body .btn-primary {min-height:56px;border-radius:13px;background:linear-gradient(145deg,#145b9c,#2a79ba);color:white}
+.pg-body .btn-primary:hover:not(:disabled) {background:#104e88}
+.pg-body .btn-secondary,.pg-body .btn-subtle,.pg-body .btn-sync {min-height:44px}
+.pg-body .pg-coach {
+  padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface-2);
+  display:grid;gap:8px;
+}
+.pg-body .pg-coach h2 {font-size:15px;color:var(--text)}
+.pg-body .pg-coach p {font-size:13px;color:var(--muted);line-height:1.55}
+.pg-body .pg-coach ol {padding-left:20px;margin:0;color:var(--muted);font-size:13px;display:grid;gap:4px}
+.pg-body .pg-sidebar {gap:14px}
+.pg-body .metrics-grid {gap:9px}
+.pg-body .metric-card {padding:15px 12px;min-height:116px;border-radius:18px}
+.pg-body .metric-card.is-accent {border-color:var(--line-strong);background:linear-gradient(145deg,var(--surface),var(--surface-2))}
+.pg-body .metric-label {font-size:10.5px;color:var(--dim);letter-spacing:.04em}
+.pg-body .metric-value {font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
+.pg-body .metric-note {line-height:1.5}
+.pg-body .cloud-sync-card,.pg-body .history-card,.pg-body .pg-public-leaderboard {padding:20px;box-shadow:var(--shadow);border-radius:20px;background:var(--surface)}
+.pg-body .history-head h2 {font-size:17px;letter-spacing:-.025em}
+.pg-body .history-empty {padding:25px 14px;background:var(--surface-2)}
+.pg-body .history-item {padding:12px;border-radius:12px}
+.pg-body .history-list {max-height:340px}
+.pg-body .history-verdict {overflow-wrap:anywhere;text-align:right}
+.pg-body .pg-public-leaderboard {gap:12px}
+.pg-body #pg-leaderboard-status {font-size:13px}
+.pg-body #pg-share-best {min-height:44px;background:#145b9c;border-color:#145b9c;color:#fff}
+.pg-body .pg-public-leaderboard>.metric-note {font-size:12px}
+@media(max-width:960px) {
+  .pg-shell {grid-template-columns:minmax(0,1fr)}
+  .pg-body .pg-console {gap:18px}
+}
+@media(max-width:720px) {
+  .pg-body .studio-topbar nav {display:flex;overflow-x:auto;flex-wrap:nowrap;grid-column:1/-1;max-width:100%;scrollbar-width:thin}
+  .pg-body .header-bar {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding-block:10px}
+  .pg-body .brand-cluster {gap:6px;min-width:0}
+  .pg-body .header-actions {grid-column:2;grid-row:1;gap:4px}
+  .pg-body .studio-topbar nav a {min-height:40px;display:flex;align-items:center}
+  .pg-body .wordmark {font-size:16px}
+  .pg-body .back-chip {display:none}
+  .pg-body .console-head {gap:12px}
+  .pg-body .window-badge {text-align:left;width:100%;display:flex;justify-content:space-between;align-items:center}
+  .pg-body .window-badge strong {margin:0}
+  .pg-body .pg-console {padding:17px}
+  .pg-body .digit-stage {padding:18px 13px;gap:18px}
+  .pg-body .digit-readout {gap:8px}
+  .pg-body .proximity-head {align-items:flex-start;gap:5px;flex-wrap:wrap}
+  .pg-body .proximity-caption {font-size:10px}
+  .pg-body .input-group {gap:8px}
+  .pg-body .form-actions-row > button {flex:1;white-space:normal}
+  .pg-body .metrics-grid {gap:7px}
+  .pg-body .metric-card {padding:12px 8px;min-height:110px}
+  .pg-body .metric-label {font-size:9px}
+  .pg-body .metric-note {font-size:11px}
+}
+@media(max-width:370px) {
+  .pg-body .wrap {width:calc(100% - 24px)}
+  .pg-body .theme-btn {padding-inline:8px}
+  .pg-body .theme-btn span {display:none}
+  .pg-body .digit-tile {width:44px;height:64px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .pg-body :is(.digit-tile,.proximity-fill,button,a) {transition:none!important;animation:none!important}
+}
+.pg-body .pg-range-track {position:relative;height:13px;overflow:hidden;background:var(--surface-3);border:1px solid var(--line-strong);border-radius:999px}
+.pg-body #pg-range-fill {position:absolute;left:0;top:0;bottom:0;width:100%;min-width:3px;background:linear-gradient(90deg,#1763a8,#55a4e4);border-radius:999px;transition:left .25s,width .25s}
+@media(prefers-reduced-motion:reduce){.pg-body #pg-range-fill{transition:none}}
+
+/* Place the AI launcher in the flow on phones, so it cannot cover gameplay controls. */
+@media(max-width:720px) {
+ .pg-body > aakash-assistant {display:flex;justify-content:center;padding:8px 0 28px}
+ .pg-body aakash-assistant::part(launcher) {position:static;margin:0}
+}

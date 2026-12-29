@@ -1,0 +1,144 @@
+/* Blunder UI studio. All changes are presentational; order and location logic
+   stay in the original modules. Product photography remains the visual focus. */
+.blunder-pro {
+  --shop-panel: #fffefb;
+  --shop-edge: #d9e2d4;
+  --shop-tint: #edf4e7;
+  --shop-shadow: 0 20px 48px -34px rgba(28,64,40,.42);
+  background: radial-gradient(ellipse at 100% 0%, #e8f1dc 0, transparent 36rem), var(--paper);
+}
+html[data-theme="dark"] .blunder-pro {
+  --shop-panel: #17291e;
+  --shop-edge: #36513e;
+  --shop-tint: #21382a;
+  --shop-shadow: 0 18px 46px -30px #0009;
+  background: radial-gradient(ellipse at 100% 0%, #203e2b 0, transparent 36rem), var(--paper);
+}
+.blunder-pro .announcement {font-size: 11px; letter-spacing: .08em; min-height: 35px}
+.blunder-pro .site-header {box-shadow: 0 12px 30px -24px #263d2b80}
+.blunder-pro .search {border-radius: 14px}
+.blunder-pro .hero {
+  padding: clamp(24px,5vw,62px);
+  margin-block: 26px 40px;
+  min-height: 0;
+  border: 1px solid var(--shop-edge);
+  border-radius: clamp(20px,3.5vw,40px);
+  background: var(--shop-panel);
+  box-shadow: var(--shop-shadow);
+}
+.blunder-pro .hero-copy {padding: 10px 0}
+.blunder-pro .hero h1 {font-size:clamp(40px,5vw,78px);letter-spacing:-.075em}
+.blunder-pro .hero h1 em:after {border-radius: 80px;opacity:.7}
+.blunder-pro .hero h1 em {white-space:normal}
+.blunder-pro .hero-description {font-size:16px;max-width:35ch}
+.blunder-pro .hero-scene {border-radius:26px;box-shadow:inset 0 1px 2px #fff, inset 0 -12px 36px #5a6e3726}
+.blunder-pro .hero .eyebrow,.blunder-pro .section-intro .eyebrow,.blunder-pro .shop-heading .eyebrow {font-size:11px;letter-spacing:.13em}
+.blunder-pro .hero-ctas .button {border-radius:14px;padding-inline:24px;min-height:48px}
+.blunder-pro .hero-ctas .text-button {min-height:44px}
+.blunder-pro .hero-note {font-size:10px;line-height:1.5}
+.blunder-pro .category-card {
+  border: 1px solid var(--shop-edge);
+  border-radius: 22px;
+  box-shadow:var(--shop-shadow);
+}
+.blunder-pro .section-intro h2,.blunder-pro .shop-heading h2 {letter-spacing:-.045em}
+.blunder-pro .shop-section {scroll-margin-top: 16px}
+.blunder-pro .shop-toolbar {
+  padding: 14px; border: 1px solid var(--shop-edge);border-radius: 20px;background:var(--shop-panel);
+  box-shadow: var(--shop-shadow);
+}
+.blunder-pro .filter-chips {gap: 6px}
+.blunder-pro .filter-chips button {
+  min-height:42px; font-size:13px; font-weight:650; border-radius:11px;
+}
+.blunder-pro .filter-chips button[aria-pressed=true] {background:#294c35;color:white;border-color:#294c35}
+html[data-theme="dark"] .blunder-pro .filter-chips button[aria-pressed=true] {background:#d8f36a;color:#163020;border-color:#d8f36a}
+.blunder-pro .sort-controls select {
+  border:1px solid var(--shop-edge);background:var(--shop-tint);border-radius:10px;
+  min-height:42px;padding:8px 12px;font-size:12px;max-width:180px;
+}
+.blunder-pro .results-line {font-size:13px;min-height:62px}
+.blunder-pro .results-line > span {letter-spacing:.1em;font-size:10px}
+.blunder-pro .product-grid {gap:18px}
+.blunder-pro .product-card {
+  border-color:var(--shop-edge);background:var(--shop-panel);border-radius:20px;box-shadow:var(--shop-shadow);overflow:hidden;
+}
+.blunder-pro .product-picture {border-radius:0;aspect-ratio:1.18}
+.blunder-pro .product-body {padding:18px}
+.blunder-pro .product-category {font-size:10px;letter-spacing:.09em}
+.blunder-pro .product-name {font-size:clamp(14px,1.5vw,17px);line-height:1.35}
+.blunder-pro .pack-size {font-size:12px;line-height:1.4}
+.blunder-pro .product-bottom {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.blunder-pro .add-button,.blunder-pro .quantity {border-radius:11px;min-height:42px}
+.blunder-pro .add-button {font-weight:700}
+.blunder-pro .quantity button {min-height:42px}
+.blunder-pro .wish-button {width:40px;height:40px;border-radius:13px;box-shadow:0 8px 24px -14px #293f2b}
+.blunder-pro .product-name:focus-visible,.blunder-pro .product-picture:focus-visible {outline-offset:-3px}
+.blunder-pro .product-grid:empty::before {
+  display:block; grid-column:1/-1;content:"Loading the catalogue…";padding:40px;text-align:center;color:var(--muted);
+  background:var(--shop-panel);border-radius:18px;border:1px solid var(--shop-edge);
+}
+.blunder-pro .shop-section:has(#empty-products:not([hidden])) .product-grid:empty::before {display:none}
+.blunder-pro .product-grid > .notice {grid-column:1/-1}
+.blunder-pro #empty-products {border:1px dashed var(--shop-edge);border-radius:24px;background:var(--shop-panel);padding:48px 16px}
+.blunder-pro .everyday-story {border-radius:28px;overflow:hidden}
+.blunder-pro .service-strip > button {border-radius:16px;min-height:64px}
+.blunder-pro dialog {border:1px solid var(--shop-edge);box-shadow:0 28px 90px #0a20175c}
+.blunder-pro dialog:not(.drawer) {border-radius:24px}
+.blunder-pro dialog::backdrop {background:#0d251c80;backdrop-filter:blur(3px)}
+.blunder-pro .empty-state {color:var(--ink)}
+.blunder-pro .drawer .empty-state {background:var(--shop-tint);border-radius:18px;padding:24px}
+.blunder-pro .dialog-head h2 {letter-spacing:-.045em}
+.blunder-pro .dialog-head {border-bottom:1px solid var(--shop-edge)}
+.blunder-pro .basket-summary,.blunder-pro .checkout-summary {border-radius:18px}
+.blunder-pro .variant-options button {border-radius:10px;min-height:44px}
+.blunder-pro .order-list-card {border-radius:14px}
+.blunder-pro :is(.button,.nav-link,.ten-link,.bag-trigger,.blunder-theme-btn,.icon-button,.blunder-back-link,.add-button,.filter-chips button,.category-card,.product-name,.product-picture,.wish-button,.quantity button):focus-visible {outline:3px solid #4c8747;outline-offset:2px}
+html[data-theme=dark] .blunder-pro :is(button,a,select,input):focus-visible {outline-color:#d8f36a}
+@media(max-width:900px) {
+  .blunder-pro .hero {padding:28px;gap:22px}
+  .blunder-pro .hero-scene {border-radius:20px}
+  .blunder-pro .product-grid {gap:12px}
+}
+@media(max-width:640px) {
+  .blunder-pro .hero {padding:22px 16px 16px;margin-block:16px 32px;border-radius:24px}
+  .blunder-pro .hero h1 {font-size:clamp(36px,11vw,52px)}
+  .blunder-pro .hero-copy {padding:0}
+  .blunder-pro .hero-description {font-size:14px}
+  .blunder-pro .hero-note {font-size:9px}
+  .blunder-pro .hero-ctas {gap:10px;flex-wrap:wrap}
+  .blunder-pro .hero-ctas .button {padding-inline:16px}
+  .blunder-pro .shop-toolbar {display:grid;padding:10px;border-radius:16px}
+  .blunder-pro .filter-chips {flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:4px;scrollbar-width:thin}
+  .blunder-pro .sort-controls {display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+  .blunder-pro .sort-controls select {max-width:none;width:100%}
+  .blunder-pro .product-card {border-radius:15px}
+  .blunder-pro .product-body {padding:12px}
+  .blunder-pro .product-bottom {gap:7px}
+  .blunder-pro .product-bottom [data-card-quantity] {width:100%}
+  .blunder-pro .product-bottom .add-button,.blunder-pro .product-bottom .quantity {width:100%;justify-content:space-between}
+  .blunder-pro .product-name {font-size:14px}
+  .blunder-pro .wish-button {width:34px;height:34px;border-radius:11px}
+  .blunder-pro .category-card {border-radius:16px}
+  .blunder-pro dialog:not(.drawer) {border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .blunder-pro * {scroll-behavior:auto!important}
+  .blunder-pro .product-card:hover {transform:none}
+}
+/* Dark sections must keep a dark surface, including legacy footer/story text. */
+html[data-theme="dark"] .blunder-pro .everyday-story {background:#1e3928;color:#f4faef}
+html[data-theme="dark"] .blunder-pro .story-copy > .eyebrow {color:#b6da91}
+html[data-theme="dark"] .blunder-pro .story-copy > p:not(.eyebrow) {color:#dce9d5}
+html[data-theme="dark"] .blunder-pro .story-sticker {color:#193622}
+html[data-theme="dark"] .blunder-pro .site-footer {background:#162a1e;color:#eff7ec;border-top:1px solid #36513e}
+html[data-theme="dark"] .blunder-pro .footer-top > div:first-child > p,
+html[data-theme="dark"] .blunder-pro .footer-column button,
+html[data-theme="dark"] .blunder-pro .footer-bottom {color:#bdcfb9}
+html[data-theme="dark"] .blunder-pro .footer-bottom {border-color:#395742}
+html[data-theme="dark"] .blunder-pro .footer-big {color:#66846d}
+/* A persistent overlay is useful on desktop but must not cover grocery controls on phones. */
+@media(max-width:640px) {
+ .blunder-pro > aakash-assistant {display:flex;justify-content:center;padding:12px 0 24px;background:var(--paper)}
+ .blunder-pro aakash-assistant::part(launcher) {position:static;margin:0}
+}

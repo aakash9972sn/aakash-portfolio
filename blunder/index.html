@@ -21,12 +21,15 @@
     <link rel="stylesheet" href="style.css?v=20261121-ordersdemo1" />
     <link rel="stylesheet" href="location.css?v=20261123-portablemaps1" />
     <link rel="stylesheet" href="theme-layout-fixes.css?v=20261123-blunder-dark-mobile-1" />
+    <link rel="stylesheet" href="studio-store.css?v=20261229-2" />
+    <link rel="stylesheet" href="../prism-motion.css?v=3" />
+    <script src="../prism-motion.js?v=3" defer></script>
     <script src="../ai-config.js?v=20261123-portable1" defer></script>
     <script src="store-config.js?v=20261123-portable1" defer></script>
     <script src="location.js?v=20261123-portablemaps1" defer></script>
     <script src="script.js?v=20261121-ordersdemo1" defer></script>
   </head>
-  <body>
+  <body class="blunder-pro" data-prism="standard">
     <svg
       class="icon-library"
       xmlns="http://www.w3.org/2000/svg"
@@ -86,7 +89,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="announcement">
       <span><i></i> Little prices. A whole lot of everyday.</span
-      ><span id="store-status">LITTLE PRICES · EVERYDAY GOOD THINGS</span>
+      ><span id="store-status" role="status">Loading store availability…</span>
     </div>
     <header class="site-header">
       <div class="header-main wrap">
@@ -333,7 +336,7 @@
           </div>
           <p>The basics you reach for.<br />The prices you’ll come back for.</p>
         </div>
-        <div class="shop-toolbar">
+        <div class="shop-toolbar" data-prism="gentle">
           <div class="filter-chips" role="group" aria-label="Filter products">
             <button data-filter="all" aria-pressed="true">
               Everything <span>12</span></button
@@ -373,7 +376,7 @@
             <svg class="icon"><use href="#i-close" /></svg></button
           ><span>LAUNCH SELECTION</span>
         </div>
-        <div class="product-grid" id="product-grid" aria-label="Products"></div>
+        <div class="product-grid" data-prism="gentle" id="product-grid" aria-label="Products"></div>
         <div class="empty-state" id="empty-products" hidden>
           <svg class="icon"><use href="#i-search" /></svg>
           <h3>No little finds this time.</h3>
@@ -484,7 +487,7 @@
         </div>
       </div>
     </footer>
-    <dialog class="drawer" id="bag-dialog" aria-labelledby="bag-title">
+    <dialog class="drawer" data-prism="gentle" id="bag-dialog" aria-labelledby="bag-title">
       <div class="dialog-head">
         <div>
           <p class="eyebrow">YOUR LITTLE FINDS</p>
@@ -512,7 +515,7 @@
     </dialog>
     <dialog
       class="location-dialog"
-      id="delivery-dialog"
+      id="delivery-dialog" data-prism="off"
       aria-labelledby="delivery-title"
     >
       <div class="dialog-head">
@@ -709,7 +712,7 @@
     </dialog>
     <dialog
       class="checkout-dialog"
-      id="checkout-dialog"
+      id="checkout-dialog" data-prism="off"
       aria-labelledby="checkout-title"
     >
       <div class="dialog-head">

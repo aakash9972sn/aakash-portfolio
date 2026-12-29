@@ -49,6 +49,9 @@
   let attempts = 0;
   let roundOver = false;
   let history = [];
+  let sessionBest = null;
+  let sessionWins = 0;
+  let storageAvailable = true;
 
   function randomInt(min, max) {
     const span = max - min + 1;
@@ -68,31 +71,36 @@
   function readLocalBest() {
     try {
       const n = Number(localStorage.getItem(BEST_KEY));
-      return Number.isInteger(n) && n >= 1 && n <= 100000 ? n : null;
+      const persisted = Number.isInteger(n) && n >= 1 && n <= 100000 ? n : null;
+      return sessionBest && persisted ? Math.min(sessionBest, persisted) : sessionBest || persisted;
     } catch {
-      return null;
+      storageAvailable = false;
+      return sessionBest;
     }
   }
 
   function writeLocalBest(score) {
+    sessionBest = score;
     try {
       localStorage.setItem(BEST_KEY, String(score));
-    } catch {}
+    } catch { storageAvailable = false; }
   }
 
   function readWins() {
     try {
       const n = Number(localStorage.getItem(WINS_KEY));
-      return Number.isInteger(n) && n >= 0 ? n : 0;
+      return Number.isInteger(n) && n >= 0 ? Math.max(sessionWins, n) : sessionWins;
     } catch {
-      return 0;
+      storageAvailable = false;
+      return sessionWins;
     }
   }
 
   function writeWins(wins) {
+    sessionWins = wins;
     try {
       localStorage.setItem(WINS_KEY, String(wins));
-    } catch {}
+    } catch { storageAvailable = false; }
   }
 
   function setDigits(value) {
@@ -156,11 +164,12 @@
     if (cloudState?.signedIn && cloudBest) {
       bestNote.textContent = `Cloud synced · ${cloudBest} ${cloudBest === 1 ? 'try' : 'tries'}`;
     } else if (effectiveBest) {
-      bestNote.textContent = 'Saved on this device';
+      bestNote.textContent = storageAvailable ? 'Saved on this device' : 'Session only · storage unavailable';
     } else {
       bestNote.textContent = 'Lower is better';
     }
     winsVal.textContent = String(readWins());
+    document.getElementById('wins-note').textContent = storageAvailable ? 'This browser' : 'This session';
   }
 
   function syncAccountBanner(detail) {
@@ -215,6 +224,17 @@
     }
   }
 
+  function updateRange() {
+    const range = document.getElementById('pg-range-track');
+    const fill = document.getElementById('pg-range-fill');
+    const count = high - low + 1;
+    document.getElementById('window-count').textContent = roundOver
+      ? 'Secret found!' : count.toLocaleString('en-US') + ' candidate' + (count === 1 ? '' : 's') + ' remaining';
+    range.setAttribute('aria-label', roundOver ? 'Secret found: ' + secret : 'Remaining range: ' + low + ' to ' + high);
+    fill.style.left = ((low - MIN_NUM) / MAX_NUM * 100) + '%';
+    fill.style.width = (count / MAX_NUM * 100) + '%';
+  }
+
   function startNewRound() {
     secret = randomInt(MIN_NUM, MAX_NUM);
     low = MIN_NUM;
@@ -226,13 +246,14 @@
     digitStage.dataset.state = 'idle';
     setDigits(null);
     rangeDisplay.textContent = `${low} — ${high}`;
+    updateRange();
     proximityLabel.textContent = 'Ready for first guess';
     proximityFill.style.width = '0%';
     proximityBarWrap.setAttribute('aria-valuenow', '0');
     setFeedback(
       'neutral',
       'READY',
-      'Enter any integer from 1 to 1000. Optimal binary search averages ~9–10 attempts.'
+      'Enter any integer from 1 to 1000. A midpoint strategy can find the answer within 10 valid narrowing guesses.'
     );
     guessInput.disabled = false;
     submitBtn.disabled = false;
@@ -247,7 +268,7 @@
     if (roundOver) return;
     const trimmed = String(rawValue || '').trim();
     const guess = Number(trimmed);
-    if (!trimmed || !Number.isInteger(guess) || guess < MIN_NUM || guess > MAX_NUM) {
+    if (!/^\d+$/.test(trimmed) || !Number.isInteger(guess) || guess < MIN_NUM || guess > MAX_NUM) {
       setFeedback('warn', 'INVALID', `Please enter a whole number between ${MIN_NUM} and ${MAX_NUM}.`);
       guessInput.focus();
       return;
@@ -263,7 +284,9 @@
     if (guess === secret) {
       roundOver = true;
       digitStage.dataset.state = 'won';
+      low = high = secret;
       rangeDisplay.textContent = `${secret} ✓`;
+      updateRange();
       guessInput.disabled = true;
       submitBtn.disabled = true;
 
@@ -311,6 +334,7 @@
     }
 
     rangeDisplay.textContent = `${low} — ${high}`;
+    updateRange();
     guessInput.value = '';
     updateMidpointButton();
     renderHistory();

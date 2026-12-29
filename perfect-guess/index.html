@@ -12,9 +12,12 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <script src="../theme-sync.js?v=20261121-t1"></script>
   <link rel="stylesheet" href="styles.css?v=20261121-pg1">
-  <script src="app.js?v=20261121-t1" defer></script>
+  <link rel="stylesheet" href="studio-game.css?v=20261229-2">
+  <link rel="stylesheet" href="../prism-motion.css?v=3">
+  <script src="../prism-motion.js?v=3" defer></script>
+  <script src="app.js?v=20261229-1" defer></script>
 </head>
-<body class="pg-body">
+<body class="pg-body" data-prism="gentle">
   <a class="skip-link" href="#main">Skip to game</a>
 
   <header class="studio-topbar">
@@ -52,14 +55,15 @@
             <h1 id="pg-title">Perfect Guess</h1>
             <p class="pg-subtitle">Find the hidden integer between <strong>1</strong> and <strong>1000</strong> in as few tries as possible.</p>
           </div>
-          <div class="window-badge" id="window-badge">
+          <div class="window-badge" id="window-badge" aria-label="Remaining search range">
             <span>Window</span>
             <strong id="range-display">1 — 1000</strong>
           </div>
         </div>
 
         <div class="digit-stage" id="digit-stage" data-state="idle">
-          <div class="digit-readout" aria-label="Latest guess display">
+          <div class="pg-stage-heading"><span>Latest guess</span><span>Live proximity signal</span></div>
+          <div class="digit-readout" aria-hidden="true">
             <span class="digit-tile" id="digit-0">-</span>
             <span class="digit-tile" id="digit-1">-</span>
             <span class="digit-tile" id="digit-2">-</span>
@@ -71,7 +75,7 @@
               <span class="proximity-caption">Signal Proximity</span>
               <strong class="proximity-label" id="proximity-label">Ready for first guess</strong>
             </div>
-            <div class="proximity-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="proximity-bar-wrap">
+            <div class="proximity-track" role="progressbar" aria-label="Guess proximity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="proximity-bar-wrap">
               <div class="proximity-fill" id="proximity-fill"></div>
             </div>
           </div>
@@ -79,12 +83,12 @@
 
         <div class="feedback-banner" id="feedback-banner" data-tone="neutral" role="status" aria-live="polite">
           <span class="feedback-tag" id="feedback-tag">READY</span>
-          <p class="feedback-text" id="feedback-text">Enter any integer from 1 to 1000. Optimal binary search averages ~9–10 attempts.</p>
+          <p class="feedback-text" id="feedback-text">Enter any integer from 1 to 1000. A midpoint strategy can find the answer within 10 valid narrowing guesses.</p>
         </div>
 
         <form class="guess-form" id="guess-form" novalidate>
+          <label class="guess-input-label" for="guess-input">Enter your guess (1–1000)</label>
           <div class="input-group">
-            <label class="sr-only" for="guess-input">Your guess from 1 to 1000</label>
             <input
               id="guess-input"
               type="number"
@@ -109,10 +113,16 @@
             <button type="button" class="btn-subtle" id="midpoint-btn">Suggest midpoint (500)</button>
           </div>
         </form>
+        <section class="pg-coach" aria-labelledby="pg-strategy-title">
+          <h2 id="pg-strategy-title">Strategy: narrow the window</h2>
+          <p><strong id="window-count">1,000 candidates remaining</strong> · Binary search eliminates roughly half the candidates after each midpoint guess.</p>
+          <div class="pg-range-track" role="img" aria-label="Remaining candidate range" id="pg-range-track"><div id="pg-range-fill"></div></div>
+          <ol><li>Start at the suggested midpoint.</li><li>Use the higher/lower feedback and repeat until solved.</li></ol>
+        </section>
       </div>
 
       <aside class="pg-sidebar" aria-label="Scoreboard and guess log">
-        <div class="metrics-grid">
+        <div class="metrics-grid" aria-label="Current and personal scores">
           <div class="metric-card">
             <span class="metric-label">Attempts</span>
             <strong class="metric-value tabular" id="attempts-val">0</strong>
@@ -126,10 +136,19 @@
           <div class="metric-card">
             <span class="metric-label">Rounds Won</span>
             <strong class="metric-value tabular" id="wins-val">0</strong>
-            <span class="metric-note">This browser</span>
+            <span class="metric-note" id="wins-note">This browser</span>
           </div>
         </div>
 
+        <div class="history-card">
+          <div class="history-head">
+            <h2>Attempt Log</h2>
+            <span class="history-count tabular" id="history-count">0 entries</span>
+          </div>
+          <ol class="history-list" id="history-list">
+            <li class="history-empty" id="history-empty">Your guesses and narrowed windows will appear here.</li>
+          </ol>
+        </div>
         <div class="cloud-sync-card" id="cloud-sync-card" data-signed-in="false">
           <div class="cloud-sync-copy">
             <span class="cloud-sync-kicker">Account &amp; Score Sync</span>
@@ -146,15 +165,6 @@
           <button type="button" id="pg-share-best" disabled>Share my best publicly</button>
           <p class="metric-note">Only your signed-in name and score are shared when you choose Share. Client-reported results are not anti-cheat verified. Without a PostgreSQL backend, your private Firebase best still works.</p>
         </section>
-        <div class="history-card">
-          <div class="history-head">
-            <h2>Attempt Log</h2>
-            <span class="history-count tabular" id="history-count">0 entries</span>
-          </div>
-          <ol class="history-list" id="history-list">
-            <li class="history-empty" id="history-empty">Your guesses and narrowed windows will appear here.</li>
-          </ol>
-        </div>
       </aside>
     </section>
   </main>
@@ -168,6 +178,6 @@
   <script src="../ai-config.js?v=20261123-portable1" defer></script>
   <script src="../ai-assistant.js?v=20261123-portable2" defer></script>
   <script src="../ai-tools.js?v=20261123-portable2" defer></script>
-  <script src="leaderboard.js?v=20261123-leaderboard1" defer></script>
+  <script src="leaderboard.js?v=20261229-1" defer></script>
 </body>
 </html>
