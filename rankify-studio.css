@@ -192,3 +192,27 @@ body.studio-detail {background-color:var(--studio-ice);background-image:var(--st
  .site-home .hero-editorial h1 {font-size:clamp(3.5rem,5.1vw,4.95rem);max-width:none}
  .site-home .hero-editorial h1 em {display:block;max-width:none}
 }
+/* Preserve first-paper visibility at 320–760px, including the signed-in toolbar. */
+@media(max-width:760px) {
+ .studio-test .topbar-inner {padding:6px 10px;gap:5px;min-height:54px}
+ .studio-test .workspace-heading {padding:12px;gap:8px;min-width:0}
+ .studio-test .workspace-heading > div {min-width:0}
+ .studio-test .workspace-heading h1 {font-size:clamp(1.6rem,6vw,2rem)}
+ .studio-test .workspace-heading p {font-size:.78rem}
+ .studio-test .track-switch {padding-inline:8px;font-size:.75rem}
+ .studio-test #screen-home .workspace-nav {grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px;margin:10px 0 12px}
+ .studio-test #workspace-nav .ws-tab {min-height:44px;min-width:0;padding:3px;font-size:clamp(.67rem,2.7vw,.8rem)}
+ .studio-test .study-feature {min-height:185px;padding:18px}
+ .studio-test .feature-copy h2 {font-size:clamp(1.9rem,7.5vw,2.6rem)}
+ .studio-test .quick-panel {padding:14px}
+ .studio-test .home-shell {padding-top:12px}
+}
+@media(max-width:360px) {
+ .studio-test .topbar-inner {padding:6px 7px}
+ .studio-test .top-links {gap:2px}
+ .studio-test .brand {gap:5px;font-size:.84rem}
+ .studio-test .brand-mark {width:30px;height:30px}
+ .studio-test .top-links a {padding-inline:4px}
+ .studio-test .topbar .account-launcher {padding-inline:6px}
+ .studio-test .study-feature {min-height:170px;padding:14px}
+}
