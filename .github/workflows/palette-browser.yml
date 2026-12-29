@@ -8,6 +8,7 @@ on:
       - "test-centre/professional.css"
       - "test-centre/app.js"
       - "prism-motion.js"
+      - "prism-motion.css"
       - "rankify-studio.css"
       - "test-centre/gate-*"
       - "test-centre/gate-digitized/**"

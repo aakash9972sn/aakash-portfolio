@@ -102,6 +102,53 @@ try {
    assert.equal(await prismPage.locator('.prism-burst').count(),0);
    await prismPage.screenshot({path:'prism-preview-frames/frame-09.png'});
    console.log('PASS: Prism click creates nonblocking decorative projected glass and cleans up on time.');
+   // Previously uncovered real button: keyboard click must change theme immediately.
+   const beforeTheme=await prismPage.locator('html').getAttribute('data-theme');
+   await prismPage.locator('#home-theme-toggle').focus();
+   await prismPage.keyboard.press('Enter');
+   assert.notEqual(await prismPage.locator('html').getAttribute('data-theme'),beforeTheme);
+   assert.equal(await prismPage.locator('.prism-burst').count(),1);
+   await prismPage.clock.runFor(600);
+   // Dynamic controls and same-document anchors must work with no added handler.
+   await prismPage.evaluate(()=>{
+     const box=document.createElement('div');box.id='prism-check-box';box.style.cssText='position:fixed;left:10px;top:100px;z-index:90;background:white';
+     box.innerHTML='<button id="prism-dynamic">Dynamic</button><button id="prism-disabled" disabled>Disabled</button><button id="prism-aria-disabled" aria-disabled="true">Disabled ARIA</button><a id="prism-hash" href="#prism-target">Link</a><details><summary id="prism-summary">Summary</summary><p>Open</p></details><span id="prism-target"></span>';
+     document.body.append(box);
+     document.querySelector('#prism-dynamic').onclick=()=>window.__prismAction=(window.__prismAction||0)+1;
+     const wrapper=document.createElement('div');wrapper.id='prism-shadow';box.append(wrapper);
+     const shadow=wrapper.attachShadow({mode:'open'});shadow.innerHTML='<button id="shadow-button">Shadow control</button>';
+     const dialog=document.createElement('dialog');dialog.id='prism-test-dialog';dialog.innerHTML='<button type="button" id="prism-dialog-button">Inside dialog</button>';document.body.append(dialog);
+   });
+   await prismPage.locator('#prism-dynamic').evaluate(el=>el.click());
+   assert.equal(await prismPage.evaluate(()=>window.__prismAction),1);
+   assert.equal(await prismPage.locator('.prism-burst').count(),1);
+   await prismPage.locator('#prism-dynamic').evaluate(el=>el.click());
+   assert.equal(await prismPage.evaluate(()=>window.__prismAction),2);
+   assert.equal(await prismPage.locator('.prism-burst').count(),1);
+   await prismPage.clock.runFor(600);
+   for(const id of ['prism-disabled','prism-aria-disabled']){
+     await prismPage.locator('#'+id).evaluate(el=>el.click());
+     assert.equal(await prismPage.locator('.prism-burst').count(),0);
+   }
+   await prismPage.locator('#prism-shadow').locator('button').evaluate(el=>el.click());
+   assert.equal(await prismPage.locator('.prism-burst').count(),1);
+   await prismPage.clock.runFor(600);
+   await prismPage.locator('#prism-test-dialog').evaluate(el=>el.showModal());
+   await prismPage.locator('#prism-dialog-button').evaluate(el=>el.click());
+   assert.equal(await prismPage.locator('#prism-test-dialog .prism-burst').count(),1);
+   await prismPage.locator('#prism-test-dialog').evaluate(el=>el.close());
+   await prismPage.clock.runFor(40);
+   assert.equal(await prismPage.locator('.prism-burst').count(),0);
+   await prismPage.locator('#prism-summary').evaluate(el=>el.click());
+   assert.equal(await prismPage.locator('#prism-summary').evaluate(el=>el.parentElement.open),true);
+   assert.equal(await prismPage.locator('.prism-burst').count(),1);
+   await prismPage.clock.runFor(600);
+   await prismPage.locator('#prism-hash').evaluate(el=>el.click());
+   assert.equal(await prismPage.evaluate(()=>location.hash),'#prism-target');
+   assert.equal(await prismPage.locator('.prism-burst').count(),1);
+   await prismPage.clock.runFor(600);
+   console.log('PASS: Every enabled dynamic, keyboard, shadow and dialog control uses nonblocking Prism; disabled controls do not.');
+
  } finally { await prismPage.close(); }
 
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
@@ -118,6 +165,8 @@ try {
    assert.equal(await mobile.locator('.collection-card:visible').count(),2);
    await mobile.getByRole('tab',{name:/02.*Analog/}).click();
    assert.equal(await mobile.locator('.lab-board').getAttribute('data-board-mode'),'analog');
+   assert.equal(await mobile.locator('.prism-burst').count(),0);
+   await mobile.locator('#home-theme-toggle').evaluate(el=>el.click());
    assert.equal(await mobile.locator('.prism-burst').count(),0);
    await mobile.goto(origin+'/rtl-lab/signed-adder-explorer.html',{waitUntil:'domcontentloaded'});
    await mobile.locator('button[data-a="-32768"][data-b="-32768"]').click();
@@ -144,7 +193,18 @@ try {
   assert.equal(await explorer.locator('#sum').textContent(),'65,534');
   assert.equal(await explorer.locator('#wrap').textContent(),'-2');
   assert.equal(await explorer.locator('#overflow').getAttribute('data-overflow'),'true');
+  assert.equal(await explorer.locator('.prism-burst').count(),1);
+  await explorer.locator('.prism-burst').waitFor({state:'detached'});
   await explorer.screenshot({path:'signed-adder-desktop.png',fullPage:true});
+  for(const detailPath of ['analog-circuit-analysis-design.html','pcb-designing-bootcamp.html','rfid-card-detection.html','smart-id-attendance.html','workshops/analog-circuit-analysis-design/index.html','workshops/pcb-designing-bootcamp/index.html']){
+   await explorer.goto(origin+'/'+detailPath,{waitUntil:'domcontentloaded'});
+   const toggle=explorer.locator('[data-theme-toggle]').first();
+   await toggle.waitFor();
+   await explorer.evaluate(()=>document.fonts.ready);
+   await toggle.evaluate(el=>el.click());
+   assert.equal(await explorer.locator('.prism-burst').count(),1,'Prism missing from '+detailPath);
+   await explorer.locator('.prism-burst').waitFor({state:'detached'});
+  }
   await explorer.goto(origin+'/test-centre/index.html',{waitUntil:'domcontentloaded'});
   await explorer.locator('.workspace-heading').waitFor();
   assert.equal(await explorer.locator('#workspace-nav .ws-tab').count(),4);
@@ -180,6 +240,7 @@ try {
  await page.waitForFunction(()=>window.AakashAccount.getState().signedIn);
  await dialog.getByRole('button',{name:'Close account dialog'}).click();
  await page.locator('#controls input[value="B"]').check();
+ assert.equal(await page.locator('.prism-burst').getAttribute('data-prism-profile'),'gentle');
  await page.locator('#submit').click();
  await page.locator('#confirm-yes').click();
  await page.waitForFunction(()=>window.__mockAttemptPath?.startsWith('users/mock-google-account/testAttempts/gate-'));
