@@ -1,0 +1,29 @@
+/* Homepage-only task launcher: no shared app or exam styles. */
+.site-home .studio-launchpad .studio-tool {
+  position:relative;
+  min-height:128px;
+  padding:15px 14px 14px;
+  justify-content:flex-start;
+}
+.site-home .studio-launchpad .studio-tool svg {flex:none;}
+.site-home .studio-launchpad .studio-tool strong {padding-top:7px;font-size:15px;}
+.site-home .studio-launchpad .studio-tool small {font-size:12px;}
+.site-home .studio-launchpad .tool-arrow {
+  position:absolute;right:14px;top:13px;font:700 19px/1 system-ui,sans-serif;
+  opacity:.72;
+}
+.site-home :is(#launchpad-title,#work-title,#workshops-title,#dossier-heading):focus-visible {
+  outline:3px solid var(--studio-blue,#3d73b0);
+  outline-offset:4px;
+  border-radius:4px;
+}
+@media(max-width:760px) {
+  .site-home .studio-launchpad .studio-tool-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .site-home .studio-launchpad .studio-tool {min-height:123px;padding:12px;}
+  .site-home .studio-launchpad .studio-tool strong {font-size:14px;}
+  .site-home .studio-launchpad .studio-tool small {font-size:11px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .site-home .studio-launchpad .studio-tool {transition:none!important;}
+  .site-home .studio-launchpad .studio-tool:hover {transform:none;}
+}

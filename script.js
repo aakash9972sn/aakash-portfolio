@@ -260,19 +260,45 @@ document.querySelector('#reset-filters')?.addEventListener('click', () => {
   search?.focus();
 });
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function resetCollectionIntent(type) {
+  selectedType = type;
+  activeTopic = '';
+  if (search) search.value = '';
+  renderCollection();
+}
+
+// Reveal the destination immediately and transfer keyboard focus to its title.
+// Only the non-blocking arrival outline is animated; no navigation waits.
+function arriveAt(regionId, headingId, { animate = true } = {}) {
+  const region = document.getElementById(regionId);
+  const heading = document.getElementById(headingId);
+  if (!region || region.hidden || !heading) return;
+  region.scrollIntoView({behavior: !animate || reducedMotion.matches ? 'instant' : 'smooth', block: 'start'});
+  heading.focus({preventScroll: true});
+  if (animate && !reducedMotion.matches && heading.animate) {
+    heading.getAnimations().forEach(animation => {
+      if (animation.id === 'studio-arrival') animation.cancel();
+    });
+    const animation = heading.animate(
+      [{boxShadow:'0 0 0 0 #6fa7e888'}, {boxShadow:'0 0 0 7px #6fa7e800'}],
+      {duration:260, easing:'cubic-bezier(.2,0,0,1)'}
+    );
+    animation.id = 'studio-arrival';
+  }
+}
+
 document.querySelectorAll('[data-snap-filter]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    selectedType = btn.dataset.snapFilter || 'all';
-    activeTopic = '';
-    renderCollection();
-    document.querySelector('#work')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    resetCollectionIntent(btn.dataset.snapFilter || 'all');
+    arriveAt('work', 'work-title');
   });
 });
 
 document.querySelectorAll('[data-snap-dossier]').forEach((btn) => {
   btn.addEventListener('click', () => {
     activateDossierTab(btn.dataset.snapDossier || 'education');
-    document.querySelector('#dossier')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    arriveAt('dossier', 'dossier-heading');
   });
 });
 
@@ -291,27 +317,34 @@ dossierTabs.forEach((tab) => {
   tab.addEventListener('click', () => activateDossierTab(tab.dataset.dossierPanel));
 });
 
-function handleHashNavigation() {
+function handleHashNavigation({ animate = false } = {}) {
   const hash = location.hash;
-  if (hash === '#education') {
-    activateDossierTab('education');
-    document.querySelector('#dossier')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } else if (hash === '#about') {
-    activateDossierTab('about');
-    document.querySelector('#dossier')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } else if (hash === '#work') {
-    selectedType = 'all';
-    activeTopic = '';
-    if (search) search.value = '';
-    renderCollection();
-  } else if (hash === '#workshops') {
-    selectedType = 'workshop';
-    activeTopic = '';
-    renderCollection();
+  if (hash === '#education' || hash === '#about') {
+    activateDossierTab(hash.slice(1));
+    arriveAt('dossier', 'dossier-heading', {animate});
+  } else if (hash === '#work' || hash === '#workshops') {
+    const workshop = hash === '#workshops';
+    resetCollectionIntent(workshop ? 'workshop' : 'all');
+    arriveAt(workshop ? 'workshops' : 'work', workshop ? 'workshops-title' : 'work-title', {animate});
+  } else if (hash === '#launchpad') {
+    arriveAt('launchpad', 'launchpad-title', {animate});
   }
 }
 
-window.addEventListener('hashchange', handleHashNavigation);
+window.addEventListener('hashchange', () => handleHashNavigation());
+
+/* Apply explicit navigation even if the target hash has not changed.
+   Modifier-click, new tabs and external destinations retain native behavior. */
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest?.('a[href]');
+  if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+  const href = link.getAttribute('href');
+  if (!['#work','#workshops','#launchpad','#about','#education'].includes(href)) return;
+  event.preventDefault();
+  if (location.hash !== href) history.pushState(null, '', href);
+  handleHashNavigation({animate:true});
+});
 
 /* Theme toggling & synchronization are handled globally by theme-sync.js */
 
@@ -330,25 +363,7 @@ menuButton?.addEventListener('click', () => {
 });
 
 navigation?.querySelectorAll('a').forEach((link) => {
-  link.addEventListener('click', (event) => {
-    closeMenu();
-    const href = link.getAttribute('href');
-    if (href === '#education') {
-      event.preventDefault();
-      activateDossierTab('education');
-      document.querySelector('#dossier')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      history.replaceState(null, '', '#education');
-    } else if (href === '#about') {
-      event.preventDefault();
-      activateDossierTab('about');
-      document.querySelector('#dossier')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      history.replaceState(null, '', '#about');
-    } else if (href === '#workshops') {
-      selectedType = 'workshop';
-      activeTopic = '';
-      renderCollection();
-    }
-  });
+  link.addEventListener('click', closeMenu);
 });
 
 document.addEventListener('keydown', (event) => {
