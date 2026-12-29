@@ -23,3 +23,13 @@ The application already separates GATE EC/EE/CS, NEET UG and CUET PG; includes s
 - Existing AI generator upstream may fail even while health reports configured. The service has separately returned HTTP 502 on a live MCQ diagnostic; this is not a UI problem, and this release changes neither backend nor credentials. Keep actual errors visible rather than claiming generation always works.
 - Review exact attempt history affordances and filters after current workspace is evaluated. Consider only improvements supported by existing saved data.
 - Verify production after publication; check one representative full-paper workflow in a synthetic guest test, no changes to real student attempts.
+
+## Iteration 2: universal interaction and mobile palette
+
+The shared Prism effect runs on enabled semantic buttons, actionable links, summary controls, button-like inputs, and equivalent ARIA controls, including dynamically added controls and open shadow-root elements. An open dialog hosts its own overlay; rapid clicks replace the prior animation instead of piling up. Standard animation is 560 ms; timed test controls use a smaller 300 ms profile. Both honor reduced-motion preference, preserve native keyboard activation, and never cancel, delay, or replace an action. Full-document links navigate normally, so only the visible portion before navigation can render. Disabled/hidden/inert controls get no effect.
+
+- Use `data-prism="standard"` or `data-prism="gentle"` on an opt-in page and load shared v3 stylesheet/script; a timed game/control region can set gentle independently.
+- Preserve familiar CBT interactions as shown in the [official GATE 2027 mock](https://gate2027.iitm.ac.in/mock_test_links); keep scoring, questions and official look distinct from decorative catalogue.
+- Keep 320 px and 390 px layouts free of horizontal overflow; readable focus and color contrast. Aim for 44×44 CSS px touch controls (WCAG enhanced target size) or 24 px minimum with adequate spacing. These are design goals, not blanket accessibility certification.
+- Honor [WCAG animation from interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html), avoid repeated flashes and do not delay user actions. Aim for responsive interactions consistent with [INP](https://web.dev/articles/inp) guidance; no measured field latency claim.
+- Mobile question palette moves into ordinary action flow (no overlap with Mark for review); all existing question palette controls, timers, navigation and review remain unchanged.
