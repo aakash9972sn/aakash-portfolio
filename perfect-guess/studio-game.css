@@ -69,7 +69,6 @@ body.pg-body {
 .pg-body .metric-value {font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
 .pg-body .metric-note {line-height:1.5}
 .pg-body .cloud-sync-card,.pg-body .history-card,.pg-body .pg-public-leaderboard {padding:20px;box-shadow:var(--shadow);border-radius:20px;background:var(--surface)}
-.pg-body .history-card {grid-row:2}
 .pg-body .history-head h2 {font-size:17px;letter-spacing:-.025em}
 .pg-body .history-empty {padding:25px 14px;background:var(--surface-2)}
 .pg-body .history-item {padding:12px;border-radius:12px}
