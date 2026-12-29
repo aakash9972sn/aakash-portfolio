@@ -2,6 +2,13 @@
 // See README.md for examples. Optional `level` adds a badge such as 'Basic' or 'Real-world use'.
 window.portfolioEntries = [
   {
+    id: 'signed-adder-explorer', type: 'project', title: 'Signed Adder Explorer',
+    category: 'Digital RTL · Learning tool', level: 'Interactive lab', artwork: 'signed-adder',
+    description: 'Explore signed 16-bit inputs, sign extension, the true 17-bit sum and overflow; companion to the checked-in first Vivado experiment.',
+    tags: ['SystemVerilog', 'Vivado', 'Two’s complement'],
+    href: 'rtl-lab/signed-adder-explorer.html', action: 'Explore the lab'
+  },
+  {
     id: 'rfid-card-detection', type: 'project', title: 'RFID Card Detection System',
     category: 'Embedded systems', level: 'Foundation project', artwork: 'rfid',
     description: 'A complete look at contactless identification: RF coupling, SPI wiring, UID processing and feedback with an Arduino UNO and MFRC522 reader.',

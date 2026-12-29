@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=resolve(fileURLToPath(new URL('../', import.meta.url)));
@@ -73,23 +73,57 @@ try {
  assert.equal(await featured.locator('#spot-link').getAttribute('href'),'pcb-designing-bootcamp.html');
  await featured.getByRole('tab',{name:/03.*PCB/}).press('Home');
  assert.equal(await featured.locator('.lab-board').getAttribute('data-board-mode'),'rfid');
- assert.equal(await page.locator('.collection-card').count(),7);
+ assert.equal(await page.locator('.collection-card').count(),8);
  assert.ok(await page.locator('a[href="test-centre/"]').count());
  assert.ok(await page.locator('a[href="blunder/"]').count());
- await page.screenshot({path:'portfolio-redesign-desktop.png'});
+ assert.equal(await page.locator('.studio-tool').count(),6);
+ assert.ok(await page.locator('#signed-adder-explorer').isVisible());
+ await page.screenshot({path:'portfolio-redesign-desktop.png',fullPage:true});
+ // Freeze real DOM/canvas animation time for reliable, reproducible preview frames.
+ // No mock graphics: the same production click handler and projection run here.
+ const prismPage=await browser.newPage({viewport:{width:1200,height:800}});
+ try {
+   const epoch=new Date('2026-12-29T12:00:00Z');
+   await prismPage.clock.install({time:epoch});
+   await prismPage.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
+   await prismPage.locator('.spot-btn[data-spot="analog"]').waitFor();
+   await prismPage.clock.pauseAt(new Date(epoch.getTime()+30000));
+   await mkdir('prism-preview-frames',{recursive:true});
+   await prismPage.screenshot({path:'prism-preview-frames/frame-00.png'});
+   await prismPage.locator('.spot-btn[data-spot="analog"]').evaluate(el=>el.click());
+   assert.equal(await prismPage.locator('.lab-board').getAttribute('data-board-mode'),'analog');
+   assert.equal(await prismPage.locator('.prism-burst').getAttribute('aria-hidden'),'true');
+   assert.equal(await prismPage.locator('.prism-burst').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+   for(let i=1;i<=8;i++){
+     await prismPage.clock.runFor(65);
+     await prismPage.screenshot({path:'prism-preview-frames/frame-'+String(i).padStart(2,'0')+'.png'});
+   }
+   await prismPage.clock.runFor(100);
+   assert.equal(await prismPage.locator('.prism-burst').count(),0);
+   await prismPage.screenshot({path:'prism-preview-frames/frame-09.png'});
+   console.log('PASS: Prism click creates nonblocking decorative projected glass and cleans up on time.');
+ } finally { await prismPage.close(); }
+
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  try {
    await mobile.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
    await mobile.locator('.collection-card').first().waitFor();
-   assert.equal(await mobile.locator('.collection-card').count(),7);
+   assert.equal(await mobile.locator('.collection-card').count(),8);
    assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert.equal(await mobile.locator('.studio-tool').count(),6);
+   await mobile.screenshot({path:'portfolio-redesign-mobile.png',fullPage:true});
    await mobile.locator('.menu-toggle').click();
    assert.ok(await mobile.locator('#main-navigation').isVisible());
    await mobile.locator('#main-navigation a[href="#workshops"]').click();
    assert.equal(await mobile.locator('.collection-card:visible').count(),2);
    await mobile.getByRole('tab',{name:/02.*Analog/}).click();
    assert.equal(await mobile.locator('.lab-board').getAttribute('data-board-mode'),'analog');
-   await mobile.screenshot({path:'portfolio-redesign-mobile.png'});
+   assert.equal(await mobile.locator('.prism-burst').count(),0);
+   await mobile.goto(origin+'/rtl-lab/signed-adder-explorer.html',{waitUntil:'domcontentloaded'});
+   await mobile.locator('button[data-a="-32768"][data-b="-32768"]').click();
+   assert.equal(await mobile.locator('#sum').textContent(),'-65,536');
+   assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await mobile.screenshot({path:'signed-adder-mobile.png',fullPage:true});
  } finally { await mobile.close(); }
  await page.getByRole('button',{name:'Index',exact:true}).click();
  assert.equal(await page.locator('.projects-grid').evaluate(el=>el.classList.contains('is-compact')),true);
@@ -103,6 +137,19 @@ try {
  assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
  await switcher.click();
  assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');
+ const explorer=await browser.newPage({viewport:{width:1280,height:900}});
+ try {
+  await explorer.goto(origin+'/rtl-lab/signed-adder-explorer.html',{waitUntil:'domcontentloaded'});
+  await explorer.locator('button[data-a="32767"][data-b="32767"]').click();
+  assert.equal(await explorer.locator('#sum').textContent(),'65,534');
+  assert.equal(await explorer.locator('#wrap').textContent(),'-2');
+  assert.equal(await explorer.locator('#overflow').getAttribute('data-overflow'),'true');
+  await explorer.screenshot({path:'signed-adder-desktop.png',fullPage:true});
+  await explorer.goto(origin+'/test-centre/index.html',{waitUntil:'domcontentloaded'});
+  await explorer.locator('.workspace-heading').waitFor();
+  assert.equal(await explorer.locator('#workspace-nav .ws-tab').count(),4);
+  await explorer.screenshot({path:'rankify-test-centre.png',fullPage:true});
+ } finally { await explorer.close(); }
  console.log('PASS: Light-theme default, reversible dark mode, featured tabs, RFID search and compact/Bento layouts.');
 
  const launcher=page.locator('.account-launcher');
