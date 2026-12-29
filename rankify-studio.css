@@ -187,3 +187,8 @@ body.studio-detail {background-color:var(--studio-ice);background-image:var(--st
   .site-home .projects-grid:not(.is-compact):has(> .collection-card:nth-child(6):last-child) > .collection-card:nth-child(2) .entry-link {display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr)}
   .site-home .projects-grid:not(.is-compact):has(> .collection-card:nth-child(6):last-child) > .collection-card:nth-child(2) .entry-art {height:100%;min-height:274px;border-right:1px solid var(--line);border-bottom:0}
 }
+.site-home .spotlight-card p,.site-home .portrait-caption p,.site-home .portrait-id-kicker,.site-home .board-coordinate,.site-home .spotlight-label {color:#d3e8f9}
+@media(min-width:1081px) {
+ .site-home .hero-editorial h1 {font-size:clamp(3.5rem,5.1vw,4.95rem);max-width:none}
+ .site-home .hero-editorial h1 em {display:block;max-width:none}
+}
