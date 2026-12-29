@@ -1,0 +1,33 @@
+name: Engineering project browser checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "engineering-studio.*"
+      - "scripts/engineering-case-browser.mjs"
+      - "*.html"
+      - "rtl-lab/signed-adder-explorer.html"
+      - "prism-motion.*"
+      - ".github/workflows/engineering-case-browser.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install chromium --with-deps
+      - run: node scripts/engineering-case-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engineering-project-previews
+          path: engineering-preview/*.png
+          retention-days: 3
