@@ -10,6 +10,11 @@ export async function checkTestCentreHome(browser, base) {
   const el = selector => page.locator(selector);
   const click = selector => el(selector).click();
   const panels = '#overview,#tests-catalog,#gate-pyp,#ai-generator,#neet-pyp-notice,#branch-ai-notice';
+  async function capture(path) {
+    await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
+    await page.waitForTimeout(300);
+    await page.screenshot({path,fullPage:true,animations:'disabled'});
+  }
   async function only(panel) {
     await el('#' + panel).waitFor();
     assert.deepEqual(await el(panels).evaluateAll(nodes => nodes.filter(n => !n.hidden).map(n => n.id)), [panel]);
@@ -19,7 +24,7 @@ export async function checkTestCentreHome(browser, base) {
     await only('overview');
     await el('#quick-list a').first().waitFor();
     assert.equal(await el('#quick-list a').count(), 3);
-    await page.screenshot({path:'test-centre-overview-mobile.png',fullPage:true});
+    await capture('test-centre-overview-mobile.png');
     assert.equal(await el('#study-tools .aakash-command-trigger').evaluate(node => getComputedStyle(node).position), 'static');
     await click('#study-tools .aakash-command-trigger');
     await el('.aakash-command-dialog[open]').waitFor();
@@ -27,7 +32,7 @@ export async function checkTestCentreHome(browser, base) {
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({width, height: 844});
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow at ' + width);
-      if(width===1280) await page.screenshot({path:'test-centre-overview-desktop.png',fullPage:true});
+      if(width===1280) await capture('test-centre-overview-desktop.png');
       const rect = await el('#quick-list a').first().boundingBox();
       assert.ok(rect.y + rect.height <= 844, 'First paper requires scrolling at ' + width);
     }
@@ -35,6 +40,7 @@ export async function checkTestCentreHome(browser, base) {
     await click('#feature-action');
     await only('gate-pyp');
     assert.equal(await el('[data-gate-mode="paper"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await el('#study-tools .aakash-command-trigger').evaluate(node=>getComputedStyle(node).position),'static');
     await el('#gate-results .gate-card').first().waitFor();
     const paperCount = await el('#gate-summary').innerText();
     await el('#gate-year').selectOption('2026');
@@ -63,15 +69,18 @@ export async function checkTestCentreHome(browser, base) {
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:844});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Catalogue overflow at '+width);
-      if(width===390) await page.screenshot({path:'test-centre-catalogue-mobile.png',fullPage:true});
-      if(width===1280) await page.screenshot({path:'test-centre-catalogue-desktop.png',fullPage:true});
+      if(width===390) await capture('test-centre-catalogue-mobile.png');
+      if(width===1280){
+        assert.equal(await el('#gate-results').evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length),3);
+        await capture('test-centre-catalogue-desktop.png');
+      }
     }
     await page.setViewportSize({width:390,height:844});
     await page.goBack();
     await only('overview');
     await click('#quick-list a:first-child');
     await el('#controls input').first().check();
-    await page.screenshot({path:'test-centre-runner-mobile.png',fullPage:true});
+    await capture('test-centre-runner-mobile.png');
     await page.goBack();
     await only('overview');
     await el('#gate-resume a').first().waitFor();

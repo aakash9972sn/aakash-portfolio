@@ -100,3 +100,20 @@ body.tc-exam-runner {background:var(--bg)}
  .studio-test #overview .stat {padding:8px 6px}
 }
 @media(prefers-reduced-motion:reduce){.studio-test .picker-row button{transition:none}}
+
+/* Keep catalogue controls clear of the utility launchers. */
+.studio-test #screen-home:not([hidden]) .home-shell {padding-bottom:16px}
+.studio-test #screen-home:not([hidden]) ~ #study-tools {
+ display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+ width:min(1260px,calc(100% - 42px));margin:0 auto 24px
+}
+.studio-test #screen-home:not([hidden]) ~ #study-tools .aakash-command-trigger,
+.studio-test #screen-home:not([hidden]) ~ #study-tools aakash-assistant::part(launcher) {position:static;box-shadow:none}
+.studio-test #screen-home:not([hidden]) :is(button,a,input,select,summary,[tabindex]) {scroll-margin-top:90px}
+@media(min-width:900px){
+ .studio-test .gate-card-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .studio-test .gate-pyp-filters {grid-template-columns:minmax(130px,1fr) minmax(155px,1fr) minmax(210px,2fr)}
+ .studio-test .gate-pyp-filters:has(#gate-group-field:not([hidden])) {grid-template-columns:minmax(150px,1.3fr) minmax(110px,1fr) minmax(130px,1fr) minmax(180px,1.6fr)}
+ .studio-test .gate-pyp-filters label:has(input) {grid-column:auto}
+}
+@media(max-width:760px){.studio-test #screen-home:not([hidden]) ~ #study-tools {width:calc(100% - 24px)}}
