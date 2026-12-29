@@ -179,3 +179,11 @@ body.studio-detail {background-color:var(--studio-ice);background-image:var(--st
 .adder-plate {height:100%;min-height:215px;display:flex;flex-direction:column;justify-content:space-between;padding:16px;background:linear-gradient(145deg,#173659,#215f9a);color:#e6f1ff;background-image:radial-gradient(#80b7e52e 1px,transparent 1px),linear-gradient(145deg,#173659,#215f9a);background-size:17px 17px,auto}
 .adder-plate svg {width:100%;min-height:100px;max-height:200px;flex:1}
 .adder-plate-kicker {display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap;font:600 10px/1.4 var(--mono);letter-spacing:.06em}
+
+/* The six-card catalogue fills the desktop grid without a dangling last card. */
+@media(min-width:1081px) {
+  .site-home .projects-grid:not(.is-compact):has(> .collection-card:nth-child(6):last-child) > .collection-card {grid-column:span 3}
+  .site-home .projects-grid:not(.is-compact):has(> .collection-card:nth-child(6):last-child) > .collection-card:nth-child(-n+2) {grid-column:span 6}
+  .site-home .projects-grid:not(.is-compact):has(> .collection-card:nth-child(6):last-child) > .collection-card:nth-child(2) .entry-link {display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr)}
+  .site-home .projects-grid:not(.is-compact):has(> .collection-card:nth-child(6):last-child) > .collection-card:nth-child(2) .entry-art {height:100%;min-height:274px;border-right:1px solid var(--line);border-bottom:0}
+}
