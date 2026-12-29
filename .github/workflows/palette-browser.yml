@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - "scripts/gate-browser.mjs"
+      - "prism-motion.js"
+      - "rankify-studio.css"
       - "test-centre/gate-*"
       - "test-centre/gate-digitized/**"
       - "test-centre/math-render.js"
@@ -39,6 +41,9 @@ jobs:
       - run: node scripts/command-palette-browser.mjs
       - name: Test studio UI and Google sign-in with simulated Firebase
         run: node scripts/studio-light-auth-browser.mjs
+      - name: Assemble actual browser glass-motion preview
+        run: |
+          ffmpeg -y -framerate 15 -i prism-preview-frames/frame-%02d.png -vf "scale=960:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop 0 prism-glass-preview.gif
       - name: Exercise GATE papers, reviews and digitization
         run: node scripts/gate-browser.mjs
       - name: Inspect live Firebase authorized domain (read-only, non-blocking)
@@ -55,4 +60,6 @@ jobs:
             signed-adder-desktop.png
             signed-adder-mobile.png
             rankify-test-centre.png
+            prism-preview-frames/*.png
+            prism-glass-preview.gif
           retention-days: 1
