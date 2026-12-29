@@ -7,6 +7,8 @@ on:
       - "scripts/check-test-centre-home.mjs"
       - "test-centre/professional.css"
       - "test-centre/app.js"
+      - "test-centre/attempt-history.js"
+      - "test-centre/ai-coach.js"
       - "prism-motion.js"
       - "prism-motion.css"
       - "rankify-studio.css"
@@ -65,4 +67,5 @@ jobs:
             test-centre-overview-*.png
             test-centre-catalogue-*.png
             test-centre-runner-*.png
+            test-centre-history-*.png
           retention-days: 1

@@ -127,3 +127,44 @@ body.tc-exam-runner {background:var(--bg)}
  .studio-test #screen-test #palette-open {width:min(100% - 24px,920px);margin:12px auto 18px}
  .tc-exam-runner .runner.gt-main {margin-bottom:16px}
 }
+
+/* Saved history is an actual scoped, paginated workspace, not a second tracker. */
+.studio-test :is(#daily-performance-history,#ai-daily-history-list) {color:var(--text);min-width:0}
+.studio-test .history-scope-note {font-size:.82rem;color:var(--muted);line-height:1.5;margin:0 0 12px}
+.studio-test .history-filters {display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.studio-test .history-filters label {display:grid;gap:4px;font-size:.8rem;font-weight:700;color:var(--muted);min-width:0}
+.studio-test .history-filters :is(input,select) {font:inherit;min-height:44px;width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;color:var(--text);background:var(--surface)}
+.studio-test .history-status-row {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.82rem;color:var(--muted);margin:12px 0}
+.studio-test .history-card-list {display:grid;gap:12px}
+.studio-test .history-card {padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.studio-test .history-card-head {display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.studio-test .history-card-head>div {min-width:0}
+.studio-test .history-kind {display:block;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--studio-blue)}
+.studio-test .history-card h4{font-size:1rem;line-height:1.35;overflow-wrap:anywhere;margin:3px 0}
+.studio-test .history-subject,.studio-test .history-date {font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.studio-test .history-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(96px,100%),1fr));gap:6px;margin:12px 0}
+.studio-test .history-metrics div {padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);min-width:0}
+.studio-test .history-metrics dt {font-size:.7rem;color:var(--muted);font-weight:600}
+.studio-test .history-metrics dd {margin:3px 0 0;font-size:.92rem;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.studio-test .history-card-footer {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.studio-test .history-review-link {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 13px;border-radius:8px;border:1px solid #185b9e;background:#185b9e;color:white;font-weight:700;text-decoration:none}
+.studio-test .history-review-link:hover {background:#104780;color:white}
+.studio-test .history-summary-only {padding:5px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-weight:700;color:var(--text)}
+.studio-test .history-details {display:grid;gap:7px;margin-top:10px}
+.studio-test .history-breakdown {padding:7px 9px;border:1px solid var(--line);border-radius:9px}
+.studio-test #overview .history-breakdown summary,.studio-test .history-breakdown summary {padding:5px;font-size:.8rem}
+.studio-test .history-table-wrap {overflow:auto;max-width:100%;margin:8px 0}
+.studio-test .history-table-wrap table {border-collapse:collapse;min-width:380px;width:100%;font-size:.78rem}
+.studio-test .history-table-wrap caption {text-align:left;font-weight:700;padding:6px}
+.studio-test .history-table-wrap :is(th,td) {text-align:left;padding:7px;border-bottom:1px solid var(--line)}
+.studio-test .history-empty {padding:18px 12px;border:1px dashed var(--line-strong);background:var(--surface-2);border-radius:10px;text-align:center;display:grid;justify-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.studio-test .history-empty strong {color:var(--text);font-size:.98rem}
+.studio-test .history-pagination:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0;font-size:.82rem;color:var(--muted)}
+.studio-test :is(.history-filters,.history-card-list,.history-pagination,.history-status-row) :is(a,button,input,select,summary,[tabindex]):focus-visible {outline:3px solid var(--studio-blue);outline-offset:2px}
+@media(max-width:600px){
+ .studio-test .history-filters {grid-template-columns:repeat(2,minmax(0,1fr));padding:9px}
+ .studio-test .history-filters label:first-child {grid-column:1/-1}
+ .studio-test .history-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studio-test .history-card {padding:10px}
+ .studio-test .history-review-link {width:100%}
+}
