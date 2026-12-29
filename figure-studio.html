@@ -2,46 +2,65 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#F6F7F4">
+<meta name="theme-color" content="#eaf4ff">
 <meta name="description" content="Educational Figure Studio: create or edit diagrams with server-side Gemini, or export an offline block-diagram template.">
 <title>Figure Studio — AAKASH Labs</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="theme-sync.js"></script>
-<link rel="stylesheet" href="figure-studio.css">
+<link rel="stylesheet" href="figure-studio.css?v=2">
+<link rel="stylesheet" href="prism-motion.css?v=3">
+<script src="prism-motion.js?v=3" defer></script>
 <script src="ai-config.js?v=20261123-portable1" defer></script>
-<script src="figure-studio.js" defer></script>
+<script src="figure-studio.js?v=2" defer></script>
 </head>
-<body>
-<header class="lab-header"><a href="./index.html">← Portfolio</a><strong>AAKASH / FIGURE STUDIO</strong><a href="./test-centre/">Test Centre ↗</a></header>
-<main class="studio">
-  <div class="studio-heading"><span>EDUCATIONAL DIAGRAM LAB</span><h1>Create or refine a clear technical figure</h1>
-    <p>Text prompts and optional reference sketches go to the configured Gemini backend—not to the browser API. Never submit private documents or API keys. Image generation depends on your account tier.</p>
-  </div>
+<body class="figure-studio" data-prism="standard">
+<a class="skip-link" href="#main-content">Skip to studio</a>
+<header class="lab-header">
+  <a class="lab-link" href="./index.html">← Portfolio</a>
+  <div class="lab-brand"><span class="lab-logo" aria-hidden="true">FS</span><div><strong>Figure Studio</strong><small>AAKASH LABS / ENGINEERING TOOLS</small></div></div>
+  <a class="lab-link" href="./test-centre/">Test Centre ↗</a>
+</header>
+<main class="studio" id="main-content">
+  <section class="studio-heading" aria-labelledby="studio-title">
+    <div><div class="studio-kicker"><span></span> FIGURE WORKSPACE</div><h1 id="studio-title">Turn ideas into <em>clear technical figures.</em></h1>
+    <p>Build an educational illustration from a prompt, refine a sketch with Gemini, or create a local three-block diagram.</p></div>
+    <div class="workspace-note"><span class="note-icon" aria-hidden="true">↗</span><div><strong>Two workflows</strong><p>Local template requires no account. Gemini availability depends on backend access.</p></div></div>
+  </section>
   <div class="studio-layout">
     <form id="figure-form" class="studio-panel">
-      <label for="figure-prompt">Diagram or image request</label>
-      <textarea id="figure-prompt" required minlength="8" maxlength="1000" rows="6" placeholder="Draw a clean, labelled ESP32-S3 + PN532 RFID reader block diagram on a pure-white background."></textarea>
-      <div class="presets" aria-label="Example figure prompts">
-        <button type="button" data-preset="A labelled, electrically accurate high-level block diagram of an ESP32-S3 connected to two PN532 NFC modules and a DS3231 RTC. Crisp vector-like educational style.">RFID architecture</button>
-        <button type="button" data-preset="A simple textbook illustration of a 3.3 V regulator supplying an ESP32-S3 development board, with voltage and current arrows; do not invent numerical ratings.">Power diagram</button>
-        <button type="button" data-preset="A neat educational illustration of a MOSFET common-source amplifier, clearly labelled gate, drain, source, coupling capacitors and resistor names.">Amplifier</button>
+      <div class="panel-heading"><span class="step">01</span><div><h2>Figure setup</h2><p>Choose a starting point and describe your figure.</p></div></div>
+      <div class="field">
+        <div class="field-heading"><label for="figure-prompt">Diagram or image request</label><span id="figure-count" aria-live="polite">0 / 1000</span></div>
+        <textarea id="figure-prompt" maxlength="1000" rows="5" placeholder="Draw a clean, labelled ESP32-S3 + PN532 RFID reader block diagram on a white background."></textarea>
       </div>
-      <label for="figure-reference">Optional reference sketch (PNG/JPEG/WebP, max 5 MB)</label>
-      <input id="figure-reference" type="file" accept="image/png,image/jpeg,image/webp">
+      <div class="presets" aria-label="Example figure prompts" data-prism="gentle">
+        <button type="button" data-blocks="RFID reader|ESP32-S3|Data output" data-preset="A labelled, electrically accurate high-level block diagram of an ESP32-S3 connected to two PN532 NFC modules and a DS3231 RTC. Crisp vector-like educational style.">RFID architecture</button>
+        <button type="button" data-blocks="DC input|3.3 V regulator|ESP32-S3" data-preset="A simple textbook illustration of a 3.3 V regulator supplying an ESP32-S3 development board, with voltage and current arrows; do not invent numerical ratings.">Power diagram</button>
+        <button type="button" data-blocks="Signal input|Amplifier|Signal output" data-preset="A neat educational illustration of a MOSFET common-source amplifier, clearly labelled gate, drain, source, coupling capacitors and resistor names.">Amplifier</button>
+      </div>
+      <div class="field reference-field"><label for="figure-reference">Optional reference sketch <span class="field-tag">AI only</span></label>
+        <input id="figure-reference" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="reference-help" data-prism="gentle">
+        <div class="reference-foot"><small id="reference-help">PNG, JPEG or WebP · up to 5 MB</small><button type="button" id="figure-clear-reference" hidden>Remove file</button></div>
+      </div>
+      <div class="field local-fields"><div class="field-heading"><strong>Offline block labels</strong><span class="field-tag">Local only</span></div>
+        <div class="block-labels"><label>Input<input id="block-label-1" value="Input" maxlength="26"></label><label>Processing<input id="block-label-2" value="Processing" maxlength="26"></label><label>Output<input id="block-label-3" value="Output" maxlength="26"></label></div>
+        <small>Editable labels and illustrative arrows; not a circuit schematic.</small>
+      </div>
       <div class="studio-actions">
-        <button type="submit" id="figure-submit">Generate / edit with Gemini</button>
-        <button type="button" id="figure-template">Offline block diagram template</button>
+        <button type="button" id="figure-template"><span>Build offline template</span><small>No upload · free local export</small></button>
+        <button type="submit" id="figure-submit"><span>Generate / edit with Gemini</span><small>Uses configured backend</small></button>
       </div>
-      <p class="studio-notice" id="figure-status" role="status" aria-live="polite">Use Gemini for generation/editing or the no-key template for a simple placeholder figure.</p>
-      <small>API unavailable? The offline template is a diagram layout aid, not an AI-rendered or fact-checked circuit.</small>
+      <p class="studio-notice" id="figure-status" role="status" aria-live="polite">Ready. Create a local template, or provide a descriptive prompt for Gemini.</p>
     </form>
     <section class="studio-panel preview" aria-label="Generated figure preview">
-      <div class="preview-head"><h2>Preview</h2><button type="button" id="figure-download" disabled>Download PNG</button></div>
-      <div id="figure-preview" class="preview-stage"><p>Generated or edited PNG appears here.</p></div>
-      <p id="figure-caption">Choose a prompt to begin.</p>
+      <div class="preview-head"><div class="panel-heading"><span class="step">02</span><div><h2>Preview &amp; export</h2><p>Review the output before downloading.</p></div></div><button type="button" id="figure-download" disabled>↓ Download PNG</button></div>
+      <div id="figure-preview" class="preview-stage" aria-busy="false">
+        <div class="empty-preview"><div class="draft-diagram" aria-hidden="true"><i></i><b>→</b><i></i><b>→</b><i></i></div><strong>Your figure will appear here</strong><p>Build a quick block diagram or generate an illustration to inspect and export it.</p></div>
+      </div>
+      <div class="preview-meta"><span id="figure-kind" class="field-tag">Awaiting output</span><p id="figure-caption">No figure created yet.</p></div>
+      <div class="review-note"><strong>Review before publishing</strong><p>Verify labels, wiring and scientific details yourself. An image alone is not engineering validation.</p></div>
     </section>
   </div>
 </main>
-<footer class="lab-footer">No user images are saved to the portfolio server. Verify all scientific details before publication.</footer>
-</body>
-</html>
+<footer class="lab-footer"><span>AAKASH LABS · Figure Studio</span><span>Gemini requests transmit prompts and optional references to the backend. Do not submit private documents or API keys.</span></footer>
+</body></html>
