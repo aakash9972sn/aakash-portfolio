@@ -126,3 +126,19 @@ html[data-theme=dark] .blunder-pro :is(button,a,select,input):focus-visible {out
   .blunder-pro * {scroll-behavior:auto!important}
   .blunder-pro .product-card:hover {transform:none}
 }
+/* Dark sections must keep a dark surface, including legacy footer/story text. */
+html[data-theme="dark"] .blunder-pro .everyday-story {background:#1e3928;color:#f4faef}
+html[data-theme="dark"] .blunder-pro .story-copy > .eyebrow {color:#b6da91}
+html[data-theme="dark"] .blunder-pro .story-copy > p:not(.eyebrow) {color:#dce9d5}
+html[data-theme="dark"] .blunder-pro .story-sticker {color:#193622}
+html[data-theme="dark"] .blunder-pro .site-footer {background:#162a1e;color:#eff7ec;border-top:1px solid #36513e}
+html[data-theme="dark"] .blunder-pro .footer-top > div:first-child > p,
+html[data-theme="dark"] .blunder-pro .footer-column button,
+html[data-theme="dark"] .blunder-pro .footer-bottom {color:#bdcfb9}
+html[data-theme="dark"] .blunder-pro .footer-bottom {border-color:#395742}
+html[data-theme="dark"] .blunder-pro .footer-big {color:#66846d}
+/* A persistent overlay is useful on desktop but must not cover grocery controls on phones. */
+@media(max-width:640px) {
+ .blunder-pro > aakash-assistant {display:flex;justify-content:center;padding:12px 0 24px;background:var(--paper)}
+ .blunder-pro aakash-assistant::part(launcher) {position:static;margin:0}
+}

@@ -117,3 +117,9 @@ body.pg-body {
 .pg-body .pg-range-track {position:relative;height:13px;overflow:hidden;background:var(--surface-3);border:1px solid var(--line-strong);border-radius:999px}
 .pg-body #pg-range-fill {position:absolute;left:0;top:0;bottom:0;width:100%;min-width:3px;background:linear-gradient(90deg,#1763a8,#55a4e4);border-radius:999px;transition:left .25s,width .25s}
 @media(prefers-reduced-motion:reduce){.pg-body #pg-range-fill{transition:none}}
+
+/* Place the AI launcher in the flow on phones, so it cannot cover gameplay controls. */
+@media(max-width:720px) {
+ .pg-body > aakash-assistant {display:flex;justify-content:center;padding:8px 0 28px}
+ .pg-body aakash-assistant::part(launcher) {position:static;margin:0}
+}

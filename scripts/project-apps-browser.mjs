@@ -86,6 +86,8 @@ try {
  await shop.locator('#bag-dialog').waitFor({state:'hidden'});
  await shop.locator('[data-theme-toggle]').first().click();
  await shop.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
+ assert.equal(await shop.locator('.everyday-story').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(30, 57, 40)');
+ assert.equal(await shop.locator('.site-footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(22, 42, 30)');
  await screenshot(shop,'blunder-dark');
  await shop.close();
 
@@ -125,6 +127,9 @@ try {
    await mobile.goto(origin+'/'+url,{waitUntil:'domcontentloaded'});
    await mobile.locator(name==='blunder'?'.product-card':'#midpoint-btn').first().waitFor();
    await noOverflow(mobile);
+   const launch=mobile.locator('aakash-assistant').getByRole('button',{name:'Open AI assistant'});
+   await launch.waitFor();
+   assert.equal(await launch.evaluate(el=>getComputedStyle(el).position),'static','Mobile assistant must not cover controls');
    await screenshot(mobile,name+'-mobile');
    const action=name==='blunder'?'.filter-chips [data-filter="Vegetables"]':'#midpoint-btn';
    await mobile.locator(action).evaluate(el=>el.click());
