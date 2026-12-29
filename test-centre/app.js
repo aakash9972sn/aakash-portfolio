@@ -349,6 +349,8 @@
     const grid = $('#test-grid');
     const empty = $('#home-empty');
     empty.hidden = list.length > 0;
+    $('#test-summary').textContent = list.length + (list.length === 1 ? ' matching test' : ' matching tests');
+    $('#catalog-clear-filters').disabled = !(searchTerm || filterSubject !== 'all');
     grid.innerHTML = list.map((x) => cardHTML(x)).join('');
     $$('.card', grid).forEach((card) => {
       const id = card.dataset.id;
@@ -985,6 +987,9 @@
     $('#branch-ai-practice')?.addEventListener('click', () => {
       openWorkspaceView('tests');
       $('#gate-pyp')?.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    for (const id of ['catalog-clear-filters','catalog-empty-reset']) $('#'+id).addEventListener('click', () => {
+      resetFilters();renderCards();$('#search').focus();
     });
     $('#search').addEventListener('input', e => {
       searchTerm = e.target.value;

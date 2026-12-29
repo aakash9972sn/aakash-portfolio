@@ -11,21 +11,22 @@
   <script src="../theme-sync.js?v=20261121-t1"></script>
   <link rel="stylesheet" href="styles.css?v=gate-reader1">
   <link rel="stylesheet" href="gate-test.css?v=ink2">
+  <link rel="stylesheet" href="professional.css?v=1">
   <script src="../ai-config.js"></script>
   <script src="hosted-ai.js"></script>
   <script defer src="../firebase-account.js"></script>
 </head>
-<body>
+<body class="tc-exam-runner">
   <main class="runner gt-main">
     <header class="runner-head">
       <a class="btn btn-ghost" id="back-to-tests" href="./#/gate-papers">← GATE tests</a>
-      <div class="runner-title"><h1 id="title">GATE EC practice test</h1></div>
+      <div class="runner-title"><span class="runner-kicker">GATE PRACTICE SESSION</span><h1 id="title">GATE EC practice test</h1></div>
       <div class="header-actions"><button type="button" data-theme-toggle class="btn btn-ghost"><span data-theme-label>Dark</span></button></div>
       <span class="runner-timer" id="timer"></span>
     </header>
     <p class="runner-note" id="status" role="status">Loading questions…</p>
     <section id="result" class="q-pane" aria-label="Test results" hidden>
-      <h2>Attempt summary</h2><p id="score"></p><p id="marks"></p><p id="breakdown"></p>
+      <span class="runner-kicker">REVIEW MODE</span><h2>Attempt summary</h2><p id="score"></p><p id="marks"></p><p id="breakdown"></p>
       <button class="btn btn-primary" type="button" id="retake">Start a new attempt</button>
     </section>
     <div class="runner-body" id="workbench" hidden>

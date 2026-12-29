@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - "scripts/gate-browser.mjs"
+      - "scripts/check-test-centre-home.mjs"
+      - "test-centre/professional.css"
+      - "test-centre/app.js"
       - "prism-motion.js"
       - "rankify-studio.css"
       - "test-centre/gate-*"
@@ -58,4 +61,7 @@ jobs:
             signed-adder-mobile.png
             rankify-test-centre.png
             prism-preview-frames/*.png
+            test-centre-overview-*.png
+            test-centre-catalogue-*.png
+            test-centre-runner-*.png
           retention-days: 1
