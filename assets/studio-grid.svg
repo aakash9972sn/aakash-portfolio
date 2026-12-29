@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" fill="none">
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" stroke="#5889b4" stroke-width=".45" opacity=".45"/></pattern>
+    <linearGradient id="trace" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#407ebb"/><stop offset="1" stop-color="#80c3ea"/></linearGradient>
+  </defs>
+  <rect width="1200" height="640" fill="url(#grid)"/>
+  <g stroke="url(#trace)" stroke-width="2" opacity=".6">
+    <path d="M490 0v82l90 90h220l84 84h316M640 0v117l104 104h115l71 71h270M1200 355H989l-70 70H810l-100 100v115M1200 460h-145l-93 93H830l-90 87M600 640V540l-96-96H355l-84 84H0M0 186h230l80 80h200l110 110"/>
+    <circle cx="800" cy="172" r="7"/><circle cx="919" cy="425" r="8"/><circle cx="504" cy="444" r="7"/><circle cx="620" cy="376" r="7"/><circle cx="744" cy="221" r="7"/>
+  </g>
+  <g transform="translate(930 64) rotate(12)" opacity=".3" stroke="#2d669e" stroke-width="2"><rect width="160" height="160" rx="18"/><rect x="18" y="18" width="124" height="124" rx="10"/><path d="M20 0v-20m30 20v-20m30 20v-20m30 20v-20m30 20v-20M20 160v20m30-20v20m30-20v20m30-20v20m30-20v20M0 20h-20m20 30h-20m20 30h-20m20 30h-20m20 30h-20M160 20h20m-20 30h20m-20 30h20m-20 30h20m-20 30h20"/></g>
+</svg>
