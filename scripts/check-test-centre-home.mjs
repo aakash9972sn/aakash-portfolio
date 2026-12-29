@@ -80,6 +80,11 @@ export async function checkTestCentreHome(browser, base) {
     await only('overview');
     await click('#quick-list a:first-child');
     await el('#controls input').first().check();
+    assert.equal(await el('.prism-burst').getAttribute('data-prism-profile'),'gentle');
+    assert.equal(await el('#palette-open').evaluate(node=>getComputedStyle(node).position),'static');
+    const markRect=await el('#flag').boundingBox(), paletteRect=await el('#palette-open').boundingBox();
+    assert.ok(paletteRect.y >= markRect.y+markRect.height,'Mobile palette intersects Mark for review');
+    await el('.prism-burst').waitFor({state:'detached'});
     await capture('test-centre-runner-mobile.png');
     await page.goBack();
     await only('overview');

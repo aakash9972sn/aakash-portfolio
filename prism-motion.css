@@ -1,0 +1,3 @@
+/* Shared visual-only Prism overlay. Never blocks input or changes layout. */
+.prism-burst {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483646;display:block;margin:0;padding:0;border:0;max-width:none;max-height:none}
+@media(prefers-reduced-motion:reduce){.prism-burst{display:none!important}}

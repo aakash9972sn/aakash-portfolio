@@ -17,8 +17,10 @@ a{color:var(--blue)}button,input,a{outline-offset:5px}button{font:inherit;cursor
 @media(prefers-reduced-motion:no-preference){.card,.hero{animation:in .5s both}.card:nth-child(2){animation-delay:.08s}.example{transition:.16s}@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#11283fe8;--bg:#101d2d;--ink:#ecf6ff;--muted:#b7c8db;--line:#385878;--blue:#8ac9ff;--shadow:0 16px 42px #0004}body{background:radial-gradient(ellipse at 80% 0%,#1e4973,transparent 55%),linear-gradient(#142c43,#0b1929)}.nav,.example,.chip-label{background:#1d364e}.card{border-color:#375571}.field input,.stat,.linkrow a{background:#1f3952;border-color:#375571}.overflow{background:#163e35;color:#9df0c2}.overflow[data-overflow=true]{background:#493821;color:#ffd39b}.bit{background:#27425d;color:#c3d6eb}.bit.one{background:#3479c1}.example:hover{background:#294d70}.code{background:#081722}}
 </style>
+  <script src="../prism-motion.js?v=3" defer></script>
+  <link rel="stylesheet" href="../prism-motion.css?v=3">
 </head>
-<body>
+<body data-prism="standard">
 <main class="shell">
 <nav class="nav" aria-label="Navigation"><a class="brand" href="../">← AAKASH · Digital lab</a><a href="01_signed_adder/docs/waveform.png">Vivado waveform ↗</a></nav>
 <section class="hero"><div><p class="eyebrow">Digital design · Experiment 01</p><h1>What happens when<br><span>bits add up?</span></h1><p>Change two signed 16-bit inputs. Watch their sign bits extend, compare the true 17-bit sum with the wrapped 16-bit result, and generate a test vector.</p></div><div class="hero-art" aria-hidden="true"><div class="chip"><div><strong>Σ</strong><br><small>16 → 17 BIT</small></div></div><div class="chip-label"><b>Two's complement</b>Interactive arithmetic model</div></div></section>

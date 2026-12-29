@@ -117,3 +117,13 @@ body.tc-exam-runner {background:var(--bg)}
  .studio-test .gate-pyp-filters label:has(input) {grid-column:auto}
 }
 @media(max-width:760px){.studio-test #screen-home:not([hidden]) ~ #study-tools {width:calc(100% - 24px)}}
+
+/* Mobile question palette belongs to the action flow, never overlays Mark for review. */
+@media(max-width:900px){
+ .tc-exam-runner #palette-open,.studio-test #screen-test #palette-open {
+   position:static;z-index:auto;width:100%;min-height:44px;margin:0;box-shadow:none;
+   display:block;justify-self:stretch
+ }
+ .studio-test #screen-test #palette-open {width:min(100% - 24px,920px);margin:12px auto 18px}
+ .tc-exam-runner .runner.gt-main {margin-bottom:16px}
+}

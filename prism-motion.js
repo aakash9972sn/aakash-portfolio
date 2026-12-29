@@ -3,14 +3,16 @@
 (() => {
   'use strict';
   const DURATION = 560;
+  const ACTION_SELECTOR = 'button,a[href],summary,input[type=button],input[type=submit],input[type=reset],input[type=image],input[type=radio],input[type=checkbox],[role=button],[role=tab],[role=link],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=radio],[role=checkbox]';
+  const PROFILES = Object.freeze({standard:{duration:560,count:26,mobileCount:17,range:1,opacity:1},gentle:{duration:300,count:9,mobileCount:7,range:.44,opacity:.62}});
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   function randomSeed(seed) {
     let state = seed >>> 0 || 1;
     return () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296);
   }
-  function makeShards(width, height, seed = 17, count = 24) {
+  function makeShards(width, height, seed = 17, count = 24, range = 1) {
     const rnd = randomSeed(seed);
-    const radius = clamp(Math.max(width, height) * .45, 30, 110);
+    const radius = clamp(Math.max(width, height) * .45, 30, 110) * range;
     return Array.from({ length: count }, (_, i) => {
       const a = i / count * Math.PI * 2 + rnd() * .25;
       const s = radius * (.13 + rnd() * .45);
@@ -18,8 +20,8 @@
       const py = Math.sin(a) * radius * (.1 + rnd() * .45);
       return {
         points: [[-s*.65,-s*.5],[s*.65,-s*.35],[s*.12,s*.92]].map(([x,y]) => [x,y,0]),
-        x:px,y:py, vx:Math.cos(a)*(36+rnd()*150), vy:Math.sin(a)*(28+rnd()*125),
-        depth: .24 + rnd()*.6, rx:(rnd()-.5)*5, ry:(rnd()-.5)*7, rz:(rnd()-.5)*4,
+        x:px,y:py, vx:Math.cos(a)*(36+rnd()*150)*range, vy:Math.sin(a)*(28+rnd()*125)*range,
+        depth: (.24 + rnd()*.6) * (range===1?1:.75), rx:(rnd()-.5)*5, ry:(rnd()-.5)*7, rz:(rnd()-.5)*4,
         hue:i%3===0?188:i%3===1?208:225, light:.48+rnd()*.45
       };
     });
@@ -42,18 +44,20 @@
       })
     };
   }
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports={makeShards,project,DURATION}; return;
+  function profileFor(mode, timed=false) {
+    if(mode==='off') return null;
+    return mode==='gentle'||timed ? PROFILES.gentle : PROFILES.standard;
   }
-  const home = document.body.classList.contains('site-home');
-  const test = document.body.classList.contains('studio-test');
-  const detail = document.body.classList.contains('studio-detail');
-  if (!home && !test && !detail) return;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports={makeShards,project,DURATION,profileFor}; return;
+  }
+  const root=document.body;
+  if(!root)return;
+  const enabled=root.hasAttribute('data-prism') ||
+    root.matches('.site-home,.studio-test,.studio-detail,.tc-exam-runner,.blunder-pro,.pg-body');
+  if(!enabled)return;
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const selector = home
-    ? '.hero-cta-row a[href^="#"],.hero-metric-btn,.spot-btn,.studio-tool[href^="#"],.collection-filters button'
-    : test ? '#screen-home #workspace-nav .ws-tab' : '.report-subnav a[href^="#"],.section-nav a[href^="#"]';
-  let canvas, frame=0, last=-Infinity;
+  let canvas, frame=0;
   function stop() {
     if(frame) cancelAnimationFrame(frame);
     frame=0; canvas?.remove(); canvas=null;
@@ -64,34 +68,47 @@
   window.addEventListener('resize',stop);
   function shatter(event){
     if(preference.matches || event.button!==0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    const target=event.target instanceof Element && event.target.closest(selector);
-    if(!target || target.disabled || target.getAttribute('aria-disabled')==='true' || target.closest('[hidden]'))return;
-    if(performance.now()-last<240)return;
+    // Use the composed path: dynamic controls, native keyboard activation and open
+    // shadow-root buttons use exactly the same event as ordinary pointer clicks.
+    const path=event.composedPath().filter(node=>node instanceof Element);
+    const target=path.find(node=>node.matches(ACTION_SELECTOR));
+    if(!target || path.some(node=>node.matches('[hidden],[inert],[aria-disabled="true"]')) || target.matches(':disabled'))return;
+    const mode=path.find(node=>node.hasAttribute('data-prism'))?.getAttribute('data-prism');
+    const timed=root.matches('.tc-exam-runner') ||
+      !!document.querySelector('#screen-test:not([hidden])');
+    const profile=profileFor(mode,timed);
+    if(!profile)return;
     const box=target.getBoundingClientRect();
     if(!box.width || !box.height)return;
-    stop(); last=performance.now();
+    // Each activation restarts the one decorative animation; no throttle skips
+    // clicked controls, and rapid presses cannot accumulate canvases.
+    stop();
     canvas=document.createElement('canvas');
     canvas.className='prism-burst'; canvas.setAttribute('aria-hidden','true');
+    canvas.dataset.prismProfile=profile===PROFILES.gentle?'gentle':'standard';
+    // Inline critical geometry also works in an open shadow-root/top-layer dialog.
+    canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483646;display:block;margin:0;padding:0;border:0;max-width:none;max-height:none';
     const dpr=Math.min(devicePixelRatio||1,1.6);
     const w=innerWidth,h=innerHeight;
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     const ctx=canvas.getContext('2d',{alpha:true});
     if(!ctx){stop();return}
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    document.body.append(canvas);
+    const dialog=path.find(node=>node.matches('dialog[open]'));
+    (dialog || document.body).append(canvas);
     const x=event.detail===0?box.left+box.width/2:clamp(event.clientX,box.left,box.right);
     const y=event.detail===0?box.top+box.height/2:clamp(event.clientY,box.top,box.bottom);
-    const pieces=makeShards(box.width,box.height,Math.round(x*31+y*17),w<600?17:26);
+    const pieces=makeShards(box.width,box.height,Math.round(x*31+y*17),w<600?profile.mobileCount:profile.count,profile.range);
     const start=performance.now();
     function draw(now){
-      if(!canvas)return;
-      const t=clamp((now-start)/DURATION,0,1);
+      if(!canvas || !canvas.isConnected || (dialog && !dialog.open)){stop();return}
+      const t=clamp((now-start)/profile.duration,0,1);
       if(t>=1 || preference.matches){stop();return}
       ctx.clearRect(0,0,w,h);
       // One fast pressure ring; no white screen, no repeated flashes.
-      ctx.strokeStyle='rgba(105,181,232,'+(.45*(1-t)) + ')';
-      ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,10+170*t,5+100*t,0,0,Math.PI*2);ctx.stroke();
-      pieces.map(s=>({s,...project(s,t,x,y)})).sort((a,b)=>a.zoom-b.zoom).forEach(({s,points,alpha})=>{
+      ctx.strokeStyle='rgba(105,181,232,'+(.45*(1-t)*profile.opacity) + ')';
+      ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,10+170*t*profile.range,5+100*t*profile.range,0,0,Math.PI*2);ctx.stroke();
+      pieces.map(s=>{const p=project(s,t,x,y);p.alpha*=profile.opacity;return {s,...p}}).sort((a,b)=>a.zoom-b.zoom).forEach(({s,points,alpha})=>{
         const [a,b,c]=points;
         if(!points.every(q=>q.every(Number.isFinite)))return;
         const grad=ctx.createLinearGradient(a[0],a[1],c[0],c[1]);
