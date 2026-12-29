@@ -46,6 +46,8 @@
   </script>
   <meta name="description" content="Aangan, a placement English practice workspace with targeted lessons, immediate feedback, revision and progress." />
   <link rel="stylesheet" href="aangan-studio.css?v=1" />
+  <link rel="stylesheet" href="aangan-speaking.css?v=2" />
+  <script src="aangan-speaking.js?v=2" defer></script>
   <link rel="stylesheet" href="prism-motion.css?v=3">
   <script src="prism-motion.js?v=3" defer></script>
 </head>
@@ -210,14 +212,49 @@
           <p id="hintExtra" class="hidden pt-1.5 mt-1.5 border-t border-amber-200/70 dark:border-amber-800/50 font-medium"></p>
         </div>
 
+        <!-- Speaking practice: recording stays on this page. -->
+        <section id="speakingStudio" class="voice-studio" aria-labelledby="voiceTitle">
+          <div class="voice-head">
+            <div class="voice-heading">
+              <span class="voice-icon" aria-hidden="true"><i data-lucide="mic"></i></span>
+              <div><p class="voice-kicker">Speaking lab · 01</p><h3 id="voiceTitle">Speak it out loud</h3><p>Record, listen, improve. Then check your answer.</p></div>
+            </div>
+            <button type="button" id="voicePrompt" class="voice-btn voice-secondary" data-prism="gentle"><i data-lucide="volume-2"></i> Hear prompt</button>
+          </div>
+          <div class="voice-controls">
+            <label class="voice-target" for="voiceTarget">Practice goal
+              <select id="voiceTarget"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option></select>
+            </label>
+            <div class="voice-timing"><span id="voiceTime" aria-hidden="true">00:00</span><small id="voiceGoal">Goal 01:00</small></div>
+            <button type="button" id="voiceStart" class="voice-btn voice-primary" data-prism="gentle"><i data-lucide="mic"></i> Start recording</button>
+            <button type="button" id="voiceStop" class="voice-btn voice-stop" data-prism="gentle" hidden><i data-lucide="square"></i> Stop</button>
+          </div>
+          <div class="voice-bar" aria-hidden="true"><span id="voiceProgress"></span></div>
+          <p id="voiceStatus" class="voice-status" role="status" aria-live="polite">Ready when you are. Microphone starts only when you press Start.</p>
+          <div class="voice-consent">
+            <label><input type="checkbox" id="voiceTranscribe"> <span>Also transcribe using my browser (optional)</span></label>
+            <p id="voicePrivacy">Recording stays in this page and is discarded when you change questions or views. Optional transcription may send audio to your browser's speech service. It is off by default; no audio is sent to Aangan.</p>
+          </div>
+          <div id="voiceReview" class="voice-review" hidden>
+            <div class="voice-review-head"><strong>Review your recording</strong><button type="button" class="voice-btn voice-secondary" id="voiceDiscard" data-prism="gentle"><i data-lucide="trash-2"></i> Discard</button></div>
+            <audio id="voiceAudio" controls preload="metadata" hidden></audio>
+            <label for="voiceTranscript">Transcript or notes <span class="voice-muted">(edit after listening)</span></label>
+            <textarea id="voiceTranscript" rows="3" placeholder="Paste or type what you said, or correct the optional transcription."></textarea>
+            <div class="voice-metrics" aria-label="Speaking measurements">
+              <div><span>Recording</span><strong id="voiceDuration">—</strong></div>
+              <div><span>Est. words/min</span><strong id="voicePace">—</strong></div>
+              <div><span>Um / uh / er / erm</span><strong id="voiceFillers">—</strong></div>
+            </div>
+            <p class="voice-muted">Pace and fillers are estimates from your transcript and recorded time, not pronunciation or IELTS scores. Listen back for clarity, pauses and stress.</p>
+            <button type="button" id="voiceInsert" class="voice-btn voice-primary" data-prism="gentle" disabled><i data-lucide="file-text"></i> Use transcript as answer</button>
+          </div>
+        </section>
+
         <!-- Spacious Answer Composer -->
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs">
             <label for="answerInput" class="font-medium text-[#4b6485] dark:text-[#b0c6e0]">Your English answer</label>
             <div class="flex items-center gap-3">
-              <button id="micBtn" class="hidden font-semibold text-[#345475] dark:text-[#ccdff1] hover:text-brand-600 flex items-center gap-1 transition">
-                <i data-lucide="mic" class="w-3.5 h-3.5"></i> <span id="micLabel">Speak</span>
-              </button>
               <span id="wordCount" aria-live="polite" class="text-[11px] text-slate-400 tabular-nums">0 words</span>
             </div>
           </div>
@@ -1377,6 +1414,7 @@
 
     function renderQuestion() {
       if (!currentQuestion) return;
+      window.aanganSpeaking?.reset();
       hintLevel = 0;
       lastScoredAnswer = '';
       document.getElementById('qSubBadge').textContent = currentQuestion.sub;
@@ -1685,6 +1723,7 @@
     }
 
     function switchView(name) {
+      if (name !== "practice") window.aanganSpeaking?.reset();
       ['practice', 'history', 'analytics'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
       });
@@ -1713,7 +1752,7 @@
 
     function handleCheckAnswer() {
       const val = document.getElementById('answerInput').value.trim();
-      if (!val) { showToast('Write your answer first!'); return; }
+      if (!val) { showToast('Write your answer or use your speaking transcript first!'); return; }
       if (val === lastScoredAnswer) { showToast('This answer is already scored. Edit it or choose the next question.'); return; }
       lastScoredAnswer = val;
       const res = evaluateAnswer(val, currentQuestion);
@@ -1832,26 +1871,6 @@
         u.lang = 'en-IN'; u.rate = 0.93;
         window.speechSynthesis.speak(u);
       });
-
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRec) {
-        const micBtn = document.getElementById('micBtn');
-        micBtn.classList.remove('hidden');
-        const rec = new SpeechRec();
-        rec.lang = 'en-IN'; rec.interimResults = false;
-        let on = false;
-        micBtn.addEventListener('click', () => {
-          if (on) { rec.stop(); return; }
-          on = true; document.getElementById('micLabel').textContent = 'Listening...'; rec.start();
-        });
-        rec.onresult = (ev) => {
-          const inp = document.getElementById('answerInput');
-          inp.value = (inp.value ? inp.value + ' ' : '') + ev.results[0][0].transcript;
-          inp.dispatchEvent(new Event('input'));
-        };
-        rec.onend = () => { on = false; document.getElementById('micLabel').textContent = 'Speak'; };
-        rec.onerror = () => { on = false; document.getElementById('micLabel').textContent = 'Speak'; showToast('Could not capture voice.'); };
-      }
 
       document.getElementById('historyFilterMode').addEventListener('change', renderHistory);
       document.getElementById('historyFilterScore').addEventListener('change', renderHistory);
