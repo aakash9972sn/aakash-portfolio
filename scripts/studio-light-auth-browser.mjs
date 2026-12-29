@@ -95,7 +95,7 @@ try {
    assert.equal(await mobile.locator('.lab-board').getAttribute('data-board-mode'),'analog');
    await mobile.goto(origin+'/rtl-lab/signed-adder-explorer.html',{waitUntil:'domcontentloaded'});
    await mobile.locator('button[data-a="-32768"][data-b="-32768"]').click();
-   assert.equal(await mobile.locator('#sum').textContent(),'-65536');
+   assert.equal(await mobile.locator('#sum').textContent(),'-65,536');
    assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await mobile.screenshot({path:'signed-adder-mobile.png',fullPage:true});
  } finally { await mobile.close(); }
@@ -115,7 +115,7 @@ try {
  try {
   await explorer.goto(origin+'/rtl-lab/signed-adder-explorer.html',{waitUntil:'domcontentloaded'});
   await explorer.locator('button[data-a="32767"][data-b="32767"]').click();
-  assert.equal(await explorer.locator('#sum').textContent(),'65534');
+  assert.equal(await explorer.locator('#sum').textContent(),'65,534');
   assert.equal(await explorer.locator('#wrap').textContent(),'-2');
   assert.equal(await explorer.locator('#overflow').getAttribute('data-overflow'),'true');
   await explorer.screenshot({path:'signed-adder-desktop.png',fullPage:true});
