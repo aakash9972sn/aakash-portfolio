@@ -6,6 +6,8 @@ on:
       - 'figure-studio.*'
       - 'placement-english-coach.html'
       - 'aangan-studio.css'
+      - 'aangan-speaking.*'
+      - 'scripts/aangan-speaking-browser.mjs'
       - 'prism-motion.*'
       - 'scripts/figure-coach-browser.mjs'
       - '.github/workflows/figure-coach-browser.yml'
@@ -24,9 +26,12 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: node scripts/figure-coach-browser.mjs
+      - run: node scripts/aangan-speaking-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: figure-coach-previews
-          path: figure-coach-previews/*.png
+          path: |
+            figure-coach-previews/*.png
+            aangan-speaking-previews/*.png
           retention-days: 7
