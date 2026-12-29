@@ -37,7 +37,7 @@
       ownerUid: window.AakashAccount?.getState?.()?.uid || null,
       testId: result.testId, at: result.at, title: result.title,
       exam: result.exam, subject: result.subject, examId: result.examId,
-      subjectId: result.subjectId, correct: result.correct, wrong: result.wrong,
+      subjectId: result.subjectId, score: result.score, total: result.total, correct: result.correct, wrong: result.wrong,
       unattempted: result.unattempted, excluded: result.excluded || 0,
       accuracy: result.accuracy, topics: result.topics
     });
