@@ -15,10 +15,11 @@
   <link rel="stylesheet" href="portfolio-motion.css?v=20261227-1">
   <link rel="stylesheet" href="rankify-studio.css?v=20261229-prism2">
   <script src="portfolio-data.js?v=20261229-adder1" defer></script>
-  <script src="script.js?v=20261227-1" defer></script>
+  <script src="script.js?v=20261229-launchpad1" defer></script>
   <script src="portfolio-motion.js?v=20261227-1" defer></script>
   <script src="prism-motion.js?v=3" defer></script>
   <link rel="stylesheet" href="prism-motion.css?v=3">
+  <link rel="stylesheet" href="home-launchpad.css?v=20261229-1">
 </head>
 <body data-prism="standard" class="site-home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -63,8 +64,8 @@
               Explore showcase
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7"/></svg>
             </a>
-            <a class="btn-secondary" href="#workshops">
-              Lab notes
+            <a class="btn-secondary" href="#launchpad">
+              Study tools
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
             </a>
             <a class="btn-secondary" href="#dossier">
@@ -181,7 +182,38 @@
       </aside>
     </section>
 
-    <section class="studio-launchpad" aria-labelledby="launchpad-title"><div class="studio-launchpad-heading"><div><span class="section-kicker">Your workspace</span><h2 id="launchpad-title">Open a tool.</h2></div><p>Jump straight into a project, a lab or a study session.</p></div><div class="studio-tool-grid"><a class="studio-tool is-primary" href="test-centre/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg><strong>Test Centre</strong><small>GATE & practice</small></a><a class="studio-tool" href="#work"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></svg><strong>Projects</strong><small>Explore builds</small></a><a class="studio-tool" href="#workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V3M8 15h8"/></svg><strong>Lab notes</strong><small>Workshop library</small></a><a class="studio-tool" href="figure-studio.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 17V4m0 11 5-5 4 3 6-7"/><circle cx="20" cy="6" r="2"/></svg><strong>Figure Studio</strong><small>Engineering visuals</small></a><a class="studio-tool" href="placement-english-coach.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10h8m-8 3h5"/></svg><strong>English Coach</strong><small>Placement practice</small></a><a class="studio-tool" href="#dossier"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg><strong>About</strong><small>Education & skills</small></a></div></section>
+    <section class="studio-launchpad" id="launchpad" aria-labelledby="launchpad-title">
+      <div class="studio-launchpad-heading">
+        <div><span class="section-kicker">Your workspace</span><h2 id="launchpad-title" tabindex="-1">Start your next task.</h2></div>
+        <p>Exam practice, communication, engineering tools and DTU notes.</p>
+      </div>
+      <div class="studio-tool-grid">
+        <a class="studio-tool is-primary" href="test-centre/#/workspace/gate/pyp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg><span class="tool-arrow" aria-hidden="true">↗</span>
+          <strong>GATE EC papers</strong><small>Browse previous-year tests</small>
+        </a>
+        <a class="studio-tool" href="test-centre/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M5 4h14l2 3v13H3V7zm5 5h4m-4 4h8m-8 4h6"/></svg><span class="tool-arrow" aria-hidden="true">↗</span>
+          <strong>All practice tests</strong><small>GATE, NEET &amp; CUET PG</small>
+        </a>
+        <a class="studio-tool" href="placement-english-coach.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10h8m-8 3h5"/></svg><span class="tool-arrow" aria-hidden="true">↗</span>
+          <strong>Aangan English Coach</strong><small>Speaking &amp; placement practice</small>
+        </a>
+        <a class="studio-tool" href="figure-studio.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 17V4m0 11 5-5 4 3 6-7"/><circle cx="20" cy="6" r="2"/></svg><span class="tool-arrow" aria-hidden="true">↗</span>
+          <strong>Figure Studio</strong><small>Engineering visuals</small>
+        </a>
+        <a class="studio-tool" href="rtl-lab/signed-adder-explorer.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></svg><span class="tool-arrow" aria-hidden="true">↗</span>
+          <strong>Signed Adder Lab</strong><small>Explore RTL and overflow</small>
+        </a>
+        <a class="studio-tool" href="#workshops">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V3M8 15h8"/></svg><span class="tool-arrow" aria-hidden="true">↓</span>
+          <strong>Workshop library</strong><small>Analog &amp; PCB design notes</small>
+        </a>
+      </div>
+    </section>
 
     <div class="discipline-ribbon" aria-label="Engineering focus areas">
       <span><strong>Focus Areas</strong></span>
@@ -200,7 +232,7 @@
       <div class="studio-header-row">
         <div>
           <span class="section-kicker">Selected Work &amp; Lab Notes</span>
-          <h2 id="work-title">Engineering showcase</h2>
+          <h2 id="work-title" tabindex="-1">Engineering showcase</h2>
         </div>
 
         <div class="topic-filters" role="group" aria-label="Quick topic focus">
@@ -247,7 +279,7 @@
 
       <section class="work-collection" id="workshops" data-collection="workshop" aria-labelledby="workshops-title">
         <div class="collection-title">
-          <h3 id="workshops-title">Workshops &amp; learning <span class="collection-count">02</span></h3>
+          <h3 id="workshops-title" tabindex="-1">Workshops &amp; learning <span class="collection-count">02</span></h3>
           <p>Notes from the DTU lab and beyond · latest first</p>
         </div>
         <div class="collection-grid workshops-grid"></div>
@@ -280,7 +312,7 @@
       <div class="dossier-head">
         <div>
           <span class="dossier-kicker">Engineering Dossier</span>
-          <h2 id="dossier-heading">Profile, toolkit &amp; academic track</h2>
+          <h2 id="dossier-heading" tabindex="-1">Profile, toolkit &amp; academic track</h2>
         </div>
 
         <div class="dossier-tabs" role="tablist" aria-label="Engineering dossier sections">
