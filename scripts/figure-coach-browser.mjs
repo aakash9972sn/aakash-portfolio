@@ -11,7 +11,8 @@ const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   const file=resolve(root,'.'+url.pathname);
   if(!file.startsWith(root+'/'))throw Error('bad path');
-  res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream'}).end(await readFile(file));
+  const data=await readFile(file);
+  res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream'}).end(data);
  }catch{res.writeHead(404).end('Not found')}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
