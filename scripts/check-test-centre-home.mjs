@@ -90,7 +90,7 @@ export async function checkTestCentreHome(browser, base) {
     await only('overview');
     await el('#gate-resume a').first().waitFor();
     assert.match(await el('#gate-resume').innerText(), /1\/65 answered/);
-    await click('#activity-history summary');
+    await click('#activity-history > summary');
     assert.equal(await el('#daily-performance-history').isVisible(), true);
     for (const [branch, label] of [['gate-ee', 'GATE EE'], ['gate-cs', 'GATE CS']]) {
       await click('#change-track');
@@ -179,7 +179,7 @@ export async function checkTestCentreHome(browser, base) {
       });
       await fixture.goto(base+'#/workspace/gate/all');
       const hist=fixture.locator('#daily-performance-history');
-      await fixture.locator('#activity-history summary').click();
+      await fixture.locator('#activity-history > summary').click();
       await hist.locator('.history-card').first().waitFor();
       assert.match(await fixture.locator('#activity-history .history-hint').innerText(),/8 saved attempts/);
       assert.match(await hist.locator('.history-count').innerText(),/Showing 1–6 of 8/);
