@@ -173,3 +173,11 @@ body.tc-exam-runner {background:var(--bg)}
 .studio-test :is(#daily-performance-history,#ai-daily-history-list,.history-card-list,.history-card,.history-details,.history-breakdown,.history-table-wrap) {min-width:0;max-width:100%}
 .studio-test :is(.history-card-list,.history-details) {grid-template-columns:minmax(0,1fr)}
 .studio-test .history-table-wrap {display:block;width:100%;overflow-x:auto}
+/* Keep account label accessible by its existing aria-label, but compact the
+   narrow header when the full sign-in/profile text does not fit. */
+@media(max-width:420px){
+ .studio-test .topbar .account-launcher-label,.studio-test .topbar .account-launcher-caret{display:none}
+ .studio-test .topbar .account-launcher,.studio-test .topbar .account-launcher[data-signed-in="false"]{min-width:40px;min-height:40px;padding:6px;justify-content:center;gap:0}
+ .studio-test .topbar-inner{gap:4px}
+ .studio-test .top-links{gap:3px}
+}
