@@ -168,3 +168,8 @@ body.tc-exam-runner {background:var(--bg)}
  .studio-test .history-card {padding:10px}
  .studio-test .history-review-link {width:100%}
 }
+/* Contain wide performance tables within their own labeled scroll region.
+   Grid tracks must be allowed to shrink below an intrinsic table width. */
+.studio-test :is(#daily-performance-history,#ai-daily-history-list,.history-card-list,.history-card,.history-details,.history-breakdown,.history-table-wrap) {min-width:0;max-width:100%}
+.studio-test :is(.history-card-list,.history-details) {grid-template-columns:minmax(0,1fr)}
+.studio-test .history-table-wrap {display:block;width:100%;overflow-x:auto}

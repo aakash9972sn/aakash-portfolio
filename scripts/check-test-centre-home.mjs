@@ -206,7 +206,8 @@ export async function checkTestCentreHome(browser, base) {
       await hist.screenshot({path:'test-centre-history-desktop.png',animations:'disabled'});
       for(const width of [320,390,1280]){
         await fixture.setViewportSize({width,height:900});
-        assert.ok(await fixture.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'History overflow at '+width);
+        const overflow=await fixture.evaluate(()=>({size:document.documentElement.scrollWidth,width:innerWidth,elements:[...document.querySelectorAll('body *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1&&!el.closest('.history-table-wrap')}).slice(0,8).map(el=>[String(el.className),Math.round(el.getBoundingClientRect().right)])}));
+        assert.ok(overflow.size<=overflow.width,'History overflow at '+width+': '+JSON.stringify(overflow));
         if(width===390)await hist.screenshot({path:'test-centre-history-mobile.png',animations:'disabled'});
       }
       await fixture.locator('#change-track').click();
