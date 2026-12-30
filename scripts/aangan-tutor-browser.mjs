@@ -35,7 +35,7 @@ try{
  assert.equal(requests,0);assert.equal(await p.locator('#start').isDisabled(),true);assert.equal(await p.locator('#handsfree').isChecked(),true);assert.equal(await p.locator('#manual-tools').isVisible(),false);assert.equal(await p.evaluate(()=>voiceTest.starts),0);
  await p.goBack();await p.locator('#live-root').waitFor();await p.goForward();await p.locator('#start').waitFor();assert.match(p.url(),/#tutor$/);
  await p.locator('#sign-in').click();await p.waitForFunction(()=>document.querySelector('#account-state').textContent==='Test Learner');assert.equal(await p.locator('#start').isDisabled(),true);
- await p.locator('#handsfree').uncheck();await p.locator('#consent').check();await p.locator('#goal').selectOption('Placement HR interview');await p.locator('#start').click();await p.locator('[data-state=ready]').waitFor();
+ await p.locator('#handsfree').uncheck();await p.locator('#consent').check();await p.locator('.tutor-options summary').click();await p.locator('#goal').selectOption('Placement HR interview');await p.locator('.tutor-options summary').click();await p.locator('#start').click();await p.locator('[data-state=ready]').waitFor();
  assert.equal(await p.evaluate(()=>voiceTest.starts),0);assert.equal(requests,0);assert.match(await p.locator('#subtitle').innerText(),/introduce yourself/);
  await p.locator('#answer').fill('Synthetic unsent draft');rejectLeave=true;await p.goBack();await p.waitForURL('**/#tutor');await p.locator('#answer').waitFor();assert.equal(await p.locator('#answer').inputValue(),'Synthetic unsent draft');rejectLeave=false;await p.locator('#answer').fill('');
  await p.locator('#listen-turn').click();await p.waitForFunction(()=>voiceTest.starts===1);
