@@ -32,7 +32,7 @@ try{
  await old.goto(origin+'/aangan/');await old.getByRole('button',{name:'Speak',exact:true}).click();await old.getByRole('button',{name:'Guided speaking',exact:true}).click();await old.locator('#transcript').fill('Unsent academy draft');
  await p.goto(origin+'/aangan/');await p.getByRole('link',{name:'Talk with AI →'}).click();await p.waitForURL('**/#live');await p.locator('#live-root').waitFor();await p.goBack();await p.locator('.hero h1').waitFor();assert.equal(new URL(p.url()).hash,'');await p.goForward();await p.locator('#live-root').waitFor();await p.locator('#live-fallback').click();await p.waitForURL('**/#tutor');
  await p.screenshot({path:out+'/tutor-home-desktop.png'});
- assert.equal(requests,0);assert.equal(await p.locator('#start').isDisabled(),true);assert.equal(await p.evaluate(()=>voiceTest.starts),0);
+ assert.equal(requests,0);assert.equal(await p.locator('#start').isDisabled(),true);assert.equal(await p.locator('#handsfree').isChecked(),true);assert.equal(await p.locator('#manual-tools').isVisible(),false);assert.equal(await p.evaluate(()=>voiceTest.starts),0);
  await p.goBack();await p.locator('#live-root').waitFor();await p.goForward();await p.locator('#start').waitFor();assert.match(p.url(),/#tutor$/);
  await p.locator('#sign-in').click();await p.waitForFunction(()=>document.querySelector('#account-state').textContent==='Test Learner');assert.equal(await p.locator('#start').isDisabled(),true);
  await p.locator('#handsfree').uncheck();await p.locator('#consent').check();await p.locator('#goal').selectOption('Placement HR interview');await p.locator('#start').click();await p.locator('[data-state=ready]').waitFor();
@@ -46,7 +46,7 @@ try{
  await p.locator('#ask-why').click();assert.match(await p.locator('#answer').inputValue(),/Explain why/);assert.equal(requests,1);await p.locator('#answer').fill('');await p.getByRole('button',{name:'Save to notebook'}).click();assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('aangan.academy.v1')).mistakes[0].corrected),'I went');
  await p.screenshot({path:out+'/tutor-feedback-desktop.png'});await p.locator('.room-card').scrollIntoViewIfNeeded();await p.screenshot({path:out+'/tutor-active-desktop.png'});
  await p.locator('#settings-toggle').click();await p.locator('#handsfree').check();await p.locator('#settings-toggle').click();await p.locator('#listen-turn').click();await p.waitForFunction(()=>voiceTest.starts===2);
- await p.evaluate(()=>{voiceTest.recognition.result('I studied electronics.');voiceTest.recognition.onend()});await p.waitForFunction(()=>voiceTest.starts===3);assert.equal(requests,2);
+ await p.evaluate(()=>voiceTest.recognition.result('I studied electronics.'));await p.waitForFunction(()=>voiceTest.starts===3);assert.equal(requests,2,'silence automatically finalizes continuous recognition and sends');assert.equal(await p.locator('#manual-tools').isVisible(),false);assert.equal(await p.locator('#finish-turn').isVisible(),false);
  assert.equal(await p.locator('.tutor-correction').count(),0,'ungrounded correction suppressed');await p.locator('#interrupt').click();
  await p.locator('#settings-toggle').click();await p.locator('#handsfree').uncheck();await p.locator('#settings-toggle').click();await p.locator('#answer').fill('An unsent draft');fail=true;await p.locator('#send').click();await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Provider temporarily unavailable'));assert.equal(await p.locator('#answer').inputValue(),'An unsent draft');fail=false;
  await p.locator('#settings-toggle').click();await p.locator('#consent').uncheck();await p.locator('[data-state=ended]').waitFor();await p.locator('#save-summary').click();
@@ -68,6 +68,14 @@ try{
  assert.equal(after.events.length,0,'reset must not restore stale summary');assert.equal(after.mistakes.length,0);assert.equal(after.profile.name,'');
  await p.getByRole('button',{name:'Review',exact:true}).click();await p.locator('#view .page-title').waitFor();assert.match(p.url(),/#review$/);assert.equal(await p.locator('#voice-orb').count(),0);
  await p.getByRole('button',{name:'Speak',exact:true}).click();await p.getByRole('button',{name:'Automatic voice',exact:true}).click();await p.locator('#start').waitFor();assert.equal(await p.locator('#start').isDisabled(),true);
+ // Default direct voice flow: do not toggle hands-free, click Finish turn or Send.
+ const autoPage=await ctx.newPage();autoPage.on('pageerror',e=>errs.push(e.message));autoPage.on('dialog',d=>d.accept());
+ await autoPage.goto(origin+'/aangan/#tutor');await autoPage.locator('#sign-in').click();await autoPage.locator('#consent').check();
+ assert.equal(await autoPage.locator('#handsfree').isChecked(),true);await autoPage.locator('#start').click();
+ await autoPage.waitForFunction(()=>voiceTest.starts===1);const before=requests;
+ await autoPage.evaluate(()=>voiceTest.recognition.result('I enjoy learning English.'));
+ await autoPage.waitForFunction(()=>voiceTest.starts===2);assert.equal(requests,before+1);assert.equal(await autoPage.locator('#send').isVisible(),false);
+ assert.equal(await autoPage.locator('#finish-turn').isVisible(),false);await autoPage.locator('#end').click();await autoPage.close();
  assert.deepEqual(errs,[]);
  for(const w of [320,360,390,768,1024]){const c=await browser.newContext({viewport:{width:w,height:844},reducedMotion:'reduce'});const x=await c.newPage();await x.goto(origin+'/aangan/tutor.html');await x.locator('#start').waitFor();assert.equal(await x.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'width '+w);if(w===390)await x.screenshot({path:out+'/tutor-home-390.png'});await c.close()}
  console.log('PASS: auth gate, consent, manual transcript, genuine endpoint contract via isolated fixture, exact correction evidence, hands-free turn, pause, provider failure, opt-out, local summary, mobile layouts');

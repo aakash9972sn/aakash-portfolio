@@ -19,6 +19,7 @@ async function init(){
  return initPromise;
 }
 window.AanganTutorAuth=Object.freeze({
+ async current(){const a=await init();return a.currentUser?.emailVerified?{displayName:a.currentUser.displayName||'Learner'}:null},
  async connect(){const a=await init();let user=a.currentUser;if(!user){const provider=new api.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});user=(await api.signInWithPopup(a,provider)).user}if(!user?.emailVerified)throw Error('Verified Google account required');return {displayName:user.displayName||'Learner'};},
  async token(){const a=await init();if(!a.currentUser?.emailVerified)throw Error('Sign in required');return a.currentUser.getIdToken()}
 });
