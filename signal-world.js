@@ -69,7 +69,7 @@
     if(root.classList.contains('world-scroll-enabled')){
       const start=root.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||84);
       const distance=Math.max(0,root.offsetHeight-stage.offsetHeight);
-      window.scrollTo({top:start+(distance*n/(chapters.length-1)),behavior:motionOff()?'instant':'smooth'});
+      window.scrollTo({top:start+(distance*n/(chapters.length-1)),behavior:'instant'});
     }
     target=n;show(n);
     if(motionOff())position=target;
