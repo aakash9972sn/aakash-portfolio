@@ -20,6 +20,8 @@
   <script src="prism-motion.js?v=3" defer></script>
   <link rel="stylesheet" href="prism-motion.css?v=3">
   <link rel="stylesheet" href="home-launchpad.css?v=20261229-1">
+  <link rel="stylesheet" href="signal-world.css?v=2">
+  <script src="signal-world.js?v=2" defer></script>
 </head>
 <body data-prism="standard" class="site-home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -53,11 +55,46 @@
   </header>
 
   <main id="main" class="wrap studio-main">
-    <section class="hero-atelier" id="home" aria-labelledby="hero-title">
+    <section class="signal-world" id="home" aria-labelledby="world-title" data-world data-prism="gentle">
+      <div class="world-stage">
+        <div class="world-backdrop" aria-hidden="true"></div>
+        <canvas class="world-canvas" data-world-canvas aria-hidden="true"></canvas>
+        <div class="world-vignette" aria-hidden="true"></div>
+        <div class="world-topline"><span class="world-brand"><i></i> AAKASH / SIGNAL ATLAS</span><span class="world-coordinate">28°45′ N · DELHI, INDIA</span><span class="world-edition">PORTFOLIO / 2027</span></div>
+        <div class="world-text">
+          <span class="world-kicker" data-world-kicker>01 / OVERVIEW · DTU ECE '28</span>
+          <h1 id="world-title" data-world-title>Follow the <em>signal.</em></h1>
+          <p class="world-intro" data-world-description>From circuit theory to working systems. I'm Aakash, an ECE student exploring analog electronics, RTL and embedded hardware.</p>
+          <div class="world-actions">
+            <a class="world-cta" data-world-link href="#work">Explore engineering <span aria-hidden="true">↗</span></a>
+            <a class="world-quick" href="#launchpad">Jump to study tools <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="world-proof"><span>DESIGN</span><span></span><span>VERIFY</span><span></span><span>DOCUMENT</span></div>
+        </div>
+        <div class="world-hud" aria-hidden="true"><span data-world-scene-code>01 · SYSTEM VIEW</span><strong data-world-scene-title>SIGNAL ATLAS</strong><span>CONCEPTUAL 3D MODEL · NOT A FABRICATED CHIP</span></div>
+        <div class="world-controls">
+          <div class="world-navigation" role="group" aria-label="Explore engineering chapters">
+            <button type="button" data-world-chapter="0" aria-pressed="true"><b>01</b><span>Overview</span></button>
+            <button type="button" data-world-chapter="1" aria-pressed="false"><b>02</b><span>Analog</span></button>
+            <button type="button" data-world-chapter="2" aria-pressed="false"><b>03</b><span>Digital</span></button>
+            <button type="button" data-world-chapter="3" aria-pressed="false"><b>04</b><span>Embedded</span></button>
+            <button type="button" data-world-chapter="4" aria-pressed="false"><b>05</b><span>Tools</span></button>
+          </div>
+          <div class="world-control-end">
+            <div class="world-progress" aria-hidden="true"><span data-world-progress>01 / 05</span><i><b data-world-progress-fill></b></i></div>
+            <button type="button" class="world-motion" data-world-motion aria-pressed="false">Pause motion</button>
+          </div>
+        </div>
+        <div class="world-scroll-hint" aria-hidden="true"><span>SCROLL TO TRAVEL</span><i>↓</i></div>
+      </div>
+      <noscript><p class="world-no-js">Explore my work through the <a href="#work">project showcase</a> or open the <a href="#launchpad">study tools</a>. The interactive tour needs JavaScript.</p></noscript>
+    </section>
+
+    <section class="hero-atelier" id="engineering-profile" aria-labelledby="hero-title">
       <div class="hero-editorial">
         <div>
           <p class="hero-kicker">B.Tech ECE · Delhi Technological University · 2024–2028</p>
-          <h1 id="hero-title">From circuit theory <em>to working systems.</em></h1>
+          <h2 id="hero-title" class="legacy-hero-title">From circuit theory <em>to working systems.</em></h2>
           <p class="hero-description">Hi, I’m Aakash, an ECE student at DTU. I explore analog circuits, embedded hardware and digital design — documenting what works, what fails and why.</p>
           <div class="hero-cta-row">
             <a class="btn-primary" href="#work">

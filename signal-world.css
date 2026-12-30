@@ -1,0 +1,124 @@
+/* Signal Atlas — original conceptual 3D journey, scoped to the portfolio home. */
+.site-home .studio-main {padding-top: 12px}
+.site-home .signal-world {
+  position: relative; isolation:isolate; width:100%; min-width:0;
+  color:#f2f7ff; background:#091725;
+  border-radius:clamp(16px,2.6vw,38px); overflow:clip;
+  box-shadow:0 35px 90px -45px #132d4cbb; border:1px solid #244661;
+  font-family:var(--font); scroll-margin-top:90px;
+}
+.site-home .world-stage {
+  position:relative; min-height:670px; height:clamp(640px,calc(100svh - 112px),950px);
+  isolation:isolate; overflow:hidden; display:flex; align-items:center;
+  padding:clamp(22px,5vw,82px);
+  background: radial-gradient(ellipse at 75% 48%,#24546b 0%,#142c40 38%,#0b1d2b 70%,#08121c 100%);
+}
+.site-home .signal-world.world-scroll-enabled {height:calc(clamp(640px,100svh,950px) + 260vh)}
+.site-home .world-scroll-enabled .world-stage {position:sticky;top:84px}
+.site-home .world-backdrop,.site-home .world-canvas,.site-home .world-vignette {position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.site-home .world-backdrop {z-index:-3;background:linear-gradient(125deg,#10283c,#193449 44%,#0b1827);opacity:.45}
+.site-home .world-canvas {z-index:-2;display:block;}
+.site-home .world-vignette {z-index:-1;background:linear-gradient(90deg,rgba(7,17,28,.9) 0%,rgba(7,17,28,.80) 22%,rgba(7,17,28,.37) 47%,transparent 72%),linear-gradient(0deg,#06131de5,transparent 21%,transparent 83%,#0a16238c)}
+.site-home .world-topline {position:absolute;inset:24px clamp(22px,5vw,82px) auto;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#a6c7d8;font:600 .65rem var(--mono);letter-spacing:.13em}
+.site-home .world-brand {display:flex;align-items:center;gap:9px;color:#e5f6ff}
+.site-home .world-brand i {width:8px;height:8px;border-radius:50%;background:#79f1da;box-shadow:0 0 18px #6bf7d6}
+.site-home .world-edition {text-align:right}
+.site-home .world-text {position:relative;width:min(48%,570px);padding-bottom:50px;z-index:2}
+.site-home .world-kicker {color:#94e9dd;font:650 clamp(.65rem,1vw,.83rem) var(--mono);letter-spacing:.16em;display:block;margin-bottom:20px;line-height:1.6}
+.site-home #world-title {font:780 clamp(3.5rem,6.9vw,7.65rem)/.92 var(--display);letter-spacing:-.079em;text-wrap:balance;color:#f7fbff;margin:0 0 22px;max-width:11ch}
+.site-home #world-title em {font-style:normal;color:#a9e5f6;text-shadow:0 0 80px #76dcf65c}
+.site-home .world-intro {max-width:48ch;color:#c5d7e5;font-size:clamp(1rem,1.65vw,1.19rem);line-height:1.55;margin-bottom:27px}
+.site-home .world-actions {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.site-home .world-cta,.site-home .world-quick {min-height:46px;display:inline-flex;align-items:center;gap:13px;font-weight:750;line-height:1.25;padding:11px 17px;border-radius:9px;transition:background .18s,color .18s,transform .18s}
+.site-home .world-cta {background:#c5eeef;color:#102c3c;box-shadow:0 7px 40px #55cdd039}
+.site-home .world-cta:hover {background:#fff;transform:translateY(-2px)}
+.site-home .world-quick {border:1px solid #668499;color:#d5e9f8;background:#10263a9c}
+.site-home .world-quick:hover {background:#253e50}
+.site-home .world-proof {display:flex;align-items:center;gap:10px;margin-top:30px;color:#84adbf;font:600 .63rem var(--mono);letter-spacing:.14em}
+.site-home .world-proof span:empty {height:1px;width:17px;background:#5490aa}
+.site-home .world-hud {position:absolute;right:clamp(20px,5vw,74px);bottom:114px;max-width:52%;display:grid;gap:5px;text-align:right;pointer-events:none}
+.site-home .world-hud span {color:#a8c9d5;font:550 .62rem var(--mono);letter-spacing:.09em}
+.site-home .world-hud strong {color:#cdeeea;font:650 clamp(1rem,2.4vw,2.25rem) var(--display);line-height:1.2;letter-spacing:.1em}
+.site-home .world-controls {position:absolute;bottom:0;left:0;right:0;z-index:3;display:flex;gap:14px;justify-content:space-between;align-items:center;border-top:1px solid #ffffff21;background:linear-gradient(90deg,#081724ed,#102136e0);padding:15px clamp(16px,3.6vw,58px)}
+.site-home .world-navigation {display:flex;align-items:stretch;gap:3px;min-width:0}
+.site-home .world-navigation button {border:1px solid transparent;background:transparent;color:#9db5c8;display:flex;align-items:center;gap:7px;min-height:44px;white-space:nowrap;padding:9px 12px;border-radius:8px;font-weight:650;font-size:.77rem}
+.site-home .world-navigation button b {font:650 .69rem var(--mono);color:#83a8b8}
+.site-home .world-navigation button[aria-pressed="true"]{background:#1e4357;border-color:#4f91a4;color:#e7ffff;box-shadow:inset 0 -2px #78e4d5}
+.site-home .world-navigation button[aria-pressed="true"] b{color:#96f5e1}
+.site-home .world-navigation button:hover{background:#1c3c50;color:#fff}
+.site-home .world-control-end {display:flex;gap:18px;align-items:center;flex-shrink:0}
+.site-home .world-progress{font:600 .61rem var(--mono);color:#b8d4df;display:grid;gap:6px;text-align:center}
+.site-home .world-progress i {width:75px;height:3px;background:#355269;display:block;overflow:hidden}
+.site-home .world-progress i b {width:20%;height:100%;display:block;background:#81e9d6;transition:width .15s linear}
+.site-home .world-motion {border:1px solid #50768b;background:transparent;color:#d3e6ee;min-height:44px;border-radius:8px;font-size:.71rem;padding:8px 10px}
+.site-home .world-motion:hover {background:#24465a}
+.site-home .signal-world :is(a,button):focus-visible {outline:3px solid #aaf5db;outline-offset:3px}
+.site-home .world-scroll-hint {position:absolute;bottom:93px;left:clamp(22px,5vw,82px);display:none;align-items:center;gap:11px;font:600 .65rem var(--mono);letter-spacing:.13em;color:#a4c5d6}
+.site-home .world-scroll-enabled .world-scroll-hint {display:flex}
+.site-home .world-scroll-hint i{font-size:1.35rem;font-style:normal;color:#c5f7ed}
+.site-home .world-no-js {padding:20px;background:#112d3e;color:white}
+.site-home .world-no-js a{text-decoration:underline}
+.site-home .legacy-hero-title {font:800 clamp(2.25rem,4vw,4.25rem)/1.04 var(--display);letter-spacing:-.065em;max-width:14ch;margin:14px 0 17px}
+.site-home .legacy-hero-title em {font-style:normal;color:var(--studio-blue)}
+.site-home .hero-atelier {scroll-margin-top:95px}
+@media(max-width:1050px) {
+ .site-home .world-coordinate{display:none}
+ .site-home .world-stage{height:630px;min-height:630px}
+ .site-home .world-text{width:52%}
+ .site-home .world-navigation button{padding:8px}
+ .site-home .world-control-end{gap:8px}
+}
+@media(max-width:760px) {
+ .site-home .world-stage{height:auto;min-height:720px;display:block;padding:56px 19px 0}
+ .site-home .world-topline{inset:18px 19px auto;font-size:.55rem}
+ .site-home .world-text{width:100%;max-width:100%;padding-bottom:0;min-height:280px}
+ .site-home #world-title{font-size:clamp(3.15rem,13vw,4.8rem);max-width:12ch;margin-bottom:14px}
+ .site-home .world-kicker{margin-bottom:11px;font-size:.62rem}
+ .site-home .world-intro{font-size:.92rem;line-height:1.48;margin-bottom:15px;max-width:45ch}
+ .site-home .world-actions{gap:8px}
+ .site-home .world-cta,.site-home .world-quick{font-size:.76rem;min-height:44px;padding:9px 11px;gap:7px}
+ .site-home .world-proof{margin-top:16px;font-size:.56rem}
+ .site-home .world-controls{position:relative;left:auto;right:auto;bottom:auto;margin:270px -19px 0;padding:10px;display:grid;gap:7px}
+ .site-home .world-navigation{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ .site-home .world-navigation button{min-width:0;padding:6px 2px;flex-direction:column;justify-content:center;gap:2px;font-size:.61rem;white-space:normal;min-height:48px}
+ .site-home .world-control-end{justify-content:space-between}
+ .site-home .world-progress{display:flex;align-items:center;gap:9px}
+ .site-home .world-motion{min-height:40px}
+ .site-home .world-hud{left:21px;right:21px;bottom:125px;max-width:none;text-align:left}
+ .site-home .world-hud strong{font-size:1rem}
+ .site-home .world-hud span{font-size:.52rem}
+ .site-home .world-vignette{background:linear-gradient(180deg,#081724f5 0%,#081724a0 38%,transparent 63%,#0817246e 74%,#081724dc 88%)}
+ .site-home .legacy-hero-title{font-size:2.5rem}
+}
+@media(max-width:360px){
+ .site-home .world-stage{padding-inline:14px;min-height:690px}
+ .site-home .world-controls{margin-inline:-14px;margin-top:232px}
+ .site-home .world-topline{inset-inline:14px}
+ .site-home .world-edition{display:none}
+ .site-home #world-title{font-size:3rem}
+ .site-home .world-navigation button{font-size:.56rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .site-home .signal-world *{transition:none!important;animation:none!important}
+}
+
+/* Reserve space for the existing fixed Quick Search and Ask AI launchers.
+   The chapter controls are always above them, including on small screens. */
+.site-home .signal-world:not(.world-ready) .world-controls {display:none}
+.site-home .world-controls {bottom:52px;border-bottom:1px solid #ffffff14}
+.site-home .world-scroll-hint {bottom:145px}
+.site-home .world-hud {bottom:164px}
+.site-home .world-text {padding-bottom:75px}
+.site-home .world-backdrop {background:radial-gradient(ellipse at 74% 46%,var(--world-accent,#78e1dc) 0%,#173246 33%,#0b1827 69%);opacity:.10}
+@media(max-width:760px){
+ .site-home .world-text {padding-bottom:0}
+ .site-home .world-controls {bottom:auto;margin-bottom:58px}
+ .site-home .world-hud {bottom:182px}
+}
+
+/* Keep mobile motion control at the top, outside either fixed tool launcher. */
+@media(max-width:760px){
+ .site-home .world-edition{display:none}
+ .site-home .world-controls{position:static}
+ .site-home .world-motion{position:absolute;z-index:5;top:9px;right:13px;min-height:35px;padding:5px 8px;font-size:.65rem}
+}
