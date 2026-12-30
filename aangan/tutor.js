@@ -13,6 +13,9 @@ const goals={
  'Group discussion and debate':'Should AI be allowed in classroom assignments? Share your reasoning.',
  'Public speaking':'What is the central message you want an audience to remember?',
  'Hindi to English thinking':'Tell me in Hindi, Hinglish or English about something you want to express naturally.',
+ 'Vocabulary in context':'Which English word or expression would you like to understand and use naturally?',
+ 'Email or message writing':'Tell me the situation and the message you want to write; do not include private details.',
+ 'Grammar clarification':'What grammar pattern or sentence would you like me to explain?',
  'Professional communication':'Imagine your project is running late. How would you update your manager?'
 };
 function readLocal(){try{let s=JSON.parse(localStorage.getItem(key)||'{}');return s&&typeof s==='object'?s:{}}catch{return {}}}
@@ -31,7 +34,7 @@ function setState(next){state=next;$('voice-orb').dataset.state=next;$('room-bad
  $('end').disabled=!active;$('edit-turn').disabled=!ready;
  $('answer').disabled=!ready||turns>=maxTurns;
  $('send').disabled=!ready||!$('consent').checked||turns>=maxTurns||!$('answer').value.trim();
- $('review-last').disabled=!active||!lastAnswer||!ready||turns>=maxTurns;
+ $('review-last').disabled=!active||!lastAnswer||!ready||turns>=maxTurns;for(const id of ['ask-why','more-examples','rephrase'])$(id).disabled=!ready||!lastAnswer||turns>=maxTurns;
  $('replay').disabled=!lastReply||!ready||!('speechSynthesis'in window);
  $('save-summary').disabled=active||!turns||saved;
  $('sign-in').disabled=connected||active;
@@ -102,7 +105,11 @@ async function send(review=false){
 $('sign-in').onclick=async()=>{$('sign-in').disabled=true;$('auth-status').textContent='Opening verified Google sign-in…';try{const user=await window.AanganTutorAuth.connect();if(!mounted)return;connected=true;$('account-state').textContent=user.displayName||'Signed in';$('auth-status').textContent='Connected for tutor access only. Your profile and progress remain local.';setState('idle');status('Choose your goal and agree to the privacy terms.')}catch{if(!mounted)return;$('auth-status').textContent='Sign-in unavailable or cancelled. Try again or use guided practice.';$('sign-in').disabled=false;}};
 $('consent').onchange=()=>{if(!$('consent').checked&&active)end('Consent withdrawn. Tutor and microphone stopped.');setState(state)};
 $('handsfree').onchange=()=>{if(!SR&&$('handsfree').checked){$('handsfree').checked=false;status('Hands-free speech is not supported in this browser. Typed turns still work.')}};
-$('settings-toggle').onclick=()=>{const settings=$('session-settings');const opened=settings.classList.toggle('settings-open');$('settings-toggle').setAttribute('aria-expanded',String(opened));if(opened)settings.scrollIntoView({block:'start',behavior:'instant'});};$('close-settings').onclick=()=>{$('session-settings').classList.remove('settings-open');$('settings-toggle').setAttribute('aria-expanded','false');document.querySelector('.room-card').scrollIntoView({block:'start',behavior:'instant'});};$('edit-turn').onclick=()=>{$('answer').focus();};$('start').onclick=start;$('listen-turn').onclick=beginListening;$('finish-turn').onclick=()=>{manualStop=true;stopRecognition(false)};$('interrupt').onclick=pause;$('end').onclick=()=>end();$('send').onclick=()=>send(false);$('review-last').onclick=()=>send(true);$('answer').oninput=()=>setState(state);$('replay').onclick=()=>say(lastReply,false);
+$('settings-toggle').onclick=()=>{const settings=$('session-settings');const opened=settings.classList.toggle('settings-open');$('settings-toggle').setAttribute('aria-expanded',String(opened));if(opened)settings.scrollIntoView({block:'start',behavior:'instant'});};$('close-settings').onclick=()=>{$('session-settings').classList.remove('settings-open');$('settings-toggle').setAttribute('aria-expanded','false');document.querySelector('.room-card').scrollIntoView({block:'start',behavior:'instant'});};$('edit-turn').onclick=()=>{$('answer').focus();};$('start').onclick=start;$('listen-turn').onclick=beginListening;$('finish-turn').onclick=()=>{manualStop=true;stopRecognition(false)};$('interrupt').onclick=pause;$('end').onclick=()=>end();$('send').onclick=()=>send(false);$('review-last').onclick=()=>send(true);
+function quickPrompt(prompt){if(!active||!lastAnswer||!['ready','paused'].includes(state))return;const input=$('answer');if(input.value.trim()&&!confirm('Replace your current unsent draft with this learning request?'))return;input.value=prompt;input.focus();setState(state);status('Review this request, then Send answer.')}
+$('ask-why').onclick=()=>quickPrompt('Explain why you suggested that correction in simple language.');
+$('more-examples').onclick=()=>quickPrompt('Give two different examples of the pattern we just practised.');
+$('rephrase').onclick=()=>quickPrompt('Suggest a more natural way to express my previous answer while keeping the same meaning.');$('answer').oninput=()=>setState(state);$('replay').onclick=()=>say(lastReply,false);
 $('save-summary').onclick=()=>{if(active||!turns||saved||!finished)return;const success=writeLocal(s=>{if(!Array.isArray(s.events))s.events=[];s.events.push({id:crypto.randomUUID?.()||String(Date.now()),type:'ai-tutor',day:new Date().toLocaleDateString('en-CA'),at:Date.now(),seconds:0,voiceCaptureSeconds:voiceSeconds,turns,mode:$('goal').value});s.events=s.events.slice(-2000)});if(success){saved=true;$('summary-status').textContent='Practice summary saved locally. No conversation text was stored.';setState('ended')}else $('summary-status').textContent='Could not save local practice summary.';};
 const hide=()=>end('Page closed'),visibility=()=>{if(document.hidden&&active)end('Session stopped when the page left the foreground.')};window.addEventListener('pagehide',hide);document.addEventListener('visibilitychange',visibility);
 if(!SR){$('handsfree').disabled=true;$('mic-language').disabled=true;status('Speech recognition is not available here. After sign-in, typed conversation and device voice still work.')}
