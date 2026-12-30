@@ -115,3 +115,10 @@
  .site-home .world-controls {bottom:auto;margin-bottom:58px}
  .site-home .world-hud {bottom:182px}
 }
+
+/* Keep mobile motion control at the top, outside either fixed tool launcher. */
+@media(max-width:760px){
+ .site-home .world-edition{display:none}
+ .site-home .world-controls{position:static}
+ .site-home .world-motion{position:absolute;z-index:5;top:9px;right:13px;min-height:35px;padding:5px 8px;font-size:.65rem}
+}
