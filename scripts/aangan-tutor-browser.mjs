@@ -40,12 +40,12 @@ try{
  await p.locator('#send').click();await p.locator('.tutor-correction').waitFor();await p.locator('[data-state=ready]').waitFor();
  assert.equal(requests,1);assert.equal(received[0].auth,'Bearer test-id-token');assert.equal(received[0].data.consent,true);assert.match(await p.locator('#corrections').innerText(),/I went/);
  await p.getByRole('button',{name:'Save to notebook'}).click();assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('aangan.academy.v1')).mistakes[0].corrected),'I went');
- await p.screenshot({path:out+'/tutor-feedback-desktop.png'});
- await p.locator('#handsfree').check();await p.locator('#listen-turn').click();await p.waitForFunction(()=>voiceTest.starts===2);
+ await p.screenshot({path:out+'/tutor-feedback-desktop.png'});await p.locator('.room-card').scrollIntoViewIfNeeded();await p.screenshot({path:out+'/tutor-active-desktop.png'});
+ await p.locator('#settings-toggle').click();await p.locator('#handsfree').check();await p.locator('#settings-toggle').click();await p.locator('#listen-turn').click();await p.waitForFunction(()=>voiceTest.starts===2);
  await p.evaluate(()=>{voiceTest.recognition.result('I studied electronics.');voiceTest.recognition.onend()});await p.waitForFunction(()=>voiceTest.starts===3);assert.equal(requests,2);
  assert.equal(await p.locator('.tutor-correction').count(),0,'ungrounded correction suppressed');await p.locator('#interrupt').click();
- await p.locator('#handsfree').uncheck();await p.locator('#answer').fill('An unsent draft');fail=true;await p.locator('#send').click();await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Provider temporarily unavailable'));assert.equal(await p.locator('#answer').inputValue(),'An unsent draft');fail=false;
- await p.locator('#consent').uncheck();await p.locator('[data-state=ended]').waitFor();await p.locator('#save-summary').click();
+ await p.locator('#settings-toggle').click();await p.locator('#handsfree').uncheck();await p.locator('#settings-toggle').click();await p.locator('#answer').fill('An unsent draft');fail=true;await p.locator('#send').click();await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Provider temporarily unavailable'));assert.equal(await p.locator('#answer').inputValue(),'An unsent draft');fail=false;
+ await p.locator('#settings-toggle').click();await p.locator('#consent').uncheck();await p.locator('[data-state=ended]').waitFor();await p.locator('#save-summary').click();
  const stored=await p.evaluate(()=>JSON.parse(localStorage.getItem('aangan.academy.v1')));assert.equal(stored.events[0].type,'ai-tutor');assert.equal(stored.events[0].turns,2);assert.equal(stored.events[0].seconds,0);assert.ok(!JSON.stringify(stored.events).includes('An unsent draft'));
  assert.deepEqual(errs,[]);
  for(const w of [320,360,390,768,1024]){const c=await browser.newContext({viewport:{width:w,height:844},reducedMotion:'reduce'});const x=await c.newPage();await x.goto(origin+'/aangan/tutor.html');assert.equal(await x.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'width '+w);if(w===390)await x.screenshot({path:out+'/tutor-home-390.png'});await c.close()}
