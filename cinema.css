@@ -20,7 +20,22 @@
 .site-home .studio-topbar #main-navigation a:is(:hover,[aria-current]) {color:#ffbf83;background:transparent}
 .site-home .studio-topbar .account-launcher {background:#fff6e7;color:#14191a;border-radius:24px;border:0}
 .site-home .studio-topbar :is(.menu-toggle,.theme-btn) {border-radius:24px}
-.site-home.in-tour :is(.aakash-command-trigger,aakash-assistant):not(:focus-within){visibility:hidden}
+/* Leave chapter navigation clear while keeping search and the assistant dialog usable. */
+.site-home.in-tour aakash-assistant::part(launcher) {display:none}
+.site-home.in-tour .aakash-command-trigger {
+  top:clamp(92px,14svh,160px);right:calc(clamp(24px,5vw,98px) + 124px);bottom:auto;left:auto;
+  height:40px;padding:0 14px;gap:6px;background:#101314b8;box-shadow:none;
+  border:1px solid #ffffff50;color:#fff6e7;font:600 12px/1 var(--font)
+}
+.site-home.in-tour .aakash-command-trigger kbd {display:none}
+.site-home.in-tour .aakash-command-trigger>span:first-child {font-size:0;width:17px;height:17px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffb069' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E")
+}
+@media(max-width:820px){
+  .site-home.in-tour .aakash-command-trigger {right:calc(5vw + 108px);top:77px;height:36px;padding:0 10px}
+  .site-home.in-tour .aakash-command-trigger>span:nth-child(2){display:none}
+}
+@media(max-height:700px){.site-home.in-tour .aakash-command-trigger {top:68px}}
 .site-home #world-title {letter-spacing:-.072em}
 .site-home .world-scroll-enabled .world-scroll-hint {display:flex;top:50%;left:auto;right:1.6vw;bottom:auto;writing-mode:vertical-rl}
 @media(max-width:1100px){.site-home .world-scroll-enabled .world-scroll-hint{display:none}}
