@@ -28,6 +28,8 @@ try{
   Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:R});
  });
  const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
+ const old=await ctx.newPage();old.on('pageerror',e=>errs.push(e.message));old.on('dialog',d=>d.accept());
+ await old.goto(origin+'/aangan/');await old.locator('[data-go=speak]').first().click();await old.locator('#transcript').fill('Unsent academy draft');
  await p.goto(origin+'/aangan/');await p.getByRole('link',{name:'Talk with AI →'}).click();await p.waitForURL('**/tutor.html');
  await p.screenshot({path:out+'/tutor-home-desktop.png'});
  assert.equal(requests,0);assert.equal(await p.locator('#start').isDisabled(),true);assert.equal(await p.evaluate(()=>voiceTest.starts),0);
@@ -47,6 +49,21 @@ try{
  await p.locator('#settings-toggle').click();await p.locator('#handsfree').uncheck();await p.locator('#settings-toggle').click();await p.locator('#answer').fill('An unsent draft');fail=true;await p.locator('#send').click();await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Provider temporarily unavailable'));assert.equal(await p.locator('#answer').inputValue(),'An unsent draft');fail=false;
  await p.locator('#settings-toggle').click();await p.locator('#consent').uncheck();await p.locator('[data-state=ended]').waitFor();await p.locator('#save-summary').click();
  const stored=await p.evaluate(()=>JSON.parse(localStorage.getItem('aangan.academy.v1')));assert.equal(stored.events[0].type,'ai-tutor');assert.equal(stored.events[0].turns,2);assert.equal(stored.events[0].seconds,0);assert.ok(!JSON.stringify(stored.events).includes('An unsent draft'));
+ // An Academy tab opened before the tutor saved must preserve both writes and its own draft.
+ await old.locator('#theme').click();assert.equal(await old.locator('#transcript').inputValue(),'Unsent academy draft');
+ let after=await old.evaluate(()=>JSON.parse(localStorage.getItem('aangan.academy.v1')));
+ assert.equal(after.mistakes[0].corrected,'I went');assert.equal(after.events[0].type,'ai-tutor');
+ await old.locator('[data-go=review]').first().click();await old.getByText('I went',{exact:true}).waitFor();
+ const stale=await ctx.newPage();await stale.goto(origin+'/aangan/#profile');
+ await stale.locator('#profile-form input[name=name]').fill('Edited learner name');
+ await old.locator('[data-remove-mistake]').click();
+ await stale.locator('#profile-form button').click();
+ after=await stale.evaluate(()=>JSON.parse(localStorage.getItem('aangan.academy.v1')));
+ assert.equal(after.mistakes.length,0,'intentional deletion must not be resurrected');assert.equal(after.events.length,1);assert.equal(after.profile.name,'Edited learner name');
+ await old.locator('[data-go=profile]').first().click();await old.locator('[data-reset]').click();
+ await stale.locator('#theme').click();
+ after=await stale.evaluate(()=>JSON.parse(localStorage.getItem('aangan.academy.v1')));
+ assert.equal(after.events.length,0,'reset must not restore stale summary');assert.equal(after.mistakes.length,0);assert.equal(after.profile.name,'');
  assert.deepEqual(errs,[]);
  for(const w of [320,360,390,768,1024]){const c=await browser.newContext({viewport:{width:w,height:844},reducedMotion:'reduce'});const x=await c.newPage();await x.goto(origin+'/aangan/tutor.html');assert.equal(await x.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'width '+w);if(w===390)await x.screenshot({path:out+'/tutor-home-390.png'});await c.close()}
  console.log('PASS: auth gate, consent, manual transcript, genuine endpoint contract via isolated fixture, exact correction evidence, hands-free turn, pause, provider failure, opt-out, local summary, mobile layouts');
