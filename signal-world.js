@@ -1,7 +1,7 @@
 'use strict';
 /* Original Signal Atlas. Orthographic-like perspective projection of a
    conceptual circuit board, with a real camera path and native scroll.
-   No external media, network dependency, fabricated prototype or renderer loop. */
+   The photo tour and 3D view share a single scroll position and controls. */
 (() => {
   const root=document.querySelector('[data-world]');
   const stage=root?.querySelector('.world-stage');
@@ -11,11 +11,11 @@
   if(!ctx)return;
   root.classList.add('world-ready');
   const chapters=[
-    {k:'01 / OVERVIEW · DTU ECE ’28',headline:'Follow the',em:'signal.',description:"From circuit theory to working systems. I’m Aakash, an ECE student exploring analog electronics, RTL and embedded hardware.",cta:'Explore engineering',href:'#work',code:'01 · SYSTEM VIEW',name:'SIGNAL ATLAS',cam:[0,0,0,21,.91,.60],accent:'#78e1dc'},
-    {k:'02 / ANALOG · CIRCUIT BEHAVIOUR',headline:'Make the',em:'signal clear.',description:'Biasing, gain and feedback. Explore the analog circuit analysis workshop notes, with equations, test points and documented limits.',cta:'Open analog workshop',href:'analog-circuit-analysis-design.html',code:'02 · AMPLIFICATION',name:'BIAS / GAIN',cam:[-4.3,.35,-1.45,10.4,.78,-.36],accent:'#ffd096'},
-    {k:'03 / DIGITAL · RTL & LOGIC',headline:'Make the',em:'bits work.',description:'Binary arithmetic, sign extension and overflow. Explore the interactive signed-adder learning lab before implementing the RTL in Vivado.',cta:'Open Signed Adder Lab',href:'rtl-lab/signed-adder-explorer.html',code:'03 · DIGITAL DATAPATH',name:'RTL / LOGIC',cam:[2.7,.35,-3.12,9.8,.88,.22],accent:'#9ec9ff'},
-    {k:'04 / EMBEDDED · HARDWARE SYSTEMS',headline:'Connect the',em:'real world.',description:'From electromagnetic coupling to RFID card identification. Inspect the conceptual wiring, reference setup and interactive system-design examples.',cta:'Open RFID case study',href:'rfid-card-detection.html',code:'04 · RADIO / INTERFACE',name:'RFID / SPI',cam:[4.55,.32,1.8,9.7,.80,.42],accent:'#a1f1b7'},
-    {k:'05 / WORKSPACE · LEARN BY BUILDING',headline:'Turn ideas',em:'into practice.',description:'A working Test Centre, Aangan speaking practice, Figure Studio and engineering notes. Choose the next task without leaving the portfolio.',cta:'Open study launchpad',href:'#launchpad',code:'05 · THE WORKSPACE',name:'PLAN / BUILD / VERIFY',cam:[0,0,0,19.2,.96,-.28],accent:'#b7e3ff'}
+    {k:'Electronics & Communication · DTU ’28',headline:'Aakash',em:'.',description:'I design analog circuits, write RTL and build embedded systems.',cta:'View projects',href:'#work',code:'01 · SYSTEM VIEW',name:'SIGNAL ATLAS',cam:[0,0,0,21,.91,.60],accent:'#78e1dc'},
+    {k:'02 / ANALOG · CIRCUIT BEHAVIOUR',headline:'Make the',em:'signal clear.',description:'Explore biasing, gain and feedback through my analog workshop notes and circuit experiments.',cta:'Analog workshop',href:'analog-circuit-analysis-design.html',code:'02 · AMPLIFICATION',name:'BIAS / GAIN',cam:[-4.3,.35,-1.45,10.4,.78,-.36],accent:'#ffd096'},
+    {k:'03 / DIGITAL · RTL & LOGIC',headline:'Make the',em:'bits work.',description:'Change two signed numbers and see how sign extension and overflow work in a 16-bit adder.',cta:'Signed Adder Lab',href:'rtl-lab/signed-adder-explorer.html',code:'03 · DIGITAL DATAPATH',name:'RTL / LOGIC',cam:[2.7,.35,-3.12,9.8,.88,.22],accent:'#9ec9ff'},
+    {k:'04 / EMBEDDED · HARDWARE SYSTEMS',headline:'Connect the',em:'real world.',description:'Follow a card tap from the RFID antenna to the Arduino. Try a sample ID in the interactive lab.',cta:'RFID case study',href:'rfid-card-detection.html',code:'04 · RADIO / INTERFACE',name:'RFID / SPI',cam:[4.55,.32,1.8,9.7,.80,.42],accent:'#a1f1b7'},
+    {k:'05 / WORKSPACE · LEARN BY BUILDING',headline:'Turn ideas',em:'into practice.',description:'Practise a GATE paper, rehearse an interview answer or sketch a circuit in Figure Studio.',cta:'All study tools',href:'#launchpad',code:'05 · THE WORKSPACE',name:'PLAN / BUILD / VERIFY',cam:[0,0,0,19.2,.96,-.28],accent:'#b7e3ff'}
   ];
   const els={
     title:root.querySelector('[data-world-title]'),kicker:root.querySelector('[data-world-kicker]'),description:root.querySelector('[data-world-description]'),
@@ -24,13 +24,23 @@
   };
   const buttons=[...root.querySelectorAll('[data-world-chapter]')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const wide=matchMedia('(min-width:1060px)');
+  const wide=matchMedia('(min-height:630px)');
   const fine=matchMedia('(hover:hover) and (pointer:fine)');
   let chapter=0, position=0, target=0, frame=0, tween=false, manualPause=false, visible=true, pointer=[0,0], width=0,height=0,dpr=1,last=0;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const lerp=(a,b,t)=>a+(b-a)*t;
   const smooth=t=>t*t*(3-2*t);
   const motionOff=()=>manualPause||reduced.matches;
+  const view=root.querySelector('[data-world-view]');
+  const shots=[...root.querySelectorAll('.world-backdrop img')];
+  let model=false;
+  view.addEventListener('click',()=>{
+    model=!model;
+    root.classList.toggle('model-view',model);
+    view.setAttribute('aria-pressed',String(model));
+    view.lastChild.textContent=model?' Photo view':' 3D view';
+    schedule();
+  });
   function syncMode(){
     root.classList.toggle('world-scroll-enabled',wide.matches&&!reduced.matches);
     root.classList.toggle('world-paused',motionOff());
@@ -45,9 +55,13 @@
     if(chapter===n&&root.dataset.worldActive===String(n))return;
     chapter=n;
     const s=chapters[n];root.dataset.worldActive=String(n);
+    const quick=root.querySelector('.world-quick');
+    quick.firstChild.textContent=n===4?'Test Centre ':'Study tools ';
+    quick.href=n===4?'test-centre/':'#launchpad';
+    quick.lastElementChild.textContent=n===4?'↗':'↓';
     els.kicker.textContent=s.k;
     const em=document.createElement('em');em.textContent=s.em;
-    els.title.replaceChildren(document.createTextNode(s.headline+' '),em);
+    els.title.replaceChildren(document.createTextNode(s.headline+(n?' ':'')),em);
     els.description.textContent=s.description;
     const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent=s.href.startsWith('#')?'↓':'↗';
     els.link.replaceChildren(document.createTextNode(s.cta+' '),arrow);els.link.href=s.href;
@@ -58,21 +72,23 @@
   function scrollState(){
     if(!root.classList.contains('world-scroll-enabled'))return;
     const r=root.getBoundingClientRect(), total=Math.max(1,root.offsetHeight-stage.offsetHeight);
-    const sticky=parseFloat(getComputedStyle(stage).top)||84;
+    const sticky=parseFloat(getComputedStyle(stage).top)||0;
     // Camera progresses with native scrolling, not intercepted scroll events.
-    target=clamp((sticky-r.top)/total,0,1)*(chapters.length-1);
+    const next=clamp((sticky-r.top)/total,0,1)*(chapters.length-1);
+    if(target===next)return;
+    target=next;
     if(motionOff())target=Math.round(target);
     show(Math.round(target));tween=!motionOff();schedule();
   }
   function choose(n){
     n=clamp(n,0,chapters.length-1);
     if(root.classList.contains('world-scroll-enabled')){
-      const start=root.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||84);
+      const start=root.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);
       const distance=Math.max(0,root.offsetHeight-stage.offsetHeight);
       window.scrollTo({top:start+(distance*n/(chapters.length-1)),behavior:'instant'});
     }
     target=n;show(n);
-    if(motionOff())position=target;
+    if(motionOff()||Math.abs(position-target)>1.1)position=target;
     tween=!motionOff();schedule();
   }
   buttons.forEach((b,i)=>{
@@ -208,7 +224,7 @@
   const norm=a=>{const d=Math.hypot(...a)||1;return a.map(x=>x/d)};
   function draw(p){
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-    const mobile=width<740;
+    const mobile=width<=820;
     const a=Math.min(chapters.length-1,Math.floor(p)),b=Math.min(chapters.length-1,a+1),t=smooth(p-a);
     const c=chapters[a].cam.map((x,i)=>lerp(x,chapters[b].cam[i],t));
     const [tx,ty,tz,dist,pitch,yaw]=c;
@@ -216,7 +232,7 @@
     const target3=V(tx,ty,tz);
     const eye=V(tx+Math.sin(angle)*Math.cos(elev)*dist,ty+Math.sin(elev)*dist,tz+Math.cos(angle)*Math.cos(elev)*dist);
     const forward=norm(sub(target3,eye)),right=norm(cross(forward,V(0,1,0))),up=cross(right,forward);
-    const cx=mobile?width*.50:width*.715,cy=mobile?height*.625:height*.49;
+    const cx=mobile?width*.50:width*.715,cy=mobile?height*.32:height*.49;
     const focal=mobile?Math.min(width*1.20,height*.78):Math.min(width*.78,height*1.04);
     const project=pt=>{
       const v=sub(pt,eye),d=dot(v,forward);
@@ -273,6 +289,55 @@
       ctx.beginPath();ctx.moveTo(q[0]+size,q[1]);ctx.lineTo(q[0]+size+19,q[1]);ctx.lineTo(q[0]+size+34,q[1]-15);ctx.stroke();ctx.globalAlpha=1;
     }
   }
+  // Sample a small luminance map once. Reproject the lit points in depth
+  // from the lab portrait into a scope trace as the first chapter turns.
+  let points;
+  function develop(p) {
+    if (motionOff() || p<=.05 || p>=.94 || !shots[0].naturalWidth) {
+      canvas.style.visibility='';
+      return;
+    }
+    if (!points) {
+      const sample=document.createElement('canvas');
+      sample.width=160;sample.height=90;
+      const context=sample.getContext('2d');
+      if (!context)return;
+      context.drawImage(shots[0],0,0,160,90);
+      let pixels;
+      try {pixels=context.getImageData(0,0,160,90).data;} catch {points=[];return;}
+      points=[];
+      for(let i=0;i<160*90;i++) {
+        const light=(pixels[i*4]*.3+pixels[i*4+1]*.6+pixels[i*4+2]*.1)/255;
+        if(light<.08)continue;
+        points.push({x:(i%160+.5)/160,y:(Math.floor(i/160)+.5)/90,light,z:Math.sin(i*137.51)});
+      }
+    }
+    if (!points.length) return;
+    canvas.style.visibility='visible';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,width,height);
+    const fade=smooth(clamp((p-.05)/.24,0,1))*smooth(clamp((.94-p)/.36,0,1));
+    const morph=smooth(clamp((p-.26)/.53,0,1));
+    const h=shots[0].offsetHeight;
+    const scale=Math.max(width/160,h/90);
+    const lift=shots[0].offsetTop-(90*scale-h)*.25;
+    const centre=width<=820?.3:.44;
+    ctx.fillStyle='rgba(4,10,12,'+fade*.82+')';
+    ctx.fillRect(0,0,width,height);
+    ctx.fillStyle=p<.52?'#ffbd78':'#78fbe4';
+    const zoom=1.02+smooth(clamp(p,0,1))*1.3;
+    for(const {x,y,light,z} of points) {
+      const depth=1/(1-.44*z*Math.sin(Math.PI*morph));
+      const sx=width*.46+((x-.5)*160*scale+width*.04)*zoom;
+      const sy=h*.33+shots[0].offsetTop+(lift+y*90*scale-h*.33-shots[0].offsetTop)*zoom;
+      const px=lerp(sx,width*x,morph);
+      const py=lerp(sy,height*(centre+.117*Math.sin(x*27+p*6)+z*.009),morph);
+      const size=(width<=820?2:3.5)*depth;
+      ctx.globalAlpha=fade*Math.min(1,light*1.7);
+      ctx.fillRect((px-width/2)*depth+width/2,(py-centre*height)*depth+centre*height,size,size);
+    }
+    ctx.globalAlpha=1;
+  }
   function schedule(){if(!frame&&visible)frame=requestAnimationFrame(render)}
   function render(now){
     frame=0;
@@ -281,7 +346,20 @@
     else if(tween)position=lerp(position,target,1-Math.exp(-dt/82));
     if(Math.abs(position-target)<.003){position=target;tween=false}
     els.fill.style.width=(20+position*20)+'%';
-    draw(position);
+    if(model) {canvas.style.visibility='';draw(position);}
+    else {
+      develop(position);
+      // Keep the native scroll reversible. Hold the key shots around each stop
+      // and move through the optical centre only between neighbouring shots.
+      for(const [i,shot] of shots.entries()){
+        const d=position-i;
+        const opacity=1-smooth(clamp((Math.abs(d)-.14)/.72,0,1));
+        shot.style.opacity=opacity;
+        if(!opacity)continue;
+        const zoom=motionOff()?1:1.02+smooth(clamp(Math.abs(d),0,1))*(d>0?1.3:.25);
+        shot.style.transform='translate3d('+(-pointer[0]*1.5)+'%,'+(-pointer[1]*1.5)+'%,0) scale('+zoom+')';
+      }
+    }
     if(tween&&visible)schedule();
   }
   show(0);syncMode();resize();scrollState();

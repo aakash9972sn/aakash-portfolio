@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#D5E8FA">
+  <meta name="theme-color" content="#0c1011">
   <meta name="description" content="AAKASH — B.Tech Electronics & Communication Engineering student at Delhi Technological University, 2024–2028. Explore my projects, workshops, and learning journey.">
   <meta property="og:title" content="AAKASH — DTU ECE Student · Projects &amp; Learning">
   <meta property="og:description" content="AAKASH — B.Tech Electronics & Communication Engineering student at Delhi Technological University, 2024–2028. Explore my projects, workshops, and learning journey.">
@@ -20,8 +20,10 @@
   <script src="prism-motion.js?v=3" defer></script>
   <link rel="stylesheet" href="prism-motion.css?v=3">
   <link rel="stylesheet" href="home-launchpad.css?v=20261229-1">
-  <link rel="stylesheet" href="signal-world.css?v=2">
-  <script src="signal-world.js?v=2" defer></script>
+  <link rel="stylesheet" href="signal-world.css?v=3">
+  <script src="signal-world.js?v=3" defer></script>
+  <link rel="stylesheet" href="cinema.css?v=1">
+  <script defer src="cinema.js?v=1"></script>
 </head>
 <body data-prism="standard" class="site-home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,6 +36,7 @@
       <nav id="main-navigation" aria-label="Main navigation">
         <a href="#home">Home</a>
         <a href="#work">Showcase</a>
+        <a href="test-centre/">Test Centre</a>
         <a href="#workshops">Workshops</a>
         <a href="#about">About</a>
         <a href="#education">Education</a>
@@ -57,23 +60,32 @@
   <main id="main" class="wrap studio-main">
     <section class="signal-world" id="home" aria-labelledby="world-title" data-world data-prism="gentle">
       <div class="world-stage">
-        <div class="world-backdrop" aria-hidden="true"></div>
+        <div class="world-backdrop" aria-hidden="true">
+          <img src="assets/film/aakash.webp" fetchpriority="high" alt="">
+          <img src="assets/film/take-0.webp" alt="">
+          <img src="assets/film/take-1.webp" alt="">
+          <img src="assets/film/take-2.webp" alt="">
+          <img src="assets/film/take-3.webp" alt="">
+        </div>
         <canvas class="world-canvas" data-world-canvas aria-hidden="true"></canvas>
         <div class="world-vignette" aria-hidden="true"></div>
-        <div class="world-topline"><span class="world-brand"><i></i> AAKASH / SIGNAL ATLAS</span><span class="world-coordinate">28°45′ N · DELHI, INDIA</span><span class="world-edition">PORTFOLIO / 2027</span></div>
-        <div class="world-text">
-          <span class="world-kicker" data-world-kicker>01 / OVERVIEW · DTU ECE '28</span>
-          <h1 id="world-title" data-world-title>Follow the <em>signal.</em></h1>
-          <p class="world-intro" data-world-description>From circuit theory to working systems. I'm Aakash, an ECE student exploring analog electronics, RTL and embedded hardware.</p>
-          <div class="world-actions">
-            <a class="world-cta" data-world-link href="#work">Explore engineering <span aria-hidden="true">↗</span></a>
-            <a class="world-quick" href="#launchpad">Jump to study tools <span aria-hidden="true">↓</span></a>
-          </div>
-          <div class="world-proof"><span>DESIGN</span><span></span><span>VERIFY</span><span></span><span>DOCUMENT</span></div>
+        <div class="world-topline">
+          <span class="world-brand"><i></i> New Delhi, India</span>
+          <button type="button" class="world-view" aria-pressed="false" data-world-view><span aria-hidden="true">◇</span> 3D view</button>
         </div>
-        <div class="world-hud" aria-hidden="true"><span data-world-scene-code>01 · SYSTEM VIEW</span><strong data-world-scene-title>SIGNAL ATLAS</strong><span>CONCEPTUAL 3D MODEL · NOT A FABRICATED CHIP</span></div>
+        <div class="world-text">
+          <span class="world-kicker" data-world-kicker>Electronics &amp; Communication · DTU ’28</span>
+          <h1 id="world-title" data-world-title>Aakash<em>.</em></h1>
+          <div class="world-summary"><p class="world-intro" data-world-description>I design analog circuits, write RTL and build embedded systems.</p>
+          <div class="world-actions">
+            <a class="world-cta" data-world-link href="#work">View projects <span aria-hidden="true">↗</span></a>
+            <a class="world-quick" href="#launchpad">Study tools <span aria-hidden="true">↓</span></a>
+          </div>
+          </div>
+        </div>
+        <div class="world-hud" aria-hidden="true"><span data-world-scene-code>01 · SYSTEM VIEW</span><strong data-world-scene-title>SIGNAL ATLAS</strong><span>CONCEPTUAL MODEL</span></div>
         <div class="world-controls">
-          <div class="world-navigation" role="group" aria-label="Explore engineering chapters">
+          <div class="world-navigation" role="group" aria-label="View projects chapters">
             <button type="button" data-world-chapter="0" aria-pressed="true"><b>01</b><span>Overview</span></button>
             <button type="button" data-world-chapter="1" aria-pressed="false"><b>02</b><span>Analog</span></button>
             <button type="button" data-world-chapter="2" aria-pressed="false"><b>03</b><span>Digital</span></button>
@@ -85,7 +97,7 @@
             <button type="button" class="world-motion" data-world-motion aria-pressed="false">Pause motion</button>
           </div>
         </div>
-        <div class="world-scroll-hint" aria-hidden="true"><span>SCROLL TO TRAVEL</span><i>↓</i></div>
+        <div class="world-scroll-hint" aria-hidden="true"><span>Scroll to explore</span><i>↓</i></div>
       </div>
       <noscript><p class="world-no-js">Explore my work through the <a href="#work">project showcase</a> or open the <a href="#launchpad">study tools</a>. The interactive tour needs JavaScript.</p></noscript>
     </section>
@@ -222,7 +234,7 @@
     <section class="studio-launchpad" id="launchpad" aria-labelledby="launchpad-title">
       <div class="studio-launchpad-heading">
         <div><span class="section-kicker">Your workspace</span><h2 id="launchpad-title" tabindex="-1">Start your next task.</h2></div>
-        <p>Exam practice, communication, engineering tools and DTU notes.</p>
+        <p>Choose a tool to start practising, designing or building.</p>
       </div>
       <div class="studio-tool-grid">
         <a class="studio-tool is-primary" href="test-centre/#/workspace/gate/pyp">
