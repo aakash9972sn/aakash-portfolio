@@ -2,6 +2,11 @@
 
 .mobile-brand{display:none}.speak-grid{align-items:start}.speak-grid .speech-room{grid-column:1;grid-row:1;min-height:470px;display:flex;flex-direction:column;justify-content:center}.speak-grid>.panel{grid-column:2;grid-row:1}.speech-room .room-controls button{min-width:84px}.speech-room input[type=checkbox]{accent-color:#d9edaa}.speech-room #mic-status{min-height:2.5em}#theme{font-size:21px;line-height:1;min-width:46px;min-height:46px}.dark #theme{color:#f5e9bb}@media(max-width:650px){.mobile-brand{display:block;font:22px/1.15 Georgia,serif;font-weight:bold}.mobile-brand+#crumb{display:none}.speak-grid .speech-room{grid-column:1;grid-row:1;min-height:0;padding:22px 16px}.speak-grid>.panel{grid-column:1;grid-row:2}.speech-room .orb{width:112px;height:112px;margin:12px auto}.speech-room .wave i{max-height:70px}.hero-copy{padding-bottom:8px}.hero .art{min-height:175px}.hero h1{margin:12px 0}.hero p{margin:12px 0}.hero .primary{margin-top:4px}}
 
+.hero-tutor-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 13px;margin:8px 2px;color:#eef4dc;font-weight:700;text-decoration:underline;text-underline-offset:3px}.hero-tutor-link:hover{color:#d9edaa}.tutor-entry{margin-bottom:16px}.tutor-launch{display:inline-block;border-radius:13px;background:var(--lime);color:#19392c;padding:12px 16px;font-weight:800;text-decoration:none}.tutor-launch:hover{background:#cce392}@media(max-width:650px){.tutor-entry{padding:13px}.tutor-entry h3{font-size:20px}.tutor-entry p{font-size:12px}.tutor-entry .badge{display:none}.tutor-launch{padding:8px 10px;font-size:12px}.hero-tutor-link{min-height:36px;padding:4px 8px;margin:3px 0}}
+
+@media(max-width:650px){.tutor-entry{padding:0;margin-bottom:12px}.tutor-entry .eyebrow{font-size:8px;letter-spacing:.7px}.tutor-entry .tutor-launch{min-height:40px;display:inline-flex;align-items:center}}
+
+
 /* The in-app speaking artwork is kept in the service worker's offline set. */
 .layout .hero {
   background:linear-gradient(90deg,#071412 5%,#081613db 39%,#08161336 74%),

@@ -11,6 +11,7 @@ const {registerGateDigitizer} = require('./src/services/gate-digitizer');
 const { registerPypPDFRoute } = require('./src/routes/pyp-pdf');
 const { attachLiveRelay } = require('./src/live-relay');
 const {mountOSM} = require('./src/routes/osm');
+const {registerAanganTutor} = require('./src/routes/aangan-tutor');
 const { isConfigured: postgresConfigured } = require('./src/db');
 
 const app = express();
@@ -314,6 +315,7 @@ registerPortableRoutes(app, express, createGeminiClient);
 registerPypPDFRoute(app);
 registerGateDigitizer(app, createGeminiClient, MODEL_ID);
 mountOSM(app);
+registerAanganTutor(app,{createClient:createGeminiClient,model:MODEL_ID});
 
 app.get('/api/health', (req, res) => {
   const configured = Boolean(process.env.GEMINI_API_KEY);

@@ -5,6 +5,8 @@ on:
     paths:
       - 'aangan/**'
       - 'scripts/aangan-academy-browser.mjs'
+      - 'scripts/aangan-tutor-browser.mjs'
+      - 'src/routes/aangan-tutor.js'
       - '.github/workflows/aangan-academy-browser.yml'
   workflow_dispatch:
 permissions:
@@ -21,6 +23,7 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install chromium --with-deps
       - run: node scripts/aangan-academy-browser.mjs
+      - run: node scripts/aangan-tutor-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
