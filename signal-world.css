@@ -101,3 +101,17 @@
 @media(prefers-reduced-motion:reduce){
  .site-home .signal-world *{transition:none!important;animation:none!important}
 }
+
+/* Reserve space for the existing fixed Quick Search and Ask AI launchers.
+   The chapter controls are always above them, including on small screens. */
+.site-home .signal-world:not(.world-ready) .world-controls {display:none}
+.site-home .world-controls {bottom:52px;border-bottom:1px solid #ffffff14}
+.site-home .world-scroll-hint {bottom:145px}
+.site-home .world-hud {bottom:164px}
+.site-home .world-text {padding-bottom:75px}
+.site-home .world-backdrop {background:radial-gradient(ellipse at 74% 46%,var(--world-accent,#78e1dc) 0%,#173246 33%,#0b1827 69%);opacity:.10}
+@media(max-width:760px){
+ .site-home .world-text {padding-bottom:0}
+ .site-home .world-controls {bottom:auto;margin-bottom:58px}
+ .site-home .world-hud {bottom:182px}
+}

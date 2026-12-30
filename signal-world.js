@@ -9,11 +9,12 @@
   if(!root||!stage||!canvas)return;
   const ctx=canvas.getContext('2d',{alpha:true});
   if(!ctx)return;
+  root.classList.add('world-ready');
   const chapters=[
-    {k:'01 / OVERVIEW · DTU ECE ’28',headline:'Follow the',em:'signal.',description:"From circuit theory to working systems. I’m Aakash, an ECE student exploring analog electronics, RTL and embedded hardware.",cta:'Explore engineering',href:'#work',code:'01 · SYSTEM VIEW',name:'SIGNAL ATLAS',cam:[0,0,0,18,.89,.55],accent:'#78e1dc'},
-    {k:'02 / ANALOG · CIRCUIT BEHAVIOUR',headline:'Make the',em:'signal clear.',description:'Biasing, gain and feedback. Explore the analog circuit analysis workshop notes, with equations, test points and documented limits.',cta:'Open analog workshop',href:'analog-circuit-analysis-design.html',code:'02 · AMPLIFICATION',name:'BIAS / GAIN',cam:[-4.2,.35,-1.2,9.7,.78,-.36],accent:'#ffd096'},
-    {k:'03 / DIGITAL · RTL & LOGIC',headline:'Make the',em:'bits work.',description:'Binary arithmetic, sign extension and overflow. Explore the interactive signed-adder learning lab before implementing the RTL in Vivado.',cta:'Open Signed Adder Lab',href:'rtl-lab/signed-adder-explorer.html',code:'03 · DIGITAL DATAPATH',name:'RTL / LOGIC',cam:[1.7,.6,-1.7,9.0,.93,.11],accent:'#9ec9ff'},
-    {k:'04 / EMBEDDED · HARDWARE SYSTEMS',headline:'Connect the',em:'real world.',description:'From electromagnetic coupling to RFID card identification. Inspect the conceptual wiring, reference setup and interactive system-design examples.',cta:'Open RFID case study',href:'rfid-card-detection.html',code:'04 · RADIO / INTERFACE',name:'RFID / SPI',cam:[4.7,.3,1.7,10.2,.83,.42],accent:'#a1f1b7'},
+    {k:'01 / OVERVIEW · DTU ECE ’28',headline:'Follow the',em:'signal.',description:"From circuit theory to working systems. I’m Aakash, an ECE student exploring analog electronics, RTL and embedded hardware.",cta:'Explore engineering',href:'#work',code:'01 · SYSTEM VIEW',name:'SIGNAL ATLAS',cam:[0,0,0,21,.91,.60],accent:'#78e1dc'},
+    {k:'02 / ANALOG · CIRCUIT BEHAVIOUR',headline:'Make the',em:'signal clear.',description:'Biasing, gain and feedback. Explore the analog circuit analysis workshop notes, with equations, test points and documented limits.',cta:'Open analog workshop',href:'analog-circuit-analysis-design.html',code:'02 · AMPLIFICATION',name:'BIAS / GAIN',cam:[-4.3,.35,-1.45,10.4,.78,-.36],accent:'#ffd096'},
+    {k:'03 / DIGITAL · RTL & LOGIC',headline:'Make the',em:'bits work.',description:'Binary arithmetic, sign extension and overflow. Explore the interactive signed-adder learning lab before implementing the RTL in Vivado.',cta:'Open Signed Adder Lab',href:'rtl-lab/signed-adder-explorer.html',code:'03 · DIGITAL DATAPATH',name:'RTL / LOGIC',cam:[2.7,.35,-3.12,9.8,.88,.22],accent:'#9ec9ff'},
+    {k:'04 / EMBEDDED · HARDWARE SYSTEMS',headline:'Connect the',em:'real world.',description:'From electromagnetic coupling to RFID card identification. Inspect the conceptual wiring, reference setup and interactive system-design examples.',cta:'Open RFID case study',href:'rfid-card-detection.html',code:'04 · RADIO / INTERFACE',name:'RFID / SPI',cam:[4.55,.32,1.8,9.7,.80,.42],accent:'#a1f1b7'},
     {k:'05 / WORKSPACE · LEARN BY BUILDING',headline:'Turn ideas',em:'into practice.',description:'A working Test Centre, Aangan speaking practice, Figure Studio and engineering notes. Choose the next task without leaving the portfolio.',cta:'Open study launchpad',href:'#launchpad',code:'05 · THE WORKSPACE',name:'PLAN / BUILD / VERIFY',cam:[0,0,0,19.2,.96,-.28],accent:'#b7e3ff'}
   ];
   const els={
@@ -105,9 +106,10 @@
   // A compact scene graph of shaded solid shapes and circuit traces.
   const scene=[];
   const V=(x,y,z)=>[x,y,z];
-  const poly=(p,fill,stroke='',weight=.7)=>scene.push({kind:'poly',p,fill,stroke,weight});
-  const line=(p,stroke,weight=1,glow=0)=>scene.push({kind:'line',p,stroke,weight,glow});
-  const label=(x,y,z,text,color='#9fbdca',size=10)=>scene.push({kind:'text',p:[V(x,y,z)],text,color,size});
+  let solidLayer=2;
+  const poly=(p,fill,stroke='',weight=.7,layer=solidLayer)=>scene.push({kind:'poly',p,fill,stroke,weight,layer});
+  const line=(p,stroke,weight=1,glow=0)=>scene.push({kind:'line',p,stroke,weight,glow,layer:1});
+  const label=(x,y,z,text,color='#9fbdca',size=10)=>scene.push({kind:'text',p:[V(x,y,z)],text,color,size,layer:4});
   const topPalette={top:'#244459',front:'#152937',right:'#101c2a',back:'#162e42',left:'#263849',edge:'#456779'};
   const brass={top:'#d6bc78',front:'#8f7747',right:'#635136',back:'#a58d51',left:'#b09b65',edge:'#d7c38e'};
   const chip={top:'#415566',front:'#182a39',right:'#12212c',back:'#223c4a',left:'#263c4b',edge:'#68869a'};
@@ -121,7 +123,7 @@
     poly([A,B,F,E],m.back,m.edge,.5);poly([B,C,G,F],m.right,m.edge,.52);
     poly([C,D,H,G],m.front,m.edge,.6);poly([D,A,E,H],m.left,m.edge,.5);poly([E,F,G,H],m.top,m.edge,.75);
   }
-  function rect(x,z,w,d,y,fill,stroke='',weight=.5){poly([V(x-w/2,y,z-d/2),V(x+w/2,y,z-d/2),V(x+w/2,y,z+d/2),V(x-w/2,y,z+d/2)],fill,stroke,weight)}
+  function rect(x,z,w,d,y,fill,stroke='',weight=.5){poly([V(x-w/2,y,z-d/2),V(x+w/2,y,z-d/2),V(x+w/2,y,z+d/2),V(x-w/2,y,z+d/2)],fill,stroke,weight,y>.30?3:1)}
   function path(coords,y,color,weight=.8,glow=0){line(coords.map(([x,z])=>V(x,y,z)),color,weight,glow)}
   function pad(x,z,w=.12,d=.12){rect(x,z,w,d,.101,'#c6aa74','#f5d69c',.4)}
   function smallChip(x,z,w=1,d=.65,accent=pale){
@@ -129,10 +131,13 @@
     box(x,.48,z,w*.68,.035,d*.65,accent);
     for(let i=0;i<5;i++){const px=x-w/2+.12+i*(w-.24)/4;box(px,.12,z-d/2-.085,.075,.055,.17,brass);box(px,.12,z+d/2+.085,.075,.055,.17,brass);}
   }
-  // Floating board layers and gold edge.
+  // Floating board layers and gold edge. Back plane is rendered before
+  // components, so a large far board polygon can never obscure mounted ICs.
+  solidLayer=0;
   box(0,-.57,0,14.6,.08,9.5,{top:'#1e4054',front:'#0d202d',right:'#122b3a',back:'#132c3b',left:'#1c3648',edge:'#457483'});
   box(0,-.40,0,14.3,.10,9.2,brass);
   box(0,-.26,0,14.15,.35,9.05,{top:'#1b3c47',front:'#18303c',right:'#112632',back:'#172e3b',left:'#23444f',edge:'#407483'});
+  solidLayer=2;
   rect(0,0,13.8,8.7,.091,'#204a50','#638e88',.9);
   // Fine silk grid and vias, deterministic placement.
   for(let x=-6.6;x<=6.6;x+=.55){path([[x,-4.2],[x,4.2]],.094,'#365c5b',.30)}
@@ -220,7 +225,7 @@
     };
     // Atmospheric light cone + separate vignette in CSS to maintain text contrast.
     const grad=ctx.createRadialGradient(cx,cy,12,cx,cy,Math.max(width,height)*.65);
-    grad.addColorStop(0,'rgba(91,190,204,.18)');grad.addColorStop(.45,'rgba(38,100,139,.10)');grad.addColorStop(1,'rgba(4,16,24,0)');
+    grad.addColorStop(0,chapters[Math.round(p)].accent+'32');grad.addColorStop(.45,'rgba(38,100,139,.10)');grad.addColorStop(1,'rgba(4,16,24,0)');
     ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);
     // Geometric starfield is deliberately fixed, with tiny depth cues.
     for(let i=0;i<48;i++){
@@ -240,8 +245,8 @@
     // A luminous signal travels along a single route through the layers.
     const route=[[-6.55,0],[-5.25,0],[-4.7,-.5],[-2.3,-.5],[-1.5,0],[1.5,0],[2.25,-.55],[3.25,-.55],[4.0,.2],[6.4,.2]];
     const projected=route.map(v=>project(V(v[0],.22,v[1])));
-    if(!projected.some(v=>!v))shapes.push({kind:'line',pp:projected,depth:projected.reduce((n,v)=>n+v[2],0)/projected.length,stroke:chapters[Math.round(p)].accent,weight:1.8,glow:8});
-    shapes.sort((a,b)=>b.depth-a.depth);
+    if(!projected.some(v=>!v))shapes.push({kind:'line',pp:projected,depth:projected.reduce((n,v)=>n+v[2],0)/projected.length,stroke:chapters[Math.round(p)].accent,weight:1.8,glow:8,layer:1});
+    shapes.sort((a,b)=>a.layer-b.layer||b.depth-a.depth);
     for(const s of shapes){
       const pp=s.pp;
       if(s.kind==='text'){
@@ -255,6 +260,12 @@
     // Focus ring on the selected subsystem (a conceptual camera HUD, not test output).
     const focus=[V(0,.98,0),V(-4.4,.62,-1.55),V(2.9,.42,-3.3),V(4.55,.59,1.88),V(0,.98,0)];
     const i=Math.round(p),q=project(focus[i]);
+    // One moving light pulse follows the native scroll position. No autoplay.
+    if(!projected.some(v=>!v)){
+      const travel=clamp(p/4,0,1)*(projected.length-1),k=Math.min(projected.length-2,Math.floor(travel)),frac=travel-k;
+      const x=lerp(projected[k][0],projected[k+1][0],frac),y=lerp(projected[k][1],projected[k+1][1],frac);
+      ctx.fillStyle='#e2fff5';ctx.shadowColor=chapters[i].accent;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,y,3.3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    }
     if(q&&!mobile){
       const size=clamp(q[3]*.42,18,45);
       ctx.strokeStyle=chapters[i].accent;ctx.globalAlpha=.72;
