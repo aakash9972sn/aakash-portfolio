@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, mkdir, stat } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import assert from 'node:assert/strict';
 const root=process.cwd(), output='figure-coach-previews';
@@ -9,7 +9,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
 const server=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://127.0.0.1');
-  const file=resolve(root,'.'+url.pathname);
+  let file=resolve(root,'.'+url.pathname);if((await stat(file)).isDirectory())file=resolve(file,'index.html');
   if(!file.startsWith(root+'/'))throw Error('bad path');
   const data=await readFile(file);
   res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream'}).end(data);
@@ -18,9 +18,12 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+
+const wrap=top=>new Proxy(top,{get(target,prop){if(['locator','getByRole','waitForFunction','evaluate'].includes(prop)){return (...args)=>{const f=target.frames().find(f=>f.url().includes('/aangan/drills.html'));if(!f)throw Error('Question bank frame missing');return f[prop](...args)}}const v=target[prop];return typeof v==='function'?v.bind(target):v}});
+const loaded=async top=>{await top.waitForURL('**/aangan/#drills');await top.frameLocator('#drill-frame').locator('#qPrompt').waitFor();await top.waitForFunction(()=>!!document.querySelector('#drill-frame')?.contentWindow?.AanganDrills)};
 try {
  const context=await browser.newContext({viewport:{width:1360,height:960},acceptDownloads:true,reducedMotion:'reduce'});
- const page=await context.newPage();
+ const top=await context.newPage();let page=top;
  let aiCalls=0;
  await context.route('**/api/ai/image',route=>{aiCalls++;return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Simulated backend unavailable'})})});
  const visible=async selector=>{await page.locator(selector).waitFor({state:'visible',timeout:20000});assert.equal(await page.locator(selector).isVisible(),true)};
@@ -55,7 +58,7 @@ try {
  assert.equal(await viewportOK(),true);
  await screenshot('figure-mobile');
  await page.setViewportSize({width:1360,height:960});
- await page.goto(origin+'/placement-english-coach.html');
+ await top.goto(origin+'/placement-english-coach.html');await loaded(top);page=wrap(top);
  await page.waitForFunction(()=>document.getElementById('qPrompt').textContent.trim().length>0);
  await visible('#view-practice');
  assert.equal(await page.locator('#modeTabs button').count(),5);
@@ -90,13 +93,14 @@ try {
  await visible('#tenseGrid');
  assert.equal(await page.locator('#tenseGrid>div').count(),12);
  await screenshot('aangan-progress-desktop');
- await page.locator('#themeToggleBtn').click();
+ await top.locator('#theme').click();
  assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),true);
  await screenshot('aangan-progress-dark');
- await page.reload();
+ await top.reload();await loaded(top);
  await page.waitForFunction(()=>document.getElementById('statAttempted').textContent==='1');
- await page.locator('#themeToggleBtn').click();
+ await top.locator('#theme').click();
  await page.setViewportSize({width:390,height:844});
+ assert.equal(await top.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  assert.equal(await viewportOK(),true);
  await screenshot('aangan-practice-mobile');
  await page.locator('#openPortfolioBtn').click();

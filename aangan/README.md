@@ -79,3 +79,6 @@ CI. Do not infer phonemes, true speech timing, accent, or proficiency from text.
 - [ ] Community/tutor booking only with moderation and privacy controls;
   secure database/admin tools, cost monitoring, operational budgets, and
   production accessibility/security/device testing.
+
+## Unified Aangan entry point
+Open `/aangan/` for all six navigation views. AI conversation is a view within Speak (\`#tutor\`); the existing question bank, answer history and skill scores are internal modules of the same application. The old public placement-coach and tutor URLs redirect into the canonical app. Existing academy and question-bank records keep their original storage keys and origin; no destructive migration or account synchronization is claimed. The drill engine is isolated in a same-origin frame to retain its existing question catalogue, evaluation, audio and history without CSS conflicts. Hosted AI remains dependent on sign-in, consent, device speech availability and backend quota.
