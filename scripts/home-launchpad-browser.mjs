@@ -22,7 +22,7 @@ const browser = await chromium.launch({headless:true});
 const links=[
  'test-centre/#/workspace/gate/pyp',
  'test-centre/',
- 'placement-english-coach.html',
+ 'aangan/',
  'figure-studio.html',
  'rtl-lab/signed-adder-explorer.html',
  '#workshops'
