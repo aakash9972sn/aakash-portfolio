@@ -10,6 +10,7 @@ const { registerPortableRoutes, sources } = require('./src/routes/portable-api')
 const {registerGateDigitizer} = require('./src/services/gate-digitizer');
 const { registerPypPDFRoute } = require('./src/routes/pyp-pdf');
 const { attachLiveRelay } = require('./src/live-relay');
+const {attachAanganLiveRelay,enabled: aanganLiveEnabled}=require('./src/aangan-live-relay');
 const {mountOSM} = require('./src/routes/osm');
 const {registerAanganTutor} = require('./src/routes/aangan-tutor');
 const { isConfigured: postgresConfigured } = require('./src/db');
@@ -329,6 +330,7 @@ app.get('/api/health', (req, res) => {
     deepModel: DEEP_MODEL_ID,
     postgresConfigured: postgresConfigured(),
     liveEnabled: process.env.ENABLE_LIVE_AUDIO === 'true' && configured,
+    aanganLiveEnabled:aanganLiveEnabled(),
   });
 });
 
@@ -722,7 +724,7 @@ const PRIVATE_ROOT_FILES = new Set([
 ]);
 const PRIVATE_PATH_PREFIXES = [
   '/node_modules/','/src/db/','/src/security/','/src/routes/',
-  '/src/live-relay.js','/scripts/','/tests/','/.git/',
+  '/src/live-relay.js','/src/aangan-live-relay.js','/scripts/','/tests/','/.git/',
   '/.github/','/workers/'
 ];
 function canonicalFrontendURL(){
@@ -781,6 +783,7 @@ if (require.main === module && !process.env.VERCEL) {
     console.log(`Server listening on http://${HOST}:${PORT}`);
   });
   attachLiveRelay(server, ALLOWED_ORIGINS);
+  attachAanganLiveRelay(server, ALLOWED_ORIGINS);
 }
 module.exports = app;
 

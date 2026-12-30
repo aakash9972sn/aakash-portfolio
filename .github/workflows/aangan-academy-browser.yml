@@ -7,6 +7,9 @@ on:
       - 'scripts/aangan-academy-browser.mjs'
       - 'scripts/aangan-tutor-browser.mjs'
       - 'scripts/aangan-daily-browser.mjs'
+      - 'scripts/aangan-live-browser.mjs'
+      - 'tests/aangan-live-relay.test.cjs'
+      - 'src/aangan-live-relay.js'
       - 'scripts/aangan-assessment-browser.mjs'
       - 'scripts/aangan-assessment-unit.cjs'
       - 'tests/aangan-daily.test.cjs'
@@ -31,6 +34,8 @@ jobs:
       - run: node --test tests/aangan-daily.test.cjs scripts/aangan-assessment-unit.cjs
       - run: node scripts/aangan-daily-browser.mjs
       - run: node scripts/aangan-assessment-browser.mjs
+      - run: node --test tests/aangan-live-relay.test.cjs
+      - run: node scripts/aangan-live-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

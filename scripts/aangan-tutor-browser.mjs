@@ -29,13 +29,13 @@ try{
  });
  const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));let rejectLeave=false;p.on('dialog',d=>rejectLeave?d.dismiss():d.accept());
  const old=await ctx.newPage();old.on('pageerror',e=>errs.push(e.message));old.on('dialog',d=>d.accept());
- await old.goto(origin+'/aangan/');await old.locator('[data-go=speak]').first().click();await old.locator('#transcript').fill('Unsent academy draft');
- await p.goto(origin+'/aangan/');await p.getByRole('link',{name:'Talk with AI →'}).click();await p.waitForURL('**/#tutor');
+ await old.goto(origin+'/aangan/');await old.getByRole('button',{name:'Speak',exact:true}).click();await old.getByRole('button',{name:'Guided speaking',exact:true}).click();await old.locator('#transcript').fill('Unsent academy draft');
+ await p.goto(origin+'/aangan/');await p.getByRole('link',{name:'Talk with AI →'}).click();await p.waitForURL('**/#live');await p.locator('#live-root').waitFor();await p.goBack();await p.locator('.hero h1').waitFor();assert.equal(new URL(p.url()).hash,'');await p.goForward();await p.locator('#live-root').waitFor();await p.locator('#live-fallback').click();await p.waitForURL('**/#tutor');
  await p.screenshot({path:out+'/tutor-home-desktop.png'});
  assert.equal(requests,0);assert.equal(await p.locator('#start').isDisabled(),true);assert.equal(await p.evaluate(()=>voiceTest.starts),0);
- await p.goBack();await p.locator('.hero h1').waitFor();assert.equal(new URL(p.url()).hash,'');await p.goForward();await p.locator('#start').waitFor();assert.match(p.url(),/#tutor$/);
+ await p.goBack();await p.locator('#live-root').waitFor();await p.goForward();await p.locator('#start').waitFor();assert.match(p.url(),/#tutor$/);
  await p.locator('#sign-in').click();await p.waitForFunction(()=>document.querySelector('#account-state').textContent==='Test Learner');assert.equal(await p.locator('#start').isDisabled(),true);
- await p.locator('#consent').check();await p.locator('#goal').selectOption('Placement HR interview');await p.locator('#start').click();await p.locator('[data-state=ready]').waitFor();
+ await p.locator('#handsfree').uncheck();await p.locator('#consent').check();await p.locator('#goal').selectOption('Placement HR interview');await p.locator('#start').click();await p.locator('[data-state=ready]').waitFor();
  assert.equal(await p.evaluate(()=>voiceTest.starts),0);assert.equal(requests,0);assert.match(await p.locator('#subtitle').innerText(),/introduce yourself/);
  await p.locator('#answer').fill('Synthetic unsent draft');rejectLeave=true;await p.goBack();await p.waitForURL('**/#tutor');await p.locator('#answer').waitFor();assert.equal(await p.locator('#answer').inputValue(),'Synthetic unsent draft');rejectLeave=false;await p.locator('#answer').fill('');
  await p.locator('#listen-turn').click();await p.waitForFunction(()=>voiceTest.starts===1);
@@ -67,7 +67,7 @@ try{
  after=await stale.evaluate(()=>JSON.parse(localStorage.getItem('aangan.academy.v1')));
  assert.equal(after.events.length,0,'reset must not restore stale summary');assert.equal(after.mistakes.length,0);assert.equal(after.profile.name,'');
  await p.getByRole('button',{name:'Review',exact:true}).click();await p.locator('#view .page-title').waitFor();assert.match(p.url(),/#review$/);assert.equal(await p.locator('#voice-orb').count(),0);
- await p.getByRole('button',{name:'Speak',exact:true}).click();await p.getByRole('button',{name:'AI conversation',exact:true}).click();await p.locator('#start').waitFor();assert.equal(await p.locator('#start').isDisabled(),true);
+ await p.getByRole('button',{name:'Speak',exact:true}).click();await p.getByRole('button',{name:'Automatic voice',exact:true}).click();await p.locator('#start').waitFor();assert.equal(await p.locator('#start').isDisabled(),true);
  assert.deepEqual(errs,[]);
  for(const w of [320,360,390,768,1024]){const c=await browser.newContext({viewport:{width:w,height:844},reducedMotion:'reduce'});const x=await c.newPage();await x.goto(origin+'/aangan/tutor.html');await x.locator('#start').waitFor();assert.equal(await x.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'width '+w);if(w===390)await x.screenshot({path:out+'/tutor-home-390.png'});await c.close()}
  console.log('PASS: auth gate, consent, manual transcript, genuine endpoint contract via isolated fixture, exact correction evidence, hands-free turn, pause, provider failure, opt-out, local summary, mobile layouts');

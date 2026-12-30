@@ -112,6 +112,7 @@ $('more-examples').onclick=()=>quickPrompt('Give two different examples of the p
 $('rephrase').onclick=()=>quickPrompt('Suggest a more natural way to express my previous answer while keeping the same meaning.');$('answer').oninput=()=>setState(state);$('replay').onclick=()=>say(lastReply,false);
 $('save-summary').onclick=()=>{if(active||!turns||saved||!finished)return;const success=writeLocal(s=>{if(!Array.isArray(s.events))s.events=[];s.events.push({id:crypto.randomUUID?.()||String(Date.now()),type:'ai-tutor',day:new Date().toLocaleDateString('en-CA'),at:Date.now(),seconds:0,voiceCaptureSeconds:voiceSeconds,turns,mode:$('goal').value});s.events=s.events.slice(-2000)});if(success){saved=true;$('summary-status').textContent='Practice summary saved locally. No conversation text was stored.';setState('ended')}else $('summary-status').textContent='Could not save local practice summary.';};
 const hide=()=>end('Page closed'),visibility=()=>{if(document.hidden&&active)end('Session stopped when the page left the foreground.')};window.addEventListener('pagehide',hide);document.addEventListener('visibilitychange',visibility);
+if(window.AanganAutoVoiceRequested===true&&SR){$('handsfree').checked=true;window.AanganAutoVoiceRequested=false;}
 if(!SR){$('handsfree').disabled=true;$('mic-language').disabled=true;status('Speech recognition is not available here. After sign-in, typed conversation and device voice still work.')}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setState('idle');
