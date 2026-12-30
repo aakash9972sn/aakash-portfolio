@@ -1,0 +1,31 @@
+name: Signal Atlas cinematic portfolio browser verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'signal-world.css'
+      - 'signal-world.js'
+      - 'scripts/signal-world-browser.mjs'
+      - '.github/workflows/signal-world-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install chromium --with-deps
+      - run: node scripts/signal-world-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signal-world-screenshots
+          path: signal-world-screenshots/*.png
+          retention-days: 7
