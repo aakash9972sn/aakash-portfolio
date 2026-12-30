@@ -33,12 +33,114 @@
   const motionOff=()=>manualPause||reduced.matches;
   const view=root.querySelector('[data-world-view]');
   const shots=[...root.querySelectorAll('.world-backdrop img')];
-  let model=false;
+  // Keep the original gallery and direct links intact while the cinematic
+  // enhancement loads. On an asset failure the gallery remains navigable.
+  let film;
+  const controls=document.createElement('div');
+  controls.className='film-tools';
+  controls.innerHTML=`
+            <button type="button" class="film-play" aria-pressed="false" hidden>Play tour</button>
+            <button type="button" class="film-sound" aria-pressed="true" hidden title="Mute tour sound" aria-label="Mute tour sound">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="sound-on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/>
+              </svg>
+            </button>`;
+  const play=controls.querySelector('.film-play');
+  root.querySelector('.world-navigation').setAttribute('aria-label','Explore engineering chapters');
+  async function prepareFilm(){
+    const frames=['lenses','valley','silicon','metro','desk'].map(name=>{
+      const image=new Image();
+      image.src='assets/film/'+name+'.webp';
+      return image;
+    });
+    try{
+      await Promise.all([import('./signal-film.js?v=1'),...frames.map(image=>image.decode())]);
+      film=window.createSignalFilm(ctx,frames);
+      root.querySelector('.world-brand').replaceWith(controls);
+      syncMode();
+    }catch(error){
+      console.warn('Using static portfolio gallery',error);
+    }
+  }
+  const copy=root.querySelector('.world-text');
+  let model=false,playing=false,sceneTime=0,elapsed=0,idleTimer=0;
+  const interval=4600;
+  const hold=1250;
+  const sound=controls.querySelector('.film-sound');
+  let audio,track,source;
+  function silence(){
+    if(source){source.stop();source.disconnect();source=null;}
+  }
+  function playEffects(){
+    if(!playing||sound.getAttribute('aria-pressed')!=='true'||!window.signalFoley)return;
+    try{
+      audio??=new AudioContext();
+      audio.resume().catch(()=>{sound.hidden=true;});
+      if(!track){
+        const rate=24000,duration=4*interval/1000;
+        track=audio.createBuffer(1,Math.round(rate*duration),rate);
+        track.copyToChannel(window.signalFoley(rate,duration,interval/1000,hold/1000),0);
+      }
+      silence();
+      source=audio.createBufferSource();
+      source.buffer=track;
+      source.connect(audio.destination);
+      source.start(0,Math.min(track.duration,elapsed/1000));
+    }catch{sound.hidden=true;}
+  }
+  sound.addEventListener('click',()=>{
+    const on=sound.getAttribute('aria-pressed')!=='true';
+    sound.setAttribute('aria-pressed',String(on));
+    sound.setAttribute('aria-label',on?'Mute tour sound':'Enable tour sound');
+    sound.title=on?'Mute tour sound':'Enable tour sound';
+    if(on)playEffects();else silence();
+  });
+
+  function stopTour(){
+    if(!playing)return;
+    playing=false;silence();
+    play.textContent='Play tour';
+    play.setAttribute('aria-pressed','false');
+  }
+  function advance(dt){
+    elapsed+=dt;
+    const step=Math.floor(elapsed/interval);
+    const travel=clamp((elapsed%interval-hold)/(interval-hold),0,1);
+    target=position=Math.min(4,step+travel);
+    tween=false;
+    if(root.classList.contains('world-scroll-enabled')){
+      const start=root.getBoundingClientRect().top+scrollY;
+      window.scrollTo({top:start+(root.offsetHeight-stage.offsetHeight)*position/4,behavior:'instant'});
+    }
+    show(Math.round(position));
+    if(position===4)stopTour();
+  }
+  play.addEventListener('click',()=>{
+    if(playing){stopTour();choose(Math.round(position));return;}
+    if(motionOff())return;
+    if(model)view.click();
+    if(position>3.94){choose(0);position=0;}
+    elapsed=position<.03?0:Math.floor(position)*interval+hold+(position%1)*(interval-hold);
+    playing=true;playEffects();play.textContent='Stop tour';play.setAttribute('aria-pressed','true');
+    last=performance.now();schedule();
+  });
+  for(const name of ['wheel','touchstart','pointerdown','keydown']){
+    window.addEventListener(name,e=>{
+      if(play.contains(e.target)||sound.contains(e.target)||e.key==='Tab')return;
+      stopTour();
+    },{passive:true});
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopTour();
+    else schedule();
+  });
+  shots.forEach(img=>img.addEventListener('load',()=>schedule()));
   view.addEventListener('click',()=>{
+    stopTour();
     model=!model;
     root.classList.toggle('model-view',model);
     view.setAttribute('aria-pressed',String(model));
-    view.lastChild.textContent=model?' Photo view':' 3D view';
+    view.lastChild.textContent=model?' Film view':' 3D view';
     schedule();
   });
   function syncMode(){
@@ -47,7 +149,9 @@
     els.motion.textContent=reduced.matches?'Reduced motion on':manualPause?'Resume motion':'Pause motion';
     els.motion.setAttribute('aria-pressed',String(motionOff()));
     els.motion.disabled=reduced.matches;
-    if(motionOff()){position=target;pointer=[0,0];}
+    play.hidden=motionOff()||!film;
+    sound.hidden=play.hidden||!window.AudioContext;
+    if(motionOff()){stopTour();position=target=Math.round(target);pointer=[0,0];}
     schedule();
   }
   function show(n){
@@ -70,7 +174,7 @@
     root.style.setProperty('--world-accent',s.accent);
   }
   function scrollState(){
-    if(!root.classList.contains('world-scroll-enabled'))return;
+    if(playing||!root.classList.contains('world-scroll-enabled'))return;
     const r=root.getBoundingClientRect(), total=Math.max(1,root.offsetHeight-stage.offsetHeight);
     const sticky=parseFloat(getComputedStyle(stage).top)||0;
     // Camera progresses with native scrolling, not intercepted scroll events.
@@ -78,17 +182,19 @@
     if(target===next)return;
     target=next;
     if(motionOff())target=Math.round(target);
-    show(Math.round(target));tween=!motionOff();schedule();
+    if(motionOff())show(target);
+    tween=!motionOff();schedule();
   }
   function choose(n){
+    stopTour();
     n=clamp(n,0,chapters.length-1);
     if(root.classList.contains('world-scroll-enabled')){
       const start=root.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);
       const distance=Math.max(0,root.offsetHeight-stage.offsetHeight);
       window.scrollTo({top:start+(distance*n/(chapters.length-1)),behavior:'instant'});
     }
-    target=n;show(n);
-    if(motionOff()||Math.abs(position-target)>1.1)position=target;
+    target=n;
+    if(motionOff()||Math.abs(position-target)>1.1){position=target;show(n);}
     tween=!motionOff();schedule();
   }
   buttons.forEach((b,i)=>{
@@ -114,7 +220,7 @@
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(stage);
   function resize(){
     const r=stage.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);
-    dpr=Math.min(1.75,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    dpr=Math.min(1.65,window.devicePixelRatio||1,1600/Math.max(width,height));canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     schedule();
   }
 
@@ -289,78 +395,38 @@
       ctx.beginPath();ctx.moveTo(q[0]+size,q[1]);ctx.lineTo(q[0]+size+19,q[1]);ctx.lineTo(q[0]+size+34,q[1]-15);ctx.stroke();ctx.globalAlpha=1;
     }
   }
-  // Sample a small luminance map once. Reproject the lit points in depth
-  // from the lab portrait into a scope trace as the first chapter turns.
-  let points;
-  function develop(p) {
-    if (motionOff() || p<=.05 || p>=.94 || !shots[0].naturalWidth) {
-      canvas.style.visibility='';
-      return;
+  function schedule(){
+    if(!frame&&visible&&!document.hidden){
+      clearTimeout(idleTimer);
+      frame=requestAnimationFrame(render);
     }
-    if (!points) {
-      const sample=document.createElement('canvas');
-      sample.width=160;sample.height=90;
-      const context=sample.getContext('2d');
-      if (!context)return;
-      context.drawImage(shots[0],0,0,160,90);
-      let pixels;
-      try {pixels=context.getImageData(0,0,160,90).data;} catch {points=[];return;}
-      points=[];
-      for(let i=0;i<160*90;i++) {
-        const light=(pixels[i*4]*.3+pixels[i*4+1]*.6+pixels[i*4+2]*.1)/255;
-        if(light<.08)continue;
-        points.push({x:(i%160+.5)/160,y:(Math.floor(i/160)+.5)/90,light,z:Math.sin(i*137.51)});
-      }
-    }
-    if (!points.length) return;
-    canvas.style.visibility='visible';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,width,height);
-    const fade=smooth(clamp((p-.05)/.24,0,1))*smooth(clamp((.94-p)/.36,0,1));
-    const morph=smooth(clamp((p-.26)/.53,0,1));
-    const h=shots[0].offsetHeight;
-    const scale=Math.max(width/160,h/90);
-    const lift=shots[0].offsetTop-(90*scale-h)*.25;
-    const centre=width<=820?.3:.44;
-    ctx.fillStyle='rgba(4,10,12,'+fade*.82+')';
-    ctx.fillRect(0,0,width,height);
-    ctx.fillStyle=p<.52?'#ffbd78':'#78fbe4';
-    const zoom=1.02+smooth(clamp(p,0,1))*1.3;
-    for(const {x,y,light,z} of points) {
-      const depth=1/(1-.44*z*Math.sin(Math.PI*morph));
-      const sx=width*.46+((x-.5)*160*scale+width*.04)*zoom;
-      const sy=h*.33+shots[0].offsetTop+(lift+y*90*scale-h*.33-shots[0].offsetTop)*zoom;
-      const px=lerp(sx,width*x,morph);
-      const py=lerp(sy,height*(centre+.117*Math.sin(x*27+p*6)+z*.009),morph);
-      const size=(width<=820?2:3.5)*depth;
-      ctx.globalAlpha=fade*Math.min(1,light*1.7);
-      ctx.fillRect((px-width/2)*depth+width/2,(py-centre*height)*depth+centre*height,size,size);
-    }
-    ctx.globalAlpha=1;
   }
-  function schedule(){if(!frame&&visible)frame=requestAnimationFrame(render)}
   function render(now){
     frame=0;
-    const dt=Math.min(50,Math.max(16,now-last||16));last=now;
-    if(motionOff())position=target;
-    else if(tween)position=lerp(position,target,1-Math.exp(-dt/82));
-    if(Math.abs(position-target)<.003){position=target;tween=false}
+    const dt=clamp(now-last,1,playing?350:85);last=now;
+    if(!motionOff())sceneTime+=dt/1000;
+    if(playing)advance(dt);
+    else if(motionOff())position=target;
+    else if(tween)position=lerp(position,target,1-Math.exp(-dt/90));
+    if(Math.abs(position-target)<.001){position=target;tween=false;}
+    if(!playing&&tween&&Math.round(target)!==chapter)show(Math.round(position));
+    if(!playing&&!tween&&chapter!==Math.round(position))show(Math.round(position));
     els.fill.style.width=(20+position*20)+'%';
-    if(model) {canvas.style.visibility='';draw(position);}
-    else {
-      develop(position);
-      // Keep the native scroll reversible. Hold the key shots around each stop
-      // and move through the optical centre only between neighbouring shots.
-      for(const [i,shot] of shots.entries()){
-        const d=position-i;
-        const opacity=1-smooth(clamp((Math.abs(d)-.14)/.72,0,1));
-        shot.style.opacity=opacity;
-        if(!opacity)continue;
-        const zoom=motionOff()?1:1.02+smooth(clamp(Math.abs(d),0,1))*(d>0?1.3:.25);
-        shot.style.transform='translate3d('+(-pointer[0]*1.5)+'%,'+(-pointer[1]*1.5)+'%,0) scale('+zoom+')';
-      }
-    }
-    if(tween&&visible)schedule();
+    const drawn=Boolean(film);
+    const distance=Math.abs(position-Math.round(position));
+    const fade=model||motionOff()||!drawn?0:smooth(clamp((distance-.11)/.20,0,1));
+    root.style.setProperty('--travel',fade);
+    copy.style.opacity=1-fade;
+    copy.style.transform='translateY('+(-24*fade)+'px)';
+    copy.inert=fade>.93;
+    canvas.style.visibility=model||drawn?'visible':'hidden';
+    if(model)draw(position);
+    else if(drawn)film(position,width,height,dpr,sceneTime,pointer);
+    else shots.forEach((img,i)=>{img.style.opacity=i===chapter?1:0;});
+    if(playing||tween)schedule();
+    else if(!model&&!motionOff()&&visible&&!document.hidden&&drawn)
+      idleTimer=setTimeout(schedule,42);
   }
   show(0);syncMode();resize();scrollState();
+  prepareFilm();
 })();

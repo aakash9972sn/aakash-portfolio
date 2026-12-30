@@ -107,3 +107,70 @@
 }
 @media(max-width:359px){.world-actions a{font-size:12px;padding:0 9px;gap:4px}}
 @media(prefers-reduced-motion:reduce){.world-actions a{transition:none}}
+
+/* Keep the camera path clear between stops. Captions stay in the DOM at
+   each chapter so a direct link and the accessible controls still work. */
+.site-home .signal-world.world-scroll-enabled {height:545svh}
+.site-home .world-stage {background:#060b0d}
+.site-home .signal-world .film-play {
+  border:1px solid #ffcf96b8; background:#11191b99;color:#ffe1b0;border-radius:24px;
+  backdrop-filter:blur(10px);padding:0 17px;font:600 13px/1 var(--font);
+  min-height:40px;word-spacing:.15em
+}
+.site-home .film-play:hover,.site-home .film-play[aria-pressed="true"]{background:#fff6e7;color:#111a1b}
+.site-home .film-play[hidden]{display:none}
+.site-home .signal-world:not(.model-view) .world-stage .world-vignette {
+  background:linear-gradient(0deg,#050809 0%,#06090bd6 14%,transparent 48%,transparent 78%,#05090ab3);
+}
+.site-home .signal-world:not(.model-view) .world-stage .world-vignette::after{
+  content:"";position:absolute;inset:0;opacity:calc(1 - var(--travel,0));
+  background:linear-gradient(0deg,#050809 0%,#06090b9e 24%,transparent 54%)
+}
+.site-home .signal-world:not(.model-view):not([data-world-active="0"]) .world-stage .world-vignette::after {
+  background:linear-gradient(90deg,#040a0ee6,#05101475 34%,transparent 61%)
+}
+.site-home .signal-world:not(.model-view)[data-world-active="4"] .world-stage .world-text {
+  max-width:min(32vw,480px)
+}
+.site-home .signal-world:not(.model-view)[data-world-active="4"] .world-stage #world-title {font-size:min(5.3vw,9svh)}
+.site-home .signal-world:not(.model-view) .world-stage .world-text .world-intro {
+  text-shadow:0 1px 5px #000,0 1px 14px #000a
+}
+@media(max-width:820px) {
+ .site-home .signal-world .film-play {padding-inline:13px;min-height:36px;font-size:12px}
+ .site-home .signal-world:not(.model-view) .world-stage .world-vignette {
+   background:linear-gradient(0deg,#060b0d 28%,#060b0dc4 35%,transparent 48%,transparent 78%,#02070cbd)
+ }
+ .site-home .signal-world:not(.model-view)[data-world-active] .world-stage .world-vignette::after {
+   background:linear-gradient(0deg,#060b0d 30%,#060b0dd9 43%,transparent 60%)
+ }
+ .site-home .signal-world:not(.model-view)[data-world-active="4"] .world-stage .world-text{max-width:none}
+ .site-home .signal-world:not(.model-view)[data-world-active="4"] .world-stage #world-title {font-size:min(11.4vw,6svh)}
+}
+@media(prefers-reduced-motion: reduce) {
+ .site-home .signal-world .film-play {display:none}
+}
+
+.film-tools {display:flex;align-items:center;gap:7px}
+.site-home .signal-world .film-play::before {
+  content:"";display:inline-block;margin-right:9px;border:5px solid transparent;
+  border-right:0;border-left:8px solid currentColor;vertical-align:baseline
+}
+.site-home .signal-world .film-play[aria-pressed=true]::before {
+  border:0;background:currentColor;width:9px;height:9px
+}
+.site-home .signal-world .film-sound {
+  border-radius:50%;width:40px;height:40px;border:1px solid #ffffff5c;
+  background:#11191b99;color:#fff6e7;backdrop-filter:blur(10px)
+}
+.film-sound svg {display:block;margin:auto;pointer-events:none}
+.film-sound[aria-pressed=true] .sound-off,.film-sound[aria-pressed=false] .sound-on {display:none}
+@media(max-width:820px) {
+ .site-home .signal-world .film-sound {width:36px;height:36px}
+ .site-home .signal-world .film-play {padding:0 10px}
+ .site-home .signal-world .film-tools {gap:5px}
+}
+@media(max-width:350px) {
+ .site-home .signal-world .film-play {font-size:11px;padding:0 7px}
+ .site-home .signal-world .film-play::before {margin-right:5px}
+}
