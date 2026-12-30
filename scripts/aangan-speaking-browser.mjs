@@ -1,14 +1,14 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,mkdir} from 'node:fs/promises';
+import {readFile,mkdir,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 const root=process.cwd(), output='aangan-speaking-previews';
 await mkdir(output,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json'};
 const server=createServer(async(req,res)=>{
  try {
-  const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
+  let path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if((await stat(path)).isDirectory())path=resolve(path,'index.html');
   if(!path.startsWith(root+'/'))throw Error('bad path');
   res.writeHead(200,{'content-type':mime[extname(path)]||'application/octet-stream'}).end(await readFile(path));
  }catch{if(!res.headersSent)res.writeHead(404);res.end();}
@@ -16,6 +16,9 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});
+
+const wrap=top=>new Proxy(top,{get(target,prop){if(['locator','getByRole','waitForFunction','evaluate'].includes(prop)){return (...args)=>{const f=target.frames().find(f=>f.url().includes('/aangan/drills.html'));if(!f)throw Error('Question bank frame missing');return f[prop](...args)}}const v=target[prop];return typeof v==='function'?v.bind(target):v}});
+const loaded=async top=>{await top.waitForURL('**/aangan/#drills');await top.frameLocator('#drill-frame').locator('#qPrompt').waitFor();await top.waitForFunction(()=>!!document.querySelector('#drill-frame')?.contentWindow?.AanganDrills)};
 try{
  const context=await browser.newContext({viewport:{width:1280,height:960},reducedMotion:'reduce'});
  // Fully isolated synthetic recording/transcription. Never touch device mic or real speech services.
@@ -43,13 +46,13 @@ try{
   Object.defineProperty(window,'MediaRecorder',{value:Recorder,configurable:true});
   Object.defineProperty(window,'SpeechRecognition',{value:Recognition,configurable:true});
  });
- const page=await context.newPage();
+ const top=await context.newPage();const page=wrap(top);
  const id=name=>page.locator('#voice'+name);
  const visible=async name=>id(name).waitFor({state:'visible'});
  const mock=()=>page.evaluate(()=>window.mockVoice);
  const viewportOK=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
  const screenshot=async(name)=>page.locator('#speakingStudio').screenshot({path:output+'/'+name+'.png',animations:'disabled'});
- await page.goto(origin+'/placement-english-coach.html');
+ await top.goto(origin+'/placement-english-coach.html');await loaded(top);
  await page.waitForFunction(()=>document.querySelector('#qPrompt')?.textContent.trim());
  assert.equal((await mock()).requests,0);
  assert.equal(await id('Transcribe').isChecked(),false);
@@ -107,8 +110,8 @@ try{
  await context.close();
  const unsupported=await browser.newContext({viewport:{width:320,height:844}});
  await unsupported.addInitScript(()=>{Object.defineProperty(window,'MediaRecorder',{value:undefined,configurable:true});Object.defineProperty(window,'SpeechRecognition',{value:undefined,configurable:true});Object.defineProperty(window,'webkitSpeechRecognition',{value:undefined,configurable:true});});
- const fallback=await unsupported.newPage();
- await fallback.goto(origin+'/placement-english-coach.html');
+ const fallbackTop=await unsupported.newPage();const fallback=wrap(fallbackTop);
+ await fallbackTop.goto(origin+'/placement-english-coach.html');await loaded(fallbackTop);
  await fallback.waitForFunction(()=>document.querySelector('#qPrompt')?.textContent.trim());
  assert.equal(await fallback.locator('#voiceStart').isDisabled(),true);
  assert.match(await fallback.locator('#voiceStatus').innerText(),/not supported/);

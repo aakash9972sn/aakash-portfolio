@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check src/db/index.js && node --check src/security/firebase-token.js && node --check src/routes/portable-api.js && node --check src/routes/aangan-tutor.js && node --check aangan/tutor.js && node --check aangan/tutor-auth.js && node --check src/live-relay.js && node --check firebase-account.js && node --check ai-assistant.js && node --check test-centre/app.js && node --check test-centre/ai-coach.js && node --check test-centre/hosted-ai.js && node --check blunder/location.js && node --check blunder/script.js && node --check perfect-guess/app.js && node --check src/3d/workbench.js",
+    "build": "node --check server.js && node --check src/db/index.js && node --check src/security/firebase-token.js && node --check src/routes/portable-api.js && node --check src/routes/aangan-tutor.js && node --check aangan/tutor.js && node --check aangan/tutor-auth.js && node --check src/live-relay.js && node --check src/aangan-live-relay.js && node --check aangan/live-voice.js && node --check aangan/live-pcm-worklet.js && node --check firebase-account.js && node --check ai-assistant.js && node --check test-centre/app.js && node --check test-centre/ai-coach.js && node --check test-centre/hosted-ai.js && node --check blunder/location.js && node --check blunder/script.js && node --check perfect-guess/app.js && node --check src/3d/workbench.js",
     "lint": "node --check server.js && npx eslint firestore.rules && node --test tests/attendance.test.cjs",
     "test": "node --test tests/*.test.cjs",
     "db:migrate": "node scripts/migrate.cjs"

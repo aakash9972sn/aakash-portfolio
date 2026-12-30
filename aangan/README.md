@@ -79,3 +79,12 @@ CI. Do not infer phonemes, true speech timing, accent, or proficiency from text.
 - [ ] Community/tutor booking only with moderation and privacy controls;
   secure database/admin tools, cost monitoring, operational budgets, and
   production accessibility/security/device testing.
+
+## Unified Aangan entry point
+Open `/aangan/` for all six navigation views. AI conversation is a view within Speak (\`#tutor\`); the existing question bank, answer history and skill scores are internal modules of the same application. The old public placement-coach and tutor URLs redirect into the canonical app. Existing academy and question-bank records keep their original storage keys and origin; no destructive migration or account synchronization is claimed. The drill engine is isolated in a same-origin frame to retain its existing question catalogue, evaluation, audio and history without CSS conflicts. Hosted AI remains dependent on sign-in, consent, device speech availability and backend quota.
+
+## Structured practice and assessment lab
+The primary home action starts an original six-step daily learning journey, with listening, sentence construction, Hindi-to-English translation, independent speaking/typing and spaced review. The Speak view includes an in-app assessment lab for timed self-checks, IELTS-style practice, interviews and speech evidence. These are practice exercises, not official CEFR/IELTS tests or certificates. No phoneme, accent, or certified proficiency scores are inferred from a transcript. The app continues on the same URL and APK; no separate account or new paid dependency is created.
+
+## Live voice chat
+Speak opens the live-call interface, not a recorder. It streams 16 kHz PCM through an authenticated, origin-checked WebSocket, plays spoken model output and clears pending playback on interruption. The relay is gated by `ENABLE_AANGAN_LIVE_AUDIO=true`; enable only after verifying the existing provider project's quota and billing. No raw audio file or transcript is saved by the call. If native streaming is disabled/unavailable, the automatic browser voice experience uses speech recognition → configured text AI → device voice, with automatic turn detection (not full-duplex native audio). Guided recordings and assessment recordings are separate, optional practice tools.

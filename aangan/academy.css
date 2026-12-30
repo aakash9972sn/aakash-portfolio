@@ -26,3 +26,22 @@
  .layout .hero {transition:background-position .75s}
  .layout .hero:hover {background-position:70% 45%}
 }
+
+/* One Academy navigation, with speaking and question-bank views inside it. */
+.section-switch{display:flex;gap:6px;padding:5px;border:1px solid var(--line);background:var(--panel);border-radius:16px;width:max-content;max-width:100%;margin:12px 0 18px;flex-wrap:wrap}
+.section-switch button{padding:10px 16px;border:0;background:transparent;color:var(--muted);font-size:14px}
+.section-switch button[aria-current=page]{background:var(--lime);color:#19392c}
+#drill-frame{width:100%;height:680px;border:0;display:block;background:transparent;color-scheme:normal}
+#view>.tutor-main{padding:0;max-width:none;width:100%;margin:0}
+#view .tutor-intro{margin:8px 0 18px}
+#view .tutor-intro h1{font-size:clamp(36px,4vw,58px)}
+.rail-note{font-size:12px;color:var(--muted);font-weight:700}
+.quick-grid .tile{min-height:154px}
+@media(max-width:650px){.section-switch{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0 13px}.section-switch button{padding:9px 4px;font-size:12px;min-height:42px}.quick-grid{grid-template-columns:1fr}.quick-grid .tile{min-height:0}.quick-grid .tile h3{font-size:21px}#drill-frame{height:740px}}
+
+@media(max-width:650px){.section-switch{display:flex;flex-wrap:nowrap;overflow:auto;scrollbar-width:none}.section-switch button{flex:1 0 auto;min-width:0;white-space:nowrap;padding:9px 9px;font-size:11px}.section-switch::-webkit-scrollbar{display:none}}
+.vp-answer{margin-top:16px}.vp-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted)}.vp-check input{width:auto;margin-top:5px}.vp-result{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}.vp-result .row{padding:7px 0}.vp-intro{margin-bottom:20px}
+.challenge-panel{margin:18px 0}.challenge-days{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:5px;margin:14px 0 8px}.challenge-days span{min-height:25px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--line);font-size:11px;color:var(--muted);font-weight:750}.challenge-days .done{background:var(--green);color:#fff;border-color:transparent}@media(max-width:800px){.challenge-days{grid-template-columns:repeat(7,minmax(0,1fr))}.challenge-days span{min-height:30px}}
+/* Four practice modes must fit the tablet content column beside the desktop rail. */
+.layout>main,#view{min-width:0}.section-switch{width:100%;max-width:100%;min-width:0;display:flex;flex-wrap:wrap}.section-switch button{flex:0 1 auto;min-width:0}
+@media(max-width:650px){.section-switch{flex-wrap:nowrap;overflow-x:auto}.section-switch button{flex:1 0 auto}}

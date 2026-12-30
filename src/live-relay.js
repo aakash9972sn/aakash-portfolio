@@ -15,6 +15,7 @@ function attachLiveRelay(server,origins){
  server.on('upgrade',(req,socket,head)=>{
   let url;
   try{url=new URL(req.url||'','http://localhost')}catch{socket.destroy();return}
+  if(url.pathname==='/ws/aangan-live')return;
   if(url.pathname!=='/ws/live'){socket.destroy();return}
   const ip=req.socket.remoteAddress||'unknown';
   const ok=process.env.ENABLE_LIVE_AUDIO==='true'&&!!process.env.GEMINI_API_KEY&&allowed(req)&&
