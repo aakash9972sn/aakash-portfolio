@@ -44,7 +44,40 @@ scenarios:[
 ['Salary','Negotiate respectfully','What compensation range are you considering?','What evidence supports your expectation?','What trade-offs would you consider?'],
 ['Interview','Explain your strengths with evidence','Tell me about yourself.','Describe a challenge you solved.','What did you learn from the experience?'],
 ['Debate','Consider another viewpoint','Should students use AI in their studies?','What is the strongest opposing argument?','How would you respond respectfully?'],
-['Presentation','Practice speaking to an audience','What is your main message?','Could you give a concrete example?','What should the audience remember?']
+['Presentation','Practice speaking to an audience','What is your main message?','Could you give a concrete example?','What should the audience remember?'],
+['Classroom discussion','Participate in a classroom discussion','What do you think about the topic?','Could you explain your reasoning?','How does your view differ from your classmate’s?'],
+['Making friends','Start a friendly conversation','What do you enjoy doing outside college?','What is one experience you recommend?','Would you like to arrange another conversation?']
+],
+speeches:[
+['Stable or interesting work?','Is it better to have a stable job or an interesting job?'],
+['Technology in education','How should students use artificial intelligence responsibly?'],
+['An engineering mistake','Describe a technical mistake, why it happened, and what you learned.'],
+['Time management','Explain how a student can manage a heavy semester effectively.'],
+['A memorable teacher','Talk about one person who influenced your learning.'],
+['Public transport','Propose one practical improvement to public transport in your city.'],
+['Healthy habits','Describe a habit that has improved your daily life.'],
+['Teamwork','What makes a student project team effective?'],
+['Renewable energy','Explain the benefits and challenges of renewable energy.'],
+['Learning from failure','Is failure an essential part of learning? Give an example.']
+],
+interviews:[
+['Introduce yourself','Tell me about yourself and what interests you about this role.','Which experience best illustrates your strengths?','Why does this role fit your goals?'],
+['Project deep dive','Describe a project you personally contributed to.','What exactly did you own, and why did you choose your approach?','How did you verify the result and what would you change?'],
+['Behavioral · teamwork','Tell me about a disagreement in a team.','What action did you personally take?','What changed as a result?'],
+['Behavioral · failure','Describe a time you did not achieve your goal.','What did you learn from the setback?','How would you approach a similar problem now?'],
+['Technical communication','Explain a technical concept to a non-technical person.','Can you give a simple analogy without losing accuracy?','What limitations should the listener know?'],
+['Problem solving','Describe a difficult problem and your approach.','What alternatives did you consider?','How did you measure whether it worked?'],
+['Managerial · prioritization','You have conflicting deadlines. How would you prioritize?','How would you communicate a realistic plan?','What would you do if priorities changed?'],
+['HR · motivation','Why are you interested in this role?','What relevant skills have you actually practiced?','What do you want to learn during the first six months?'],
+['Stress · uncertainty','What would you do if you did not know the answer in an interview?','How would you make progress without guessing?','How do you handle constructive criticism?'],
+['Résumé-based practice','Choose one achievement from your résumé and explain it.','What was your individual contribution and what evidence supports the result?','How would you explain a limitation honestly?']
+],
+discussions:[
+['AI in classrooms','Should AI tools be allowed in classrooms?','Ananya: AI can help explain difficult ideas. How would we use it responsibly?','Kabir: I worry that dependence weakens independent thinking. How should we respond?','Meera: Students have unequal access. Can you summarize both sides and propose a fair compromise?'],
+['Remote work','Is remote work better than office work?','Ananya: Flexibility can increase focus. What makes that benefit possible?','Kabir: Informal collaboration matters. How should teams maintain it?','Meera: Different roles have different needs. Can you propose a balanced policy?'],
+['Electric vehicles','How should cities encourage electric vehicle adoption?','Ananya: Cleaner local air is valuable. What infrastructure would help?','Kabir: Upfront cost and grid capacity are concerns. What trade-offs exist?','Meera: Can you summarize a practical phased plan?'],
+['Marks versus skills','Should college placements emphasize grades or practical skills?','Ananya: Grades can reflect consistent effort. What evidence would you consider?','Kabir: Demonstrated projects show real skills. What are their limitations?','Meera: How could a recruiter fairly combine both?'],
+['Social media','Does social media improve or harm communication?','Ananya: It can connect people across distance. What is an example?','Kabir: Misinformation and distraction are serious. How would you mitigate them?','Meera: Can you summarize both perspectives and suggest one concrete action?']
 ],
 vocab:[
 ['clarify','स्पष्ट करना','Could you clarify the deadline?','explain','confuse'],

@@ -46,11 +46,10 @@
     ui.progress.style.width=Math.min(100,seconds/target*100)+'%';
   }
   function updateMetrics(){
-    const words=ui.transcript.value.trim().match(/\b[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*\b/gu)||[];
-    const fillers=words.filter(word=>/^(?:um+|uh+|erm+|er+)$/i.test(word)).length;
+    const metrics=window.AanganWordMetrics?.measure(ui.transcript.value,seconds);
     ui.duration.textContent=seconds ? clock(seconds) : '—';
-    ui.pace.textContent=words.length&&seconds>=5 ? String(Math.round(words.length*60/seconds)) : '—';
-    ui.fillers.textContent=words.length ? String(fillers) : '—';
+    ui.pace.textContent=metrics?.WPM!=null ? String(metrics.WPM) : '—';
+    ui.fillers.textContent=metrics?.fillers!=null ? String(metrics.fillers) : '—';
     ui.insert.disabled= !ui.transcript.value.trim();
   }
   function reset(message='Ready when you are. Microphone starts only when you press Start.'){
