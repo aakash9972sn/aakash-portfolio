@@ -1,7 +1,7 @@
 'use strict';
 /* Original Signal Atlas. Orthographic-like perspective projection of a
    conceptual circuit board, with a real camera path and native scroll.
-   No external media, network dependency, fabricated prototype or renderer loop. */
+   The photo tour and 3D view share a single scroll position and controls. */
 (() => {
   const root=document.querySelector('[data-world]');
   const stage=root?.querySelector('.world-stage');
@@ -11,11 +11,11 @@
   if(!ctx)return;
   root.classList.add('world-ready');
   const chapters=[
-    {k:'01 / OVERVIEW · DTU ECE ’28',headline:'Follow the',em:'signal.',description:"From circuit theory to working systems. I’m Aakash, an ECE student exploring analog electronics, RTL and embedded hardware.",cta:'Explore engineering',href:'#work',code:'01 · SYSTEM VIEW',name:'SIGNAL ATLAS',cam:[0,0,0,21,.91,.60],accent:'#78e1dc'},
-    {k:'02 / ANALOG · CIRCUIT BEHAVIOUR',headline:'Make the',em:'signal clear.',description:'Biasing, gain and feedback. Explore the analog circuit analysis workshop notes, with equations, test points and documented limits.',cta:'Open analog workshop',href:'analog-circuit-analysis-design.html',code:'02 · AMPLIFICATION',name:'BIAS / GAIN',cam:[-4.3,.35,-1.45,10.4,.78,-.36],accent:'#ffd096'},
-    {k:'03 / DIGITAL · RTL & LOGIC',headline:'Make the',em:'bits work.',description:'Binary arithmetic, sign extension and overflow. Explore the interactive signed-adder learning lab before implementing the RTL in Vivado.',cta:'Open Signed Adder Lab',href:'rtl-lab/signed-adder-explorer.html',code:'03 · DIGITAL DATAPATH',name:'RTL / LOGIC',cam:[2.7,.35,-3.12,9.8,.88,.22],accent:'#9ec9ff'},
-    {k:'04 / EMBEDDED · HARDWARE SYSTEMS',headline:'Connect the',em:'real world.',description:'From electromagnetic coupling to RFID card identification. Inspect the conceptual wiring, reference setup and interactive system-design examples.',cta:'Open RFID case study',href:'rfid-card-detection.html',code:'04 · RADIO / INTERFACE',name:'RFID / SPI',cam:[4.55,.32,1.8,9.7,.80,.42],accent:'#a1f1b7'},
-    {k:'05 / WORKSPACE · LEARN BY BUILDING',headline:'Turn ideas',em:'into practice.',description:'A working Test Centre, Aangan speaking practice, Figure Studio and engineering notes. Choose the next task without leaving the portfolio.',cta:'Open study launchpad',href:'#launchpad',code:'05 · THE WORKSPACE',name:'PLAN / BUILD / VERIFY',cam:[0,0,0,19.2,.96,-.28],accent:'#b7e3ff'}
+    {k:'Electronics & Communication · DTU ’28',headline:'Aakash',em:'.',description:'I design analog circuits, write RTL and build embedded systems.',cta:'View projects',href:'#work',code:'01 · SYSTEM VIEW',name:'SIGNAL ATLAS',cam:[0,0,0,21,.91,.60],accent:'#78e1dc'},
+    {k:'02 / ANALOG · CIRCUIT BEHAVIOUR',headline:'Make the',em:'signal clear.',description:'Explore biasing, gain and feedback through my analog workshop notes and circuit experiments.',cta:'Analog workshop',href:'analog-circuit-analysis-design.html',code:'02 · AMPLIFICATION',name:'BIAS / GAIN',cam:[-4.3,.35,-1.45,10.4,.78,-.36],accent:'#ffd096'},
+    {k:'03 / DIGITAL · RTL & LOGIC',headline:'Make the',em:'bits work.',description:'Change two signed numbers and see how sign extension and overflow work in a 16-bit adder.',cta:'Signed Adder Lab',href:'rtl-lab/signed-adder-explorer.html',code:'03 · DIGITAL DATAPATH',name:'RTL / LOGIC',cam:[2.7,.35,-3.12,9.8,.88,.22],accent:'#9ec9ff'},
+    {k:'04 / EMBEDDED · HARDWARE SYSTEMS',headline:'Connect the',em:'real world.',description:'Follow a card tap from the RFID antenna to the Arduino. Try a sample ID in the interactive lab.',cta:'RFID case study',href:'rfid-card-detection.html',code:'04 · RADIO / INTERFACE',name:'RFID / SPI',cam:[4.55,.32,1.8,9.7,.80,.42],accent:'#a1f1b7'},
+    {k:'05 / WORKSPACE · LEARN BY BUILDING',headline:'Turn ideas',em:'into practice.',description:'Practise a GATE paper, rehearse an interview answer or sketch a circuit in Figure Studio.',cta:'All study tools',href:'#launchpad',code:'05 · THE WORKSPACE',name:'PLAN / BUILD / VERIFY',cam:[0,0,0,19.2,.96,-.28],accent:'#b7e3ff'}
   ];
   const els={
     title:root.querySelector('[data-world-title]'),kicker:root.querySelector('[data-world-kicker]'),description:root.querySelector('[data-world-description]'),
@@ -24,20 +24,134 @@
   };
   const buttons=[...root.querySelectorAll('[data-world-chapter]')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const wide=matchMedia('(min-width:1060px)');
+  const wide=matchMedia('(min-height:630px)');
   const fine=matchMedia('(hover:hover) and (pointer:fine)');
   let chapter=0, position=0, target=0, frame=0, tween=false, manualPause=false, visible=true, pointer=[0,0], width=0,height=0,dpr=1,last=0;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const lerp=(a,b,t)=>a+(b-a)*t;
   const smooth=t=>t*t*(3-2*t);
   const motionOff=()=>manualPause||reduced.matches;
+  const view=root.querySelector('[data-world-view]');
+  const shots=[...root.querySelectorAll('.world-backdrop img')];
+  // Keep the original gallery and direct links intact while the cinematic
+  // enhancement loads. On an asset failure the gallery remains navigable.
+  let film;
+  const controls=document.createElement('div');
+  controls.className='film-tools';
+  controls.innerHTML=`
+            <button type="button" class="film-play" aria-pressed="false" hidden>Play tour</button>
+            <button type="button" class="film-sound" aria-pressed="true" hidden title="Mute tour sound" aria-label="Mute tour sound">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="sound-on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/>
+              </svg>
+            </button>`;
+  const play=controls.querySelector('.film-play');
+  root.querySelector('.world-navigation').setAttribute('aria-label','Explore engineering chapters');
+  async function prepareFilm(){
+    const frames=['lenses','valley','silicon','metro','desk'].map(name=>{
+      const image=new Image();
+      image.src='assets/film/'+name+'.webp';
+      return image;
+    });
+    try{
+      await Promise.all([import('./signal-film.js?v=1'),...frames.map(image=>image.decode())]);
+      film=window.createSignalFilm(ctx,frames);
+      root.querySelector('.world-brand').replaceWith(controls);
+      syncMode();
+    }catch(error){
+      console.warn('Using static portfolio gallery',error);
+    }
+  }
+  const copy=root.querySelector('.world-text');
+  let model=false,playing=false,sceneTime=0,elapsed=0,idleTimer=0;
+  const interval=4600;
+  const hold=1250;
+  const sound=controls.querySelector('.film-sound');
+  let audio,track,source;
+  function silence(){
+    if(source){source.stop();source.disconnect();source=null;}
+  }
+  function playEffects(){
+    if(!playing||sound.getAttribute('aria-pressed')!=='true'||!window.signalFoley)return;
+    try{
+      audio??=new AudioContext();
+      audio.resume().catch(()=>{sound.hidden=true;});
+      if(!track){
+        const rate=24000,duration=4*interval/1000;
+        track=audio.createBuffer(1,Math.round(rate*duration),rate);
+        track.copyToChannel(window.signalFoley(rate,duration,interval/1000,hold/1000),0);
+      }
+      silence();
+      source=audio.createBufferSource();
+      source.buffer=track;
+      source.connect(audio.destination);
+      source.start(0,Math.min(track.duration,elapsed/1000));
+    }catch{sound.hidden=true;}
+  }
+  sound.addEventListener('click',()=>{
+    const on=sound.getAttribute('aria-pressed')!=='true';
+    sound.setAttribute('aria-pressed',String(on));
+    sound.setAttribute('aria-label',on?'Mute tour sound':'Enable tour sound');
+    sound.title=on?'Mute tour sound':'Enable tour sound';
+    if(on)playEffects();else silence();
+  });
+
+  function stopTour(){
+    if(!playing)return;
+    playing=false;silence();
+    play.textContent='Play tour';
+    play.setAttribute('aria-pressed','false');
+  }
+  function advance(dt){
+    elapsed+=dt;
+    const step=Math.floor(elapsed/interval);
+    const travel=clamp((elapsed%interval-hold)/(interval-hold),0,1);
+    target=position=Math.min(4,step+travel);
+    tween=false;
+    if(root.classList.contains('world-scroll-enabled')){
+      const start=root.getBoundingClientRect().top+scrollY;
+      window.scrollTo({top:start+(root.offsetHeight-stage.offsetHeight)*position/4,behavior:'instant'});
+    }
+    show(Math.round(position));
+    if(position===4)stopTour();
+  }
+  play.addEventListener('click',()=>{
+    if(playing){stopTour();choose(Math.round(position));return;}
+    if(motionOff())return;
+    if(model)view.click();
+    if(position>3.94){choose(0);position=0;}
+    elapsed=position<.03?0:Math.floor(position)*interval+hold+(position%1)*(interval-hold);
+    playing=true;playEffects();play.textContent='Stop tour';play.setAttribute('aria-pressed','true');
+    last=performance.now();schedule();
+  });
+  for(const name of ['wheel','touchstart','pointerdown','keydown']){
+    window.addEventListener(name,e=>{
+      if(play.contains(e.target)||sound.contains(e.target)||e.key==='Tab')return;
+      stopTour();
+    },{passive:true});
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopTour();
+    else schedule();
+  });
+  shots.forEach(img=>img.addEventListener('load',()=>schedule()));
+  view.addEventListener('click',()=>{
+    stopTour();
+    model=!model;
+    root.classList.toggle('model-view',model);
+    view.setAttribute('aria-pressed',String(model));
+    view.lastChild.textContent=model?' Film view':' 3D view';
+    schedule();
+  });
   function syncMode(){
     root.classList.toggle('world-scroll-enabled',wide.matches&&!reduced.matches);
     root.classList.toggle('world-paused',motionOff());
     els.motion.textContent=reduced.matches?'Reduced motion on':manualPause?'Resume motion':'Pause motion';
     els.motion.setAttribute('aria-pressed',String(motionOff()));
     els.motion.disabled=reduced.matches;
-    if(motionOff()){position=target;pointer=[0,0];}
+    play.hidden=motionOff()||!film;
+    sound.hidden=play.hidden||!window.AudioContext;
+    if(motionOff()){stopTour();position=target=Math.round(target);pointer=[0,0];}
     schedule();
   }
   function show(n){
@@ -45,9 +159,13 @@
     if(chapter===n&&root.dataset.worldActive===String(n))return;
     chapter=n;
     const s=chapters[n];root.dataset.worldActive=String(n);
+    const quick=root.querySelector('.world-quick');
+    quick.firstChild.textContent=n===4?'Test Centre ':'Study tools ';
+    quick.href=n===4?'test-centre/':'#launchpad';
+    quick.lastElementChild.textContent=n===4?'↗':'↓';
     els.kicker.textContent=s.k;
     const em=document.createElement('em');em.textContent=s.em;
-    els.title.replaceChildren(document.createTextNode(s.headline+' '),em);
+    els.title.replaceChildren(document.createTextNode(s.headline+(n?' ':'')),em);
     els.description.textContent=s.description;
     const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent=s.href.startsWith('#')?'↓':'↗';
     els.link.replaceChildren(document.createTextNode(s.cta+' '),arrow);els.link.href=s.href;
@@ -56,23 +174,27 @@
     root.style.setProperty('--world-accent',s.accent);
   }
   function scrollState(){
-    if(!root.classList.contains('world-scroll-enabled'))return;
+    if(playing||!root.classList.contains('world-scroll-enabled'))return;
     const r=root.getBoundingClientRect(), total=Math.max(1,root.offsetHeight-stage.offsetHeight);
-    const sticky=parseFloat(getComputedStyle(stage).top)||84;
+    const sticky=parseFloat(getComputedStyle(stage).top)||0;
     // Camera progresses with native scrolling, not intercepted scroll events.
-    target=clamp((sticky-r.top)/total,0,1)*(chapters.length-1);
+    const next=clamp((sticky-r.top)/total,0,1)*(chapters.length-1);
+    if(target===next)return;
+    target=next;
     if(motionOff())target=Math.round(target);
-    show(Math.round(target));tween=!motionOff();schedule();
+    if(motionOff())show(target);
+    tween=!motionOff();schedule();
   }
   function choose(n){
+    stopTour();
     n=clamp(n,0,chapters.length-1);
     if(root.classList.contains('world-scroll-enabled')){
-      const start=root.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||84);
+      const start=root.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(stage).top)||0);
       const distance=Math.max(0,root.offsetHeight-stage.offsetHeight);
       window.scrollTo({top:start+(distance*n/(chapters.length-1)),behavior:'instant'});
     }
-    target=n;show(n);
-    if(motionOff())position=target;
+    target=n;
+    if(motionOff()||Math.abs(position-target)>1.1){position=target;show(n);}
     tween=!motionOff();schedule();
   }
   buttons.forEach((b,i)=>{
@@ -98,7 +220,7 @@
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(stage);
   function resize(){
     const r=stage.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);
-    dpr=Math.min(1.75,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    dpr=Math.min(1.65,window.devicePixelRatio||1,1600/Math.max(width,height));canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     schedule();
   }
 
@@ -208,7 +330,7 @@
   const norm=a=>{const d=Math.hypot(...a)||1;return a.map(x=>x/d)};
   function draw(p){
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-    const mobile=width<740;
+    const mobile=width<=820;
     const a=Math.min(chapters.length-1,Math.floor(p)),b=Math.min(chapters.length-1,a+1),t=smooth(p-a);
     const c=chapters[a].cam.map((x,i)=>lerp(x,chapters[b].cam[i],t));
     const [tx,ty,tz,dist,pitch,yaw]=c;
@@ -216,7 +338,7 @@
     const target3=V(tx,ty,tz);
     const eye=V(tx+Math.sin(angle)*Math.cos(elev)*dist,ty+Math.sin(elev)*dist,tz+Math.cos(angle)*Math.cos(elev)*dist);
     const forward=norm(sub(target3,eye)),right=norm(cross(forward,V(0,1,0))),up=cross(right,forward);
-    const cx=mobile?width*.50:width*.715,cy=mobile?height*.625:height*.49;
+    const cx=mobile?width*.50:width*.715,cy=mobile?height*.32:height*.49;
     const focal=mobile?Math.min(width*1.20,height*.78):Math.min(width*.78,height*1.04);
     const project=pt=>{
       const v=sub(pt,eye),d=dot(v,forward);
@@ -273,16 +395,38 @@
       ctx.beginPath();ctx.moveTo(q[0]+size,q[1]);ctx.lineTo(q[0]+size+19,q[1]);ctx.lineTo(q[0]+size+34,q[1]-15);ctx.stroke();ctx.globalAlpha=1;
     }
   }
-  function schedule(){if(!frame&&visible)frame=requestAnimationFrame(render)}
+  function schedule(){
+    if(!frame&&visible&&!document.hidden){
+      clearTimeout(idleTimer);
+      frame=requestAnimationFrame(render);
+    }
+  }
   function render(now){
     frame=0;
-    const dt=Math.min(50,Math.max(16,now-last||16));last=now;
-    if(motionOff())position=target;
-    else if(tween)position=lerp(position,target,1-Math.exp(-dt/82));
-    if(Math.abs(position-target)<.003){position=target;tween=false}
+    const dt=clamp(now-last,1,playing?350:85);last=now;
+    if(!motionOff())sceneTime+=dt/1000;
+    if(playing)advance(dt);
+    else if(motionOff())position=target;
+    else if(tween)position=lerp(position,target,1-Math.exp(-dt/90));
+    if(Math.abs(position-target)<.001){position=target;tween=false;}
+    if(!playing&&tween&&Math.round(target)!==chapter)show(Math.round(position));
+    if(!playing&&!tween&&chapter!==Math.round(position))show(Math.round(position));
     els.fill.style.width=(20+position*20)+'%';
-    draw(position);
-    if(tween&&visible)schedule();
+    const drawn=Boolean(film);
+    const distance=Math.abs(position-Math.round(position));
+    const fade=model||motionOff()||!drawn?0:smooth(clamp((distance-.11)/.20,0,1));
+    root.style.setProperty('--travel',fade);
+    copy.style.opacity=1-fade;
+    copy.style.transform='translateY('+(-24*fade)+'px)';
+    copy.inert=fade>.93;
+    canvas.style.visibility=model||drawn?'visible':'hidden';
+    if(model)draw(position);
+    else if(drawn)film(position,width,height,dpr,sceneTime,pointer);
+    else shots.forEach((img,i)=>{img.style.opacity=i===chapter?1:0;});
+    if(playing||tween)schedule();
+    else if(!model&&!motionOff()&&visible&&!document.hidden&&drawn)
+      idleTimer=setTimeout(schedule,42);
   }
   show(0);syncMode();resize();scrollState();
+  prepareFilm();
 })();

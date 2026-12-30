@@ -5,3 +5,24 @@
 .hero-tutor-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 13px;margin:8px 2px;color:#eef4dc;font-weight:700;text-decoration:underline;text-underline-offset:3px}.hero-tutor-link:hover{color:#d9edaa}.tutor-entry{margin-bottom:16px}.tutor-launch{display:inline-block;border-radius:13px;background:var(--lime);color:#19392c;padding:12px 16px;font-weight:800;text-decoration:none}.tutor-launch:hover{background:#cce392}@media(max-width:650px){.tutor-entry{padding:13px}.tutor-entry h3{font-size:20px}.tutor-entry p{font-size:12px}.tutor-entry .badge{display:none}.tutor-launch{padding:8px 10px;font-size:12px}.hero-tutor-link{min-height:36px;padding:4px 8px;margin:3px 0}}
 
 @media(max-width:650px){.tutor-entry{padding:0;margin-bottom:12px}.tutor-entry .eyebrow{font-size:8px;letter-spacing:.7px}.tutor-entry .tutor-launch{min-height:40px;display:inline-flex;align-items:center}}
+
+
+/* The in-app speaking artwork is kept in the service worker's offline set. */
+.layout .hero {
+  background:linear-gradient(90deg,#071412 5%,#081613db 39%,#08161336 74%),
+             url('../assets/film/tool-0.webp') 70% 39% / cover no-repeat #12231d
+}
+.layout .hero .art {display:none}
+.layout .hero .eyebrow,.layout .hero h1 em {color:#ffbf82}
+.layout .hero .primary {background:#ffb069;color:#211806}
+.layout .hero p {color:#fff5e8}
+@media(max-width:760px){
+ .layout .hero {background-position:65% 38%}
+ .layout .hero-copy {padding:26px 21px;background:linear-gradient(90deg,#0816128f,#08161226)}
+ .layout .hero .eyebrow {display:block;max-width:70%}
+ .layout .hero p {max-width:27ch}
+}
+@media(prefers-reduced-motion:no-preference){
+ .layout .hero {transition:background-position .75s}
+ .layout .hero:hover {background-position:70% 45%}
+}

@@ -51,6 +51,18 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports={makeShards,project,DURATION,profileFor}; return;
   }
+  // The legacy workshop, report, RTL and speaking pages share this entry
+  // point. Resolve assets relative to the script, including on nested routes.
+  if (document.currentScript && !document.querySelector('script[src*="cinema.js"]') &&
+      document.querySelector('.case-study-page, .report-page, .aangan-studio, .shell .hero')) {
+    const base = document.currentScript.src;
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = new URL('cinema.css?v=1', base).href;
+    const scenes = document.createElement('script');
+    scenes.src = new URL('cinema.js?v=1', base).href;
+    document.head.append(style, scenes);
+  }
   const root=document.body;
   if(!root)return;
   const enabled=root.hasAttribute('data-prism') ||
