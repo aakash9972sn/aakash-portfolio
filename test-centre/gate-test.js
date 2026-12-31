@@ -17,19 +17,74 @@ const cachedImages = new Map();
 const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 let set, attempt, clock, renderId = 0;
 let confirmAction;
+let writer = false, releaseWriter = null, openVersion = 0, savedRaw = null;
+// A paper has one active writer per account/browser. Exact archived reviews are read-only.
+function relinquishWriter() {
+  writer = false;
+  releaseWriter?.();
+  releaseWriter = null;
+}
+function blockAttempt(message) {
+  clearInterval(clock);
+  ++openVersion;
+  relinquishWriter();
+  if ($('confirm').open) $('confirm').close('cancel');
+  if ($('image-viewer').open) $('image-viewer').close();
+  if ($('palette-panel').open) $('palette-panel').close();
+  $('workbench').hidden = $('result').hidden = true;
+  $('timer').textContent = '';
+  $('status').textContent = message;
+  $('resume-attempt').hidden = false;
+}
+const conflictMessage = 'This attempt changed in another tab. Close the other tab, then reopen the saved attempt. Your saved answers and deadline are preserved.';
+function ownsCurrentAttempt() {
+  if (!writer || key !== attemptKey(mode,setId,year)) return false;
+  try {
+    if (localStorage.getItem(key) !== savedRaw) {
+      blockAttempt(conflictMessage);
+      return false;
+    }
+  } catch { /* In-memory practice is still possible if storage is unavailable. */ }
+  return true;
+}
+async function acquireWriter(requestKey, version) {
+  if (!navigator.locks?.request) {
+    // Older browsers retain the conservative stale-write check on every mutation.
+    return version === openVersion;
+  }
+  return new Promise(resolve => {
+    let settled = false;
+    navigator.locks.request('gate-runner:' + requestKey, {ifAvailable:true}, lock => {
+      if (!lock || version !== openVersion) { settled = true; resolve(false); return; }
+      return new Promise(release => { releaseWriter = release; settled = true; resolve(true); });
+    }).catch(() => { if (!settled) resolve(false); });
+  });
+}
+window.addEventListener('storage', e => {
+  if (!snapshot && writer && (e.key === key || e.key === null)) ownsCurrentAttempt();
+});
+window.addEventListener('pagehide', () => { ++openVersion; clearInterval(clock); relinquishWriter(); });
+window.addEventListener('pageshow', e => { if (e.persisted && !snapshot) location.reload(); });
+$('resume-attempt').onclick = () => location.reload();
 
 function freshAttempt() {
   return {id:crypto.randomUUID(), current:0, responses:{}, flags:{}, finished:false,
     deadline:mode === 'paper' ? Date.now() + 180 * 60 * 1000 : null};
 }
 function save() {
-  if (snapshot) return;
-  try { localStorage.setItem(key, JSON.stringify(attempt)); }
-  catch { $('status').textContent = 'This browser could not save progress. Keep this tab open to finish.'; }
+  if (snapshot) return false;
+  if (!ownsCurrentAttempt()) return false;
+  try {
+    const raw = JSON.stringify(attempt);
+    localStorage.setItem(key, raw);
+    savedRaw = raw;
+  } catch { $('status').textContent = 'This browser could not save progress. Keep this tab open to finish.'; }
+  return true;
 }
 function restore() {
   try {
-    const saved = JSON.parse(localStorage.getItem(key));
+    savedRaw = localStorage.getItem(key);
+    const saved = JSON.parse(savedRaw);
     if (saved && Number.isInteger(saved.current) && saved.current >= 0 && saved.current < set.questions.length &&
         saved.responses && saved.flags && (mode !== 'paper' || Number.isFinite(saved.deadline))) return saved;
   } catch { /* Start a new attempt when browser storage is unavailable. */ }
@@ -236,9 +291,9 @@ function updateProgress() {
   $('flag').setAttribute('aria-pressed', String(flag));
 }
 function record(entry, value) {
+  if (attempt.finished || !ownsCurrentAttempt()) return;
   attempt.responses[responseId(entry)] = value;
-  save();
-  updateProgress();
+  if (save()) updateProgress();
 }
 function showControls(entry) {
   const q = entry.question, current = response(entry);
@@ -451,17 +506,23 @@ function showQuestion(focus = false) {
   if (focus) $('position').focus();
 }
 function jump(i) {
+  if (!attempt.finished && !ownsCurrentAttempt()) return;
   attempt.current = i;
-  save();
+  if (!attempt.finished && !save()) return;
   showQuestion(true);
 }
 function finish() {
+  if (!snapshot && !ownsCurrentAttempt()) return;
   if ($('image-viewer').open) $('image-viewer').close();
   if ($('palette-panel').matches(':modal')) $('palette-panel').close();
   if ($('confirm').open) $('confirm').close('cancel');
-  attempt.finished = true;
+  if (!attempt.finished) {
+    attempt.finished = true;
+    attempt.id ||= crypto.randomUUID();
+    attempt.submittedAt ||= Date.now();
+    if (!save()) return;
+  }
   clearInterval(clock);
-  save();
   $('timer').textContent = 'Review';
   $('result').hidden = false;
   const counts = {correct:0, incorrect:0, skipped:0, ungraded:0, linked:0};
@@ -491,9 +552,7 @@ function finish() {
   showQuestion();
 }
 function recordResult(counts, stats, score, maximum) {
-  attempt.id ||= crypto.randomUUID();
-  attempt.submittedAt ||= Date.now();
-  save();
+  if (!ownsCurrentAttempt() || !attempt.id || !attempt.submittedAt) return;
   const ownerUid = window.AakashAccount?.getState()?.uid || null;
   const row = {
     ownerUid, testId:'gate-' + attempt.id, at:attempt.submittedAt, title:set.name,
@@ -521,8 +580,19 @@ function recordResult(counts, stats, score, maximum) {
       trend.append(label,list);
       $('gate-review-tools').append(trend);
     }
-    localStorage.setItem(key + '.' + attempt.id, JSON.stringify(attempt));
+    // Do not replace an existing exact review, even when its history row already exists.
     if (rows.some(item => item.testId === row.testId && item.ownerUid === ownerUid)) return;
+    const archiveKey = key + '.' + attempt.id;
+    const archivedRaw = localStorage.getItem(archiveKey);
+    if (archivedRaw !== null) {
+      const archived = JSON.parse(archivedRaw);
+      if (!archived.finished || archived.id !== attempt.id ||
+          archived.submittedAt !== attempt.submittedAt ||
+          JSON.stringify(archived.responses) !== JSON.stringify(attempt.responses)) {
+        $('status').textContent = 'Existing review differs from this attempt. It was not overwritten.';
+        return;
+      }
+    } else localStorage.setItem(archiveKey, JSON.stringify(attempt));
     rows.push(row);
     localStorage.setItem(historyKey, JSON.stringify(rows));
     if (ownerUid) window.AakashAccount.save('testAttempts', row.testId + '-' + row.at, row);
@@ -559,7 +629,7 @@ function start() {
   syncPalette();
   if (attempt.finished) { finish(); return; }
   $('status').textContent = 'Progress saves on this device.';
-  save();
+  if (!save()) return;
   showQuestion();
   if (mode === 'paper') { clock = setInterval(tick, 1000); tick(); }
   else $('timer').textContent = 'Untimed practice';
@@ -609,17 +679,20 @@ $('published-text').onclick = () => {
 $('digitize').onclick = () => questionAI('digitize');
 $('explain').onclick = () => questionAI('explain');
 $('flag').onclick = () => {
+  if (attempt.finished || !ownsCurrentAttempt()) return;
   const id = responseId(set.questions[attempt.current]);
   attempt.flags[id] = !attempt.flags[id];
-  save(); updateProgress();
+  if (save()) updateProgress();
 };
 $('clear').onclick = () => { record(set.questions[attempt.current], ''); showQuestion(); };
 function askSubmit() {
+  if (attempt.finished || !ownsCurrentAttempt()) return;
   if ($('palette-panel').matches(':modal')) $('palette-panel').close();
   confirm('Submit this test?', $('progress').textContent + '. Your responses will be saved for review.', finish);
 }
 $('submit').onclick = askSubmit;
 $('retake').onclick = () => confirm('Start a new attempt?', 'This replaces the saved attempt for this test on this device.', () => {
+  if (snapshot || !attempt.finished || !ownsCurrentAttempt()) return;
   attempt = freshAttempt(); start();
 });
 const mobile = matchMedia('(max-width: 900px)');
@@ -667,8 +740,15 @@ try {
   $('title').textContent = set.name;
   await loadDigitizedSet(set);
   for (const entry of set.questions) restoreTranscription(entry);
-  function openAttempt() {
+  async function openAttempt() {
+    clearInterval(clock);
+    relinquishWriter();
+    const version = ++openVersion;
     key = attemptKey(mode, setId, year);
+    $('workbench').hidden = $('result').hidden = true;
+    $('resume-attempt').hidden = true;
+    if ($('palette-panel').open) $('palette-panel').close();
+    $('status').textContent = 'Opening saved attempt…';
     if (snapshot) {
       const saved = JSON.parse(localStorage.getItem(key + '.' + snapshot));
       if (!saved?.finished || saved.id !== snapshot) {
@@ -678,16 +758,25 @@ try {
         return false;
       }
       attempt = saved;
-    } else attempt = restore();
+    } else {
+      const granted = await acquireWriter(key,version);
+      if (version !== openVersion) return false;
+      if (!granted) {
+        blockAttempt('This test is already open in another tab. Close that tab and reopen here to continue with the same saved answers and timer.');
+        return false;
+      }
+      writer = true;
+      attempt = restore();
+    }
     return true;
   }
-  window.addEventListener('aakash:account-state', () => {
+  window.addEventListener('aakash:account-state', async () => {
     if (key === attemptKey(mode, setId, year)) return;
     if ($('confirm').open) $('confirm').close('cancel');
     if ($('image-viewer').open) $('image-viewer').close();
-    if (openAttempt()) start();
+    if (await openAttempt()) start();
   });
-  if (!openAttempt()) throw new Error('snapshot');
+  if (!await openAttempt()) throw new Error('snapshot');
   if (location.hash) {
     const wanted = location.hash.slice(1);
     const index = set.questions.findIndex(({paper, question}) =>

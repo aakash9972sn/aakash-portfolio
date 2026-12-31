@@ -203,6 +203,85 @@ try {
   assert.match(await page.locator('#marks').textContent(),new RegExp('Deductions ' + legacy.questions[wrong].marks / 4));
   assert.match(await page.locator('#breakdown').textContent(),/dependent on a preceding answer/);
   console.log('PASS all 130 original question images, theme switch, timer warning, expiry and historical deductions');
+  // One writer per timed attempt. No personal account or attempt data is used.
+  const isolated = await browser.newContext({viewport:{width:390,height:850}});
+  try {
+    await isolated.route('https://**', route => route.abort());
+    const a = await isolated.newPage(), b = await isolated.newPage(), review = await isolated.newPage();
+    for (const p of [a,b,review]) p.on('pageerror', error => errors.push(error.message));
+    const paper = papers.find(p => p.id === 'EC2026');
+    const indexes = paper.questions.map((q,i)=>q.type==='MCQ' && q.answers.length ? i : -1).filter(i=>i>=0).slice(0,2);
+    const path = base + 'gate-test.html?mode=paper&set=' + paper.id;
+    const activeKey = 'tclab.gate.attempt.v1.' + JSON.stringify(['paper',paper.id,'']);
+    const active = p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),activeKey);
+    const answer = async (p,i)=>{
+      await p.locator('#palette-open').click();
+      await p.locator('#palette button').nth(i).click();
+      await p.locator('#controls input[value="'+paper.questions[i].answers[0]+'"]').check();
+    };
+    await a.goto(path); await a.locator('#workbench').waitFor();
+    await answer(a,indexes[0]);
+    const before = await active(a);
+    await b.goto(path);
+    await b.getByText(/This test is already open in another tab/).waitFor();
+    assert.equal(await b.locator('#workbench').isVisible(),false);
+    assert.deepEqual(await active(b),before);
+    assert.ok(await b.locator('#resume-attempt').isVisible());
+    await a.close();
+    await b.locator('#resume-attempt').click(); await b.locator('#workbench').waitFor();
+    assert.equal((await active(b)).deadline,before.deadline);
+    assert.equal((await active(b)).id,before.id);
+    await answer(b,indexes[1]);
+    assert.equal(Object.keys((await active(b)).responses).length,2);
+    const duplicate = await isolated.newPage();
+    duplicate.on('pageerror', error => errors.push(error.message));
+    await duplicate.goto(path);
+    await duplicate.getByText(/This test is already open in another tab/).waitFor();
+    await b.locator('#palette-open').click(); await b.locator('#submit').click();
+    await b.locator('#confirm-yes').click(); await b.locator('#result').waitFor();
+    const finished = await active(b);
+    assert.equal(finished.finished,true);
+    assert.equal(finished.deadline,before.deadline);
+    const archiveKey = activeKey + '.' + finished.id;
+    const persisted = p=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem('tclab.analysis.history.v1')],archiveKey);
+    const saved = await persisted(b);
+    assert.equal(JSON.parse(saved[1]).length,1);
+    assert.deepEqual(JSON.parse(saved[0]).responses,finished.responses);
+    assert.equal(JSON.parse(saved[1])[0].score,paper.questions[indexes[0]].marks+paper.questions[indexes[1]].marks);
+    await review.goto(path+'&attempt='+finished.id); await review.locator('#result').waitFor();
+    assert.equal(await review.locator('#retake').isVisible(),false);
+    await b.locator('#retake').click(); await b.locator('#confirm-yes').click();
+    await b.locator('#result').waitFor({state:'hidden'});
+    const retake=await active(b); assert.notEqual(retake.id,finished.id);
+    assert.deepEqual(await persisted(duplicate),saved);
+    assert.equal(await duplicate.locator('#workbench').isVisible(),false);
+    assert.ok(await duplicate.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await b.close();
+    await duplicate.locator('#resume-attempt').click(); await duplicate.locator('#workbench').waitFor();
+    assert.equal((await active(duplicate)).id,retake.id);
+    assert.deepEqual(await persisted(duplicate),saved);
+    console.log('PASS duplicate tabs, same-deadline resume, immutable review, retake isolation, mobile');
+  } finally { await isolated.close(); }
+  // Older browser fallback: detect external storage edits without replacing the saved draft.
+  const fallback = await browser.newContext({viewport:{width:1280,height:900}});
+  try {
+    await fallback.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined,configurable:true}));
+    await fallback.route('https://**',route=>route.abort());
+    const a=await fallback.newPage(), b=await fallback.newPage();
+    const paper=papers.find(p=>p.id==='EC2026');
+    const path=base+'gate-test.html?mode=paper&set='+paper.id;
+    await a.goto(path); await a.locator('#workbench').waitFor();
+    await b.goto(path); await b.locator('#workbench').waitFor();
+    const i=paper.questions.findIndex(q=>q.type==='MCQ' && q.answers.length);
+    await b.locator('#palette button').nth(i).click();
+    await b.locator('#controls input[value="'+paper.questions[i].answers[0]+'"]').check();
+    await a.getByText(/This attempt changed in another tab/).waitFor();
+    assert.equal(await a.locator('#workbench').isVisible(),false);
+    await b.close();
+    await a.locator('#resume-attempt').click(); await a.locator('#workbench').waitFor();
+    assert.match(await a.locator('#progress').textContent(),/^1 of 65/);
+    console.log('PASS conservative storage conflict handling without Web Locks');
+  } finally { await fallback.close(); }
   await checkTestCentreHome(browser, base);
   assert.deepEqual(errors,[]);
   console.log('PASS transcript cache, manual refresh, MathJax, original printed figures, original zoom, AI explanation and practice modes');
