@@ -248,6 +248,7 @@ try {
  await launcher.click();
  await dialog.locator('.account-signout-btn').click();
  await page.waitForFunction(()=>!window.AakashAccount.getState().signedIn);
+ await page.locator('#workbench').waitFor(); // Account-specific attempt opens only after acquiring its lock.
  assert.equal(await page.locator('#result').isVisible(),false);
  assert.match(await page.locator('#progress').textContent(),/^0 of 65/);
  console.log('PASS: signed-in GATE history sync and isolated guest attempt after sign-out.');

@@ -262,6 +262,26 @@ try {
     assert.deepEqual(await persisted(duplicate),saved);
     console.log('PASS duplicate tabs, same-deadline resume, immutable review, retake isolation, mobile');
   } finally { await isolated.close(); }
+  // Older browser fallback: detect external storage edits without replacing the saved draft.
+  const fallback = await browser.newContext({viewport:{width:1280,height:900}});
+  try {
+    await fallback.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined,configurable:true}));
+    await fallback.route('https://**',route=>route.abort());
+    const a=await fallback.newPage(), b=await fallback.newPage();
+    const paper=papers.find(p=>p.id==='EC2026');
+    const path=base+'gate-test.html?mode=paper&set='+paper.id;
+    await a.goto(path); await a.locator('#workbench').waitFor();
+    await b.goto(path); await b.locator('#workbench').waitFor();
+    const i=paper.questions.findIndex(q=>q.type==='MCQ' && q.answers.length);
+    await b.locator('#palette button').nth(i).click();
+    await b.locator('#controls input[value="'+paper.questions[i].answers[0]+'"]').check();
+    await a.getByText(/This attempt changed in another tab/).waitFor();
+    assert.equal(await a.locator('#workbench').isVisible(),false);
+    await b.close();
+    await a.locator('#resume-attempt').click(); await a.locator('#workbench').waitFor();
+    assert.match(await a.locator('#progress').textContent(),/^1 of 65/);
+    console.log('PASS conservative storage conflict handling without Web Locks');
+  } finally { await fallback.close(); }
   await checkTestCentreHome(browser, base);
   assert.deepEqual(errors,[]);
   console.log('PASS transcript cache, manual refresh, MathJax, original printed figures, original zoom, AI explanation and practice modes');
