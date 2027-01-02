@@ -206,3 +206,125 @@ html[data-portfolio-ui] body.site-home .world-navigation button{padding:9px 11px
  html[data-portfolio-ui] body.studio-test #screen-home #workspace-nav .ws-tab{flex-direction:column;justify-content:center;gap:2px!important;font-size:.66rem}
  html[data-portfolio-ui] body.studio-test #screen-home #workspace-nav .ws-icon{width:12px;height:12px}
 }
+
+/* Lens-dive visual system: the amber light and deep teal of the original
+   glasses shot carry into the actual workspaces, rather than a second site. */
+html[data-portfolio-ui]{
+ --ui-surface:#fffdf7;--ui-panel:#f1f3ec;--ui-ink:#19332f;--ui-muted:#526861;--ui-line:#cbd7ce;
+ --ui-primary:#185f59;--ui-primary-hi:#124944;--ui-on-primary:#fffdf3;--ui-pale:#e1eee5;
+ --ui-accent:#946026;--ui-focus:#b16c2a;--ui-utility:#e9eee7;--ui-utility-ink:#29443d;
+ --ui-shadow:0 2px 5px #193b2a0b,0 10px 25px #2b433211
+}
+html[data-portfolio-ui][data-theme=dark],html[data-portfolio-ui].dark,html[data-portfolio-ui] body.dark{
+ --ui-surface:#172527;--ui-panel:#203334;--ui-ink:#f8f3e6;--ui-muted:#bfd1c9;--ui-line:#47615b;
+ --ui-primary:#ffbb83;--ui-primary-hi:#ffdab5;--ui-on-primary:#281b10;--ui-pale:#294641;
+ --ui-accent:#ffc591;--ui-focus:#ffd4a4;--ui-utility:#253b3b;--ui-utility-ink:#e9f1e9;
+ --ui-shadow:0 2px 5px #02090b44,0 12px 26px #040a0c35
+}
+html[data-portfolio-ui=aangan],html[data-portfolio-ui=store]{--ui-primary:#185f59;--ui-primary-hi:#124944;--ui-accent:#946026;--ui-pale:#e1eee5;--ui-focus:#b16c2a}
+html[data-portfolio-ui=aangan] body.dark,html[data-portfolio-ui=store][data-theme=dark]{--ui-primary:#ffbb83;--ui-primary-hi:#ffdab5;--ui-on-primary:#281b10;--ui-accent:#ffc591;--ui-pale:#294641;--ui-focus:#ffd4a4}
+html[data-portfolio-ui] body :is(.film-heading,[data-cine-world]){
+ --ui-surface:#152b2e;--ui-panel:#1c3b3b;--ui-ink:#fff5e7;--ui-muted:#c3d8cf;--ui-line:#57736c;
+ --ui-primary:#ffb67c;--ui-primary-hi:#ffd1a8;--ui-on-primary:#251509;--ui-pale:#314a47;
+ --ui-accent:#ffbb83;--ui-focus:#ffe1b9;--ui-utility:#20393a;--ui-utility-ink:#f1f7ee;
+ --ui-shadow:0 4px 18px #030b1050
+}
+html[data-portfolio-ui] body:not(.site-home) [data-cine-world]{
+ position:relative;isolation:isolate;overflow:hidden;color:#fff5e7!important;
+ background:linear-gradient(108deg,#09191c 0%,#112b2d 58%,#1c3a35 100%)!important;
+ border:1px solid #46665c!important;border-radius:22px!important;
+ box-shadow:0 12px 30px #122e2b26!important
+}
+html[data-portfolio-ui] body:not(.site-home) [data-cine-world]::before{
+ content:"";pointer-events:none;position:absolute;z-index:-1;inset:0;
+ background:radial-gradient(ellipse at 86% 40%,#d9923d28,transparent 47%),linear-gradient(115deg,#0a191a00 50%,#1d4940a0);
+ border-radius:inherit
+}
+html[data-portfolio-ui] body:not(.site-home) [data-cine-world] > :not(.cine-illustration){position:relative;z-index:1}
+html[data-portfolio-ui] body:not(.site-home) [data-cine-world] :is(h1,h2,.eyebrow,.studio-eyebrow,.studio-kicker,.workspace-eyebrow,.pg-kicker,.report-lede,.hero-description,.hero-description-prose,.pg-subtitle,#track-description){color:#fff5e7!important}
+html[data-portfolio-ui] body:not(.site-home) [data-cine-world] :is(h1 em,h1 span,h2 em,.eyebrow,.workspace-eyebrow,.studio-eyebrow,.studio-kicker,.pg-kicker){color:#ffbe87!important}
+html[data-portfolio-ui] body:not(.site-home) [data-cine-world] .cine-illustration{
+ position:absolute;z-index:0;inset:0 0 0 auto;width:min(64%,640px);height:100%;
+ opacity:.56;pointer-events:none;overflow:hidden;
+ mask-image:linear-gradient(90deg,transparent,#000 37%,#000)
+}
+.cine-illustration svg{width:100%;height:100%;overflow:visible;display:block;transform-origin:72% 52%;transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.cine-illustration .cine-lens{fill:none;stroke:#92c9bd;stroke-width:1;opacity:.32}
+.cine-illustration .cine-outline{fill:#102928;stroke:#a5d8c6;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cine-illustration .cine-trace{fill:none;stroke:#ffc081;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cine-illustration .cine-dash{fill:none;stroke:#f9d5a1;stroke-width:2.6;stroke-dasharray:8 13;stroke-linecap:round;opacity:.8}
+.cine-illustration .cine-dot{fill:#ffce98}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ [data-cine-world]:hover .cine-illustration svg{transform:scale(1.045)}
+ [data-cine-world]:hover .cine-dash{animation:cine-travel 2.4s linear 1}
+ @keyframes cine-travel{to{stroke-dashoffset:-126}}
+}
+html[data-portfolio-ui] body.studio-test .home-shell .workspace-heading{
+ min-height:clamp(148px,19vw,228px)!important;
+ padding:clamp(18px,3.7vw,44px)!important;
+ border-radius:22px!important;
+ background:linear-gradient(108deg,#09191c 0%,#112b2d 58%,#1c3a35 100%)!important;color:#fff5e7!important
+}
+html[data-portfolio-ui] body.studio-test .home-shell .workspace-heading :is(h1,p,span){color:#fff5e7!important}
+html[data-portfolio-ui] body.studio-test .home-shell .workspace-heading .workspace-eyebrow{color:#ffbe87!important;letter-spacing:.18em}
+html[data-portfolio-ui] body.studio-test .home-shell .workspace-heading #change-track{
+ --ui-btn-bg:#ffbb83;--ui-btn-ink:#221609;--ui-btn-line:#ffbb83;--ui-btn-shadow:0 4px 0 #8a542c68
+}
+html[data-portfolio-ui] body.studio-test #screen-home .study-feature{
+ background:linear-gradient(125deg,#102b2b,#1b4440)!important;color:#fff5e7!important;border-color:#4e776a!important;
+ --ui-surface:#203a37;--ui-panel:#263e3b;--ui-ink:#fff6e7;--ui-primary:#ffbb83;--ui-primary-hi:#ffd4ac;--ui-on-primary:#261a10;--ui-accent:#ffc58d;--ui-line:#4e776a
+}
+html[data-portfolio-ui] body.studio-test .study-feature :is(h2,p){color:#fff5e7!important}
+html[data-portfolio-ui] body.studio-test #feature-heading em{color:#ffbe87!important}
+html[data-portfolio-ui] body.studio-test #screen-home #workspace-nav{background:var(--ui-surface)!important}
+html[data-portfolio-ui] body.studio-test #screen-home .ws-tab.is-active{--ui-btn-bg:#214d49;--ui-btn-ink:#fff7e7;--ui-btn-line:#214d49}
+html[data-portfolio-ui] body.studio-test #screen-home #workspace-nav .ws-tab.is-active .ws-icon{color:#ffbe87!important}
+html[data-portfolio-ui] body.studio-test #feature-action{--ui-btn-bg:#ffbb83;--ui-btn-ink:#271709;--ui-btn-line:#ffbb83}
+html[data-portfolio-ui] body.studio-test :is(.runner-head,#screen-result .result),html[data-portfolio-ui] body.tc-exam-runner .runner-head{border-top-color:#b9783d;border-bottom-color:#b9783d}
+html[data-portfolio-ui=aangan] body :is(.hero,.tutor-intro)[data-cine-world]{padding:clamp(18px,3vw,36px)!important}
+html[data-portfolio-ui=aangan] body :is(.hero,.tutor-intro)[data-cine-world] p{color:#f0e9d9!important}
+html[data-portfolio-ui=aangan] body [data-cine-world] .hero-copy h1 em{color:#ffbe87!important}
+html[data-portfolio-ui=lab] body .shell .hero[data-cine-world] p{color:#e0e8dd!important}
+html[data-portfolio-ui=figure] body [data-cine-world] .workspace-note{background:#f7f2e5!important;color:#173b34!important}
+html[data-portfolio-ui=figure] body [data-cine-world] .workspace-note p{color:#173b34!important}
+html[data-portfolio-ui=guess] body [data-cine-world] .window-badge{background:#243f3d!important;color:#ffe0be!important;border-color:#6e9388!important}
+html[data-portfolio-ui=store] body [data-cine-world] .hero-scene{background:linear-gradient(130deg,#f7dfa7,#d39d59)!important}
+@media(max-width:760px){
+ html[data-portfolio-ui] body:not(.site-home) [data-cine-world]{border-radius:16px!important}
+ html[data-portfolio-ui] body:not(.site-home) [data-cine-world] .cine-illustration{opacity:.25;width:88%}
+ html[data-portfolio-ui] body.studio-test .home-shell .workspace-heading{min-height:148px!important;padding:16px!important}
+}
+@media(prefers-reduced-motion:reduce){.cine-illustration svg,.cine-illustration .cine-dash{animation:none!important;transition:none!important;transform:none!important}}
+@media print{.cine-illustration{display:none!important}}
+/* Whole Test Centre workspace, including the dark-mode paper catalogue. */
+html[data-portfolio-ui=test] body.studio-test{
+ --bg:#f4f2eb;--surface:var(--ui-surface);--surface-2:var(--ui-panel);--text:var(--ui-ink);--muted:var(--ui-muted);--line:var(--ui-line);--line-strong:var(--ui-line);--gold:#ffbb83;--gold-hover:#eaa56d;--gold-ink:#24190e;--accent:#185f59
+}
+html[data-portfolio-ui=test][data-theme=dark] body.studio-test{
+ --bg:#0d191b;--surface:var(--ui-surface);--surface-2:var(--ui-panel);--text:var(--ui-ink);--muted:var(--ui-muted);--line:var(--ui-line);--line-strong:var(--ui-line);--accent:#ffc591
+}
+html[data-portfolio-ui=test] body.studio-test .topbar .brand-mark{background:#194941!important;color:#ffcf9f!important;border-color:#627f70!important;box-shadow:none!important}
+html[data-portfolio-ui=test] body.studio-test .topbar .brand-name,html[data-portfolio-ui=test] body.studio-test .topbar .brand,html[data-portfolio-ui=test] body.studio-test .topbar .top-links a{color:var(--ui-ink)!important}
+html[data-portfolio-ui=test] body.studio-test .topbar-inner{background:var(--ui-surface)!important;border-color:var(--ui-line)!important}
+html[data-portfolio-ui=test] body.studio-test :is(.gate-pyp,.catalog,.ai-generator,.gate-card,.pyp-section){background:var(--ui-surface);border-color:var(--ui-line);color:var(--ui-ink)}
+html[data-portfolio-ui=test] body.studio-test .gate-pyp-header{border-bottom:1px solid var(--ui-line);padding-bottom:15px}
+html[data-portfolio-ui=test] body.studio-test .gate-card{border-radius:16px!important;transition:border-color .18s,box-shadow .18s}
+html[data-portfolio-ui=test] body.studio-test .gate-card:hover{border-color:#af7d4f!important;box-shadow:0 8px 24px #213b3020!important}
+html[data-portfolio-ui=aangan] body .toolbar-head[data-cine-world]{padding:16px!important;margin-bottom:11px}
+html[data-portfolio-ui=aangan] body .toolbar-head[data-cine-world] p{color:#e0e8dd!important}
+@media(prefers-reduced-motion:no-preference){
+ html[data-portfolio-ui] body:not(.site-home) [data-cine-world] .cine-illustration svg{animation:cine-arrive .65s cubic-bezier(.18,.72,.32,1) both}
+ @keyframes cine-arrive{from{transform:scale(1.09);opacity:.3}to{transform:scale(1);opacity:1}}
+}
+/* The glasses tour itself remains intact; its chrome now matches the apps. */
+html[data-portfolio-ui] body.site-home .signal-world,html[data-portfolio-ui] body.site-home .studio-topbar{
+ --ui-surface:#142c30d9;--ui-panel:#203b3c;--ui-ink:#fff5e7;--ui-muted:#c3d8cf;--ui-line:#6b918380;
+ --ui-primary:#ffbc87;--ui-primary-hi:#ffd6b3;--ui-on-primary:#291b10;--ui-pale:#294845;
+ --ui-accent:#ffc38d;--ui-focus:#ffe2b9;--ui-utility:#193938e8;--ui-utility-ink:#fff6e7
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html[data-portfolio-ui] body:not(.tc-exam-runner):not(:has(#screen-test:not([hidden]))) :is(.world-cta,.world-quick,.card-cta,.studio-tool,.eng-primary-launch,.btn-gold,.primary):not(:disabled):hover{translate:0 -2px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-portfolio-ui] body :is(.world-cta,.world-quick,.card-cta,.studio-tool,.eng-primary-launch,.btn-gold,.primary){translate:none!important}
+}
